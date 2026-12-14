@@ -15,6 +15,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0}
+/* Decorative picture and video areas (all aria-hidden, no text or links) are not drawn while their section is far from
+ * the screen; the scripts add and remove this class. It only saves the browser work: nothing on screen changes. */
+.cl-away,.cl-away *{visibility:hidden !important}
 html{scroll-behavior:smooth}
 #cl-flow,#pricing{scroll-margin-top:12px}
 a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
@@ -418,7 +421,7 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <header class="{{hdrCls}}" onMouseEnter="{{navEnter}}" onMouseLeave="{{navLeave}}" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: 20px">
 <nav aria-label="Main" class="{{navCls}}" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 10px 12px 10px 28px; border-radius: 36px; ">
 <a href="#top" onClick="{{pickHome}}" aria-label="Corner League, back to top" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: #f5f5f7">
-<img src="assets/3934ab01293354d0de697ba46b606949.png" alt="" style="height: 26px; width: auto">
+<img src="assets/756760270d40f7bf8f564673eb55b8c1.png" alt="" style="height: 26px; width: auto">
 <img src="assets/987ddb4eed8e753ed705bce3729132f7.png" alt="Corner League" style="height: 34px; width: auto">
 </a>
 <button type="button" class="nl cl-toggle" aria-expanded="{{menuExpanded}}" aria-controls="cl-menu" onClick="{{toggleMenu}}" style="background: none; border: 0; margin: 0; cursor: pointer">{{menuLabel}}</button>
@@ -696,7 +699,7 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 </div>
 <div class="cl-end-foot">
 <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; font-size: 15px; font-weight: 600; color: #a1a1a6">
-<span style="display: inline-flex; align-items: center; gap: 12px"><img src="assets/3934ab01293354d0de697ba46b606949.png" alt="" style="height: 30px; width: auto"><img src="assets/67a85b007fdb51a0914e7c4f0cdd2051.png" alt="corner league" width="274" height="128" style="height: 34px; width: auto"></span>
+<span style="display: inline-flex; align-items: center; gap: 12px"><img src="assets/756760270d40f7bf8f564673eb55b8c1.png" alt="" style="height: 30px; width: auto"><img src="assets/67a85b007fdb51a0914e7c4f0cdd2051.png" alt="corner league" width="274" height="128" style="height: 34px; width: auto"></span>
 <div style="display: flex; flex-wrap: wrap; gap: 4px 24px">
 <a class="cl-rb" href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">Corner League OS</a>
 <a class="cl-rb" href="https://qa.media.cornerleague.com/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">Corner League Media</a>
@@ -876,6 +879,18 @@ else out.push({ cls: 'cl-pr-card', pic: true, brand: false, img: m[k].img, vid: 
 }
 this._prT = out;
 return out;
+}
+_watch(el, kick, margin) {
+/* Tells a section's script whether its section is anywhere near the screen, so the script can sleep while the
+ * section is far away instead of running on every scroll of the page. `kick` runs each time that changes, so the
+ * script can settle its state on the way out and pick up again on the way in. Without IntersectionObserver the
+ * section always counts as near, which is how the page behaved before. */
+const w = { near: true, off: () => {} };
+if (!el || typeof IntersectionObserver === 'undefined') return w;
+const io = new IntersectionObserver((en) => { w.near = en[en.length - 1].isIntersecting; kick(); }, { rootMargin: margin || '75% 0px 75% 0px' });
+io.observe(el);
+w.off = () => io.disconnect();
+return w;
 }
 _heroInit() {
 /* Hero tile field. Opening state: tiles on the inside of a slowly turning sphere,
@@ -1167,6 +1182,7 @@ const frame = (now) => {
 this._heroRaf = 0;
 if (!on) return;
 if (!alive()) { if (this._heroOff) this._heroOff(); return; }
+let rest = false;
 try {
 if (fc % 20 === 0 || !field.isConnected) {
 /* Only one set of tiles may be on screen. If the page was updated in place and our elements were
@@ -1253,6 +1269,8 @@ x.style.translate = k ? '0 ' + ((1 - k) * 115).toFixed(1) + '%' : '';
 }
 }
 const gone = oS >= 1 || hr.bottom < -40 || hr.top > vhN + 40;
+/* nothing left to ease or drag: the loop may stop until the hero is near the screen again */
+rest = gone && oS === oT && !down;
 if (gone !== away) {
 away = gone;
 if (gone) { hush(); els.forEach((el) => { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; }); }
@@ -1337,9 +1355,19 @@ else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
 }
 } catch (err) {}
+if (rest && !zone.near) { asleep = true; if (locked && pinOn && !unpinT) unpinT = setTimeout(lateUnpin, 240); return; }
 this._heroRaf = requestAnimationFrame(frame);
 };
-const start = () => { if (on && !this._heroRaf) { last = performance.now(); this._heroRaf = requestAnimationFrame(frame); } };
+/* While the loop sleeps, the pinned stretch is still collapsed once scrolling has stopped (as the loop would do):
+ * a slow timer waits for that instead of a check on every frame. */
+let asleep = false, unpinT = 0;
+const lateUnpin = () => {
+unpinT = 0;
+if (!on || !alive() || !asleep || !(locked && pinOn)) return;
+if (!down && performance.now() - lastScroll > 220) unpin(); else unpinT = setTimeout(lateUnpin, 240);
+};
+const start = () => { if (on && !asleep && !this._heroRaf) { last = performance.now(); this._heroRaf = requestAnimationFrame(frame); } };
+const zone = this._watch(pin || host, () => { field.classList.toggle('cl-away', !zone.near); if (zone.near && asleep) { asleep = false; start(); } }, '50% 0px 50% 0px');
 const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, id: ev.pointerId, moved: false }; vel = push = 0; };
 const onMove = (ev) => {
 if (!down || ev.pointerId !== down.id || !lay) return;
@@ -1370,15 +1398,16 @@ const settle = setTimeout(() => relayout(true), 1400);
 start();
 const dog = setInterval(() => {
 if (!alive()) { if (this._heroOff) this._heroOff(); return; }
-if (on && (!this._heroRaf || performance.now() - last > 1500)) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); }
+if (on && !asleep && (!this._heroRaf || performance.now() - last > 1500)) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); }
 }, 1000);
-const onVis = () => { if (on && !document.hidden) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); } };
+const onVis = () => { if (on && !asleep && !document.hidden) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); } };
 document.addEventListener('visibilitychange', onVis);
 this._heroOff = () => {
 if (!on) return;
 on = false; clearTimeout(settle); clearInterval(dog); document.removeEventListener('visibilitychange', onVis);
 cancelAnimationFrame(this._heroRaf); this._heroRaf = 0;
 hush();
+zone.off(); clearTimeout(unpinT);
 if (ro) ro.disconnect();
 field.removeEventListener('pointerdown', onDown);
 window.removeEventListener('pointermove', onMove);
@@ -1497,6 +1526,8 @@ const copyEl = sec.querySelector('.cl-pr-copy');
 let cards = [], rank = [], vids = [], cur = [], sized = '', pw = 1000;
 let p = -1, raf = 0, onScreen = false, then = performance.now(), shown = false, vidOn = false;
 const look = { x: 0, y: 0, sx: 0, sy: 0 };
+/* a clip only plays while its own card is on screen or about to be, not whenever any part of the section is */
+const vio = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((en) => { en.forEach((x) => { x.target._in = x.isIntersecting; }); wake(true); }, { rootMargin: '25% 0px 25% 0px' }) : null;
 const measure = () => {
 const r = art.getBoundingClientRect();
 const key = Math.round(r.width) + 'x' + Math.round(r.height);
@@ -1516,7 +1547,7 @@ const mn = Math.min.apply(null, d), mx = Math.max.apply(null, d);
 rank = d.map((v) => (v - mn) / Math.max(1, mx - mn));
 plane.style.transform = keep;
 vids = cards.map((c) => c.querySelector('video'));
-vids.forEach((v) => { if (v && !v._w) { v._w = true; v.muted = true; v.loop = true; v.playsInline = true; } });
+vids.forEach((v, i) => { if (v && !v._w) { v._w = true; v.muted = true; v.loop = true; v.playsInline = true; if (vio) vio.observe(cards[i]); } });
 cur = cards.map(() => -1);
 p = -1;
 };
@@ -1579,14 +1610,15 @@ const play = onScreen && !reduce && b.top < vh && b.bottom > 0;
 for (let i = 0; i < vids.length; i++) {
 const v = vids[i];
 if (!v || v._bad) continue;
-const want = play && cur[i] >= 999;
+const want = play && cur[i] >= 999 && cards[i]._in !== false;
 if (want && v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; }); }
 else if (!want && !v.paused) v.pause();
 }
 if (onScreen && (p !== target || (playAt && cp < 1) || look.sx !== look.x || look.sy !== look.y)) raf = requestAnimationFrame(tick);
 } catch (err) {}
 };
-const wake = () => { if (!raf && this._alive()) { then = performance.now(); raf = requestAnimationFrame(tick); } };
+let zone = { near: true, off: () => {} };
+const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) { then = performance.now(); raf = requestAnimationFrame(tick); } };
 const onMove = (e) => {
 if (!onScreen || e.pointerType === 'touch') return;
 look.x = (e.clientX / (window.innerWidth || 1)) * 2 - 1;
@@ -1595,9 +1627,10 @@ wake();
 };
 let io = null;
 if (typeof IntersectionObserver !== 'undefined') {
-io = new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecting); wake(); }, { rootMargin: '25% 0px 25% 0px' });
+io = new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecting); wake(true); }, { rootMargin: '25% 0px 25% 0px' });
 io.observe(sec);
 } else onScreen = true;
+zone = this._watch(sec, () => { art.classList.toggle('cl-away', !zone.near); wake(true); });
 window.addEventListener('scroll', wake, { passive: true, capture: true });
 window.addEventListener('resize', wake);
 window.addEventListener('pointermove', onMove, { passive: true });
@@ -1605,6 +1638,8 @@ document.documentElement.classList.add('cl-js');
 raf = requestAnimationFrame(tick);
 this._prOff = () => {
 cancelAnimationFrame(raf); raf = 0;
+zone.off();
+if (vio) vio.disconnect();
 if (io) io.disconnect();
 window.removeEventListener('scroll', wake, { capture: true });
 window.removeEventListener('resize', wake);
@@ -1638,7 +1673,7 @@ _txInit() {
 const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 if (reduce || (window.innerHeight || 0) > 2600) return;
 const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
-const units = [];
+const units = [], groups = [];
 /* which way a card should arrive from, by where it sits in its row: left of centre from the left, right of centre
  * from the right, the middle card of three from below; stacked cards alternate sides */
 const sideOf = (el) => {
@@ -1650,6 +1685,7 @@ const d = (r.left + r.width / 2) - (gr.left + gr.width / 2);
 return Math.abs(d) < gr.width * 0.1 ? 0.0001 : (d < 0 ? -1 : 1);
 };
 document.querySelectorAll('[data-cl-tx]').forEach((s) => {
+const g0 = units.length;
 s.querySelectorAll('h2, h3, p, .cl-rb, .cl-sl').forEach((el) => {
 if (el.parentElement && el.parentElement.closest('.cl-rb, .cl-sl')) return;
 if (el.classList.contains('cl-sl')) { const u = { el, words: null, n: 1, at: 0, key: -1, dur: 900, auto: el.classList.contains('cl-sl-auto') }; u.side = u.auto ? sideOf(el) : (el.classList.contains('cl-sl-r') ? 1 : -1); units.push(u); return; }
@@ -1659,6 +1695,7 @@ if (!blk && !words.length) return;
 const n = blk ? 1 : words.length;
 units.push({ el, words, n, at: 0, key: -1, dur: blk ? 700 : Math.min(1400, 560 + n * 38) });
 });
+if (units.length > g0) { for (let k = g0; k < units.length; k++) units[k].g = groups.length; groups.push(s); }
 });
 if (!units.length) return;
 const apply = (u, t) => {
@@ -1689,15 +1726,26 @@ const ti = clamp(0, (t - (0.55 * k) / Math.max(1, n - 1)) / 0.45, 1), o = 1 - Ma
 u.words[k].style.transform = o >= 1 ? '' : 'translateY(' + ((1 - o) * 115).toFixed(2) + '%)';
 }
 };
-let raf = 0;
+let raf = 0, first = true;
 const tick = (now) => {
 raf = 0;
 if (!this._alive()) return;
 const vh = window.innerHeight || 1;
-const rs = units.map((u) => u.el.getBoundingClientRect());
-let batch = 0, busy = false;
+/* Only the sections near the screen are measured piece by piece. A section far below is put back to its start as
+ * a whole (which is what each of its pieces would do), and one far above is left as it is until it is near again.
+ * Everything is measured first and changed afterwards, so the browser lays the page out once per frame. */
+const gr = groups.map((s) => s.getBoundingClientRect());
+const live = [], rs = [], back = [];
 for (let i = 0; i < units.length; i++) {
-const u = units[i], r = rs[i];
+const u = units[i], g = gr[u.g];
+if (first || (g.top <= vh + 200 && g.bottom >= -200)) { live.push(u); rs.push(u.el.getBoundingClientRect()); }
+else if (g.top > vh + 200 && (u.at || u.key !== 0)) back.push(u);
+}
+first = false;
+for (let i = 0; i < back.length; i++) { const u = back[i]; u.at = 0; u.key = 0; apply(u, 0); }
+let batch = 0, busy = false;
+for (let i = 0; i < live.length; i++) {
+const u = live[i], r = rs[i];
 if (!u.at && (r.top < vh * 0.88 || r.bottom <= vh - 2) && r.bottom > 0) { u.at = now + 140 + Math.min(batch * 100, 700); batch++; if (u.auto) { u.side = sideOf(u.el); u.key = -1; } }
 else if (u.at && r.top > vh + 30) u.at = 0;
 const t = u.at ? clamp(0, (now - u.at) / u.dur, 1) : 0;
@@ -1763,6 +1811,7 @@ const t = tiles[i];
 const a = ringA + (i * 2 * Math.PI) / N - Math.PI / 2;
 const ap = clamp(0, (T - (0.1 + i * 0.09)) / 0.8, 1);
 const X = cx + Math.cos(a) * rx, Y = cy + Math.sin(a) * ry;
+t.cy = Y;
 const sc = T < 0 ? 0.001 : Math.max(0.001, back(ap));
 const tr = 'translate3d(' + (X - t.w / 2).toFixed(1) + 'px,' + (Y - t.h / 2).toFixed(1) + 'px,0) scale(' + (sc / S0).toFixed(4) + ')';
 if (tr !== t.tr) { t.tr = tr; t.el.style.transform = tr; }
@@ -1815,12 +1864,16 @@ if (T >= 0) ringA += dt * (0.3 + boost);
 draw(T);
 }
 prevTop = r.top;
-tiles.forEach((t) => play(t.v, onScreen && t.vis));
+/* a clip plays only while its own tile is on screen or about to be */
+tiles.forEach((t) => play(t.v, onScreen && t.vis && r.top + t.cy + t.h / 2 > -vh * 0.25 && r.top + t.cy - t.h / 2 < vh * 1.25));
 if (onScreen && t0) raf = requestAnimationFrame(tick); else last = 0;
 };
-const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
+let zone = { near: true, off: () => {} };
+const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(tick); };
 const onResize = () => { layout(); wake(); };
 layout(); draw(-1);
+const area = sec.querySelector('.cl-fl-area');
+zone = this._watch(stage, () => { if (area) area.classList.toggle('cl-away', !zone.near); wake(true); });
 sec.classList.add('js');
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
 window.addEventListener('scroll', wake, { passive: true, capture: true });
@@ -1828,6 +1881,7 @@ window.addEventListener('resize', onResize);
 raf = requestAnimationFrame(tick);
 this._flOff = () => {
 cancelAnimationFrame(raf); raf = 0;
+zone.off();
 window.removeEventListener('scroll', wake, { capture: true });
 window.removeEventListener('resize', onResize);
 tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
@@ -1939,7 +1993,8 @@ const fetchAll = () => {
 const src = v.currentSrc || v.getAttribute('src') || '';
 const stream = () => { if (v) v.preload = 'auto'; };
 if (!src || !window.fetch || !window.URL || !URL.createObjectURL) { stream(); return; }
-fetch(src).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status))))).then((b) => {
+/* low priority: this is a large download and must not hold up what the visitor is looking at first */
+fetch(src, { priority: 'low' }).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status))))).then((b) => {
 if (!this._alive()) return;
 blobUrl = URL.createObjectURL(b);
 if (ready) snap();
@@ -2090,7 +2145,8 @@ if (fadeOn && now - fadeT > 600) unsnap();
 const busy = onScreen || G !== Gt || !!assist;
 if (busy) raf = requestAnimationFrame(tick); else last = 0;
 };
-const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
+let zone = { near: true, off: () => {} };
+const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(tick); };
 const onResize = () => { layout(); wake(); };
 /* page scrolls that are not the guide's own. While a transition plays, the momentum of a swipe is held back (the next
  * frame puts the page back on its path); a scrollbar drag or a link's jump takes over. */
@@ -2151,24 +2207,38 @@ lastUser = performance.now();
 if (takes(dir)) { e.preventDefault(); steer(dir); }
 };
 layout(); drawText(0);
+const media = sec.querySelector('.cl-st-media');
+zone = this._watch(sec, () => { if (media) media.classList.toggle('cl-away', !zone.near); setGrab(zone.near); wake(true); });
+/* the video still starts downloading while the section is several screens away */
+const ahead = this._watch(box, () => { if (ahead.near && !near) { near = true; if (v) fetchAll(); } }, '100% 0px 400% 0px');
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
 window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 window.addEventListener('resize', onResize);
-window.addEventListener('wheel', onWheel, { passive: false });
+/* The wheel and touch-move listeners can hold the page still (they take a swipe over while you are on the stage), so
+ * the browser has to wait for them before it scrolls. They are only attached while the section is near the screen:
+ * everywhere else the page scrolls without waiting for a script. A swipe already under way when they are attached
+ * began somewhere else, so it is left to the page. */
+let grab = false;
+const setGrab = (want) => {
+if (want === grab) return;
+grab = want;
+if (want) { if (touching) tTaken = -1; window.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('touchmove', onTouchMove, { passive: false }); }
+else { window.removeEventListener('wheel', onWheel); window.removeEventListener('touchmove', onTouchMove); }
+};
+setGrab(true);
 window.addEventListener('touchstart', onTouchStart, { passive: true });
-window.addEventListener('touchmove', onTouchMove, { passive: false });
 window.addEventListener('touchend', onTouchEnd, { passive: true });
 window.addEventListener('touchcancel', onTouchEnd, { passive: true });
 window.addEventListener('keydown', onKey);
 raf = requestAnimationFrame(tick);
 this._stOff = () => {
 cancelAnimationFrame(raf); raf = 0;
+zone.off(); ahead.off();
 endAssist();
 window.removeEventListener('scroll', onScroll, { capture: true });
 window.removeEventListener('resize', onResize);
-window.removeEventListener('wheel', onWheel);
+setGrab(false);
 window.removeEventListener('touchstart', onTouchStart);
-window.removeEventListener('touchmove', onTouchMove);
 window.removeEventListener('touchend', onTouchEnd);
 window.removeEventListener('touchcancel', onTouchEnd);
 window.removeEventListener('keydown', onKey);
@@ -2319,9 +2389,11 @@ const want = on ? T < vc - A + 60 : T < vc - A + 2;
 if (want !== on) { on = want; hold.classList.toggle('on', on); }
 };
 let raf = 0;
-const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(() => { raf = 0; if (this._alive()) check(); }); };
+let zone = { near: true, off: () => {} };
+const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(() => { raf = 0; if (this._alive()) check(); }); };
 const onResize = () => layout(false);
 layout(true);
+zone = this._watch(hold, () => wake(true));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) layout(true); });
 window.addEventListener('scroll', wake, { passive: true, capture: true });
 window.addEventListener('resize', onResize);
@@ -2329,6 +2401,7 @@ const offTog = this._pcOff;
 this._pcOff = () => {
 offTog();
 cancelAnimationFrame(raf); raf = 0;
+zone.off();
 window.removeEventListener('scroll', wake, { capture: true });
 window.removeEventListener('resize', onResize);
 };
@@ -2419,6 +2492,7 @@ playAll(seen);
 if (seen) go(); else { cancelAnimationFrame(raf); raf = 0; }
 }, { rootMargin: '200px 0px' });
 io.observe(stage);
+const far = this._watch(stage, () => { if (world) world.classList.toggle('cl-away', !far.near); });
 const onScroll = () => {
 const y = window.scrollY || 0, d = Math.abs(y - sy); sy = y;
 if (seen && d) boost = Math.min(3, boost + Math.min(d, 140) * 0.012);
@@ -2437,7 +2511,7 @@ window.addEventListener('resize', onResize);
 stage.addEventListener('pointermove', onMove);
 stage.addEventListener('pointerleave', onLeave);
 this._endOff = () => {
-cancelAnimationFrame(raf); raf = 0; io.disconnect(); playAll(false);
+cancelAnimationFrame(raf); raf = 0; io.disconnect(); far.off(); playAll(false);
 window.removeEventListener('scroll', onScroll, { capture: true });
 window.removeEventListener('resize', onResize);
 stage.removeEventListener('pointermove', onMove);
