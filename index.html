@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corner League | Run the league. Follow the game.</title>
 <meta name="description" content="Everything sports organizers need to run their league. Everything their audiences need to follow it.">
-<link rel="icon" type="image/png" href="assets/3934ab01293354d0de697ba46b606949.png">
+<link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Corner League">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
@@ -32,6 +36,7 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 #cl-stick.done #top{position:sticky !important;top:var(--clHh,88px);height:var(--clHero,720px);min-height:0 !important}
 .cl-over{position:relative;z-index:1;pointer-events:none;mix-blend-mode:difference}
 @media (max-width:900px){.cl-hero-x{display:none !important}}
+@media (min-width:901px){.cl-h1{font-size:clamp(46px,6.4vw,96px) !important}}
 @media (max-width:700px){
 #top{min-height:min(172vw,780px) !important;padding-bottom:min(30vw,136px) !important}
 .cl-h1{font-size:10.8vw !important;line-height:0.94 !important;gap:0 !important}
@@ -109,6 +114,8 @@ h1.cl-h1{transition:opacity .55s ease .1s,translate .8s cubic-bezier(.2,.7,.2,1)
 .cl-hero-p{transition:opacity .55s ease .2s,translate .8s cubic-bezier(.2,.7,.2,1) .2s}
 .cl-txout .cl-hero-p{opacity:0;translate:0 -28px;transition:opacity .4s ease,translate .5s ease}
 @media (prefers-reduced-motion:reduce){.cl-bw > span,h1.cl-h1,.cl-hero-p{transition-duration:.01s !important;transition-delay:0s !important}}
+/* once the hero script runs, the swap between headline and large text follows the scroll position frame by frame */
+.cl-hsl h1.cl-h1,.cl-hsl .cl-hero-p,.cl-hsl .cl-bw > span,.cl-hsl .cl-big{transition:none !important}
 /* OS details sidebar */
 button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
 .cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
@@ -268,14 +275,20 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-pc-hold{position:relative}
 .cl-pc-hold.pin .cl-pc-pin{position:sticky;top:var(--pcPin,0px)}
 .cl-pc-hold.pin .cl-pc-head{position:sticky;top:var(--pcHead,0px)}
-.cl-pc-hold.pin .cl-pc-sub,.cl-pc-hold.pin .cl-pc-badge{opacity:0;filter:blur(8px);transform:translateY(18px);transition:opacity .7s ease,filter .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-.cl-pc-hold.pin .cl-pc-badge{transition-delay:.12s}
-.cl-pc-hold.pin.on .cl-pc-sub,.cl-pc-hold.pin.on .cl-pc-badge{opacity:1;filter:blur(0px);transform:none}
+.cl-pc-hold.pin .cl-pc-sub{opacity:0;filter:blur(8px);transform:translateY(18px);transition:opacity .7s ease,filter .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.cl-pc-hold.pin.on .cl-pc-sub{opacity:1;filter:blur(0px);transform:none}
 .cl-pc-head{display:flex;flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,32px);text-align:center}
 .cl-pc-head h2{margin:0;max-width:13ch;font-size:clamp(44px,6.6vw,112px);line-height:.95;font-weight:500;letter-spacing:-.045em;color:#1d1d1f;text-wrap:balance}
 .cl-pc-sub{margin:0;max-width:34ch;font-size:clamp(17px,1.4vw,21px);line-height:1.3;font-weight:500;color:#1d1d1f;text-wrap:balance}
-.cl-pc-badge{display:inline-flex;align-items:center;gap:12px;padding:6px 20px 6px 6px;border-radius:999px;background:#ffffff;box-shadow:0 10px 30px rgba(29,29,31,.08);font-size:16px;font-weight:500;color:#6e6e73}
-.cl-pc-badge b{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:#1d1d1f;color:#f5f5f7;font-weight:600}
+/* billing period: Monthly / Annual pill, with the savings line under it; it arrives with the Rookie card (_txInit) */
+.cl-pc-billw{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cl-pc-bt{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:#ffffff;box-shadow:0 10px 30px rgba(29,29,31,.08)}
+.cl-pc-bto{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:#6e6e73;font:inherit;font-size:16px;font-weight:600;cursor:pointer;transition:background-color .25s ease,color .25s ease;-webkit-tap-highlight-color:transparent}
+.cl-pc-bto:hover{color:#1d1d1f}
+.cl-pc-bto.on{background:#1d1d1f;color:#f5f5f7}
+.cl-pc-bto:focus-visible{outline:2px solid #6268b8;outline-offset:2px}
+.cl-pc-save{margin:0;min-height:1.35em;font-size:15px;line-height:1.35;font-weight:600;color:#6268b8;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+.cl-pc-save.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .cl-pc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(40px,5vw,72px)}
 .cl-pc-card{display:flex;flex-direction:column;padding:clamp(24px,2.6vw,40px);border-radius:28px;background:#ffffff;box-shadow:inset 0 0 0 1px rgba(29,29,31,.08);box-sizing:border-box}
 .cl-pc-card.hi{box-shadow:inset 0 0 0 2px #1d1d1f}
@@ -326,7 +339,15 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-pc-tr > .cl-pc-rl{grid-column:1 / -1}
 .cl-pc-tr > span[data-t]::before{content:attr(data-t);display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:#6e6e73}
 }
-.cl-pc-tog{display:none}
+/* plan cards, every width: a preview of the features, and View more opens the rest */
+.cl-pc-card:not(.open) .cl-pc-up,.cl-pc-card:not(.open) .cl-pc-grp ~ .cl-pc-grp,.cl-pc-card:not(.open) .cl-pc-grp li:nth-child(n+4){display:none}
+.cl-pc-tog{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:24px;padding:16px 0;border:0;border-top:1px solid rgba(29,29,31,.1);background:none;color:#6e6e73;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.cl-pc-tog:hover,.cl-pc-tog:active{color:#1d1d1f}
+.cl-pc-card:not(.open) .cl-pc-tog{margin-top:0}
+.cl-pc-tog svg{flex:none;color:currentColor;transition:transform .35s ease}
+.cl-pc-tog[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cl-pc-tog:focus-visible{outline:2px solid #6268b8;outline-offset:3px;border-radius:6px}
+.cl-pc-togt{display:none}
 @media (max-width:760px){
 .cl-pc-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1)}
 .cl-pc-more > div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s linear .45s}
@@ -337,14 +358,8 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-pc-card .cl-pc-up{order:2}
 .cl-pc-card .cl-pc-tog{order:3}
 .cl-pc-card .cl-pc-ctaw{order:4;padding-top:8px}
-.cl-pc-card:not(.open) .cl-pc-meta,.cl-pc-card:not(.open) .cl-pc-up,.cl-pc-card:not(.open) .cl-pc-grp ~ .cl-pc-grp,.cl-pc-card:not(.open) .cl-pc-grp li:nth-child(n+4){display:none}
-.cl-pc-tog{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:24px;padding:16px 0;border:0;border-top:1px solid rgba(29,29,31,.1);background:none;color:#6e6e73;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:color .2s ease;-webkit-tap-highlight-color:transparent}
-.cl-pc-tog:hover,.cl-pc-tog:active{color:#1d1d1f}
-.cl-pc-card:not(.open) .cl-pc-tog{margin-top:0}
-.cl-pc-tog svg{flex:none;color:currentColor;transition:transform .35s ease}
-.cl-pc-tog[aria-expanded="true"] svg{transform:rotate(180deg)}
-.cl-pc-tog:focus-visible{outline:2px solid #6268b8;outline-offset:3px;border-radius:6px}
-.cl-pc-togt{margin-top:0;border-top:0}
+.cl-pc-card:not(.open) .cl-pc-meta{display:none}
+.cl-pc-togt{display:flex;margin-top:0;border-top:0}
 }
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){.cl-pc-more,.cl-pc-more > div,.cl-pc-tog svg{transition:none}}
@@ -599,7 +614,10 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <div class="cl-pc-head">
 <h2 id="cl-pc-h"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>completely</span></span> <span class="cl-wr"><span>free</span></span> <span class="cl-wr"><span>for</span></span> <span class="cl-wr"><span>a</span></span> <span class="cl-wr"><span>whole</span></span> <span class="cl-wr"><span>month</span></span></h2>
 <p class="cl-pc-sub">Start on Rookie or Pro, set up your whole season, then decide what your league needs.</p>
-<span class="cl-pc-badge"><b>30 days free</b><span>on Rookie and Pro</span></span>
+<div class="cl-pc-billw">
+<div class="cl-pc-bt" role="group" aria-label="Billing period"><button type="button" class="{{billMoCls}}" aria-pressed="{{billMoOn}}" onClick="{{setMo}}">Monthly</button><button type="button" class="{{billYrCls}}" aria-pressed="{{billYrOn}}" onClick="{{setYr}}">Annual</button></div>
+<p class="{{saveCls}}" aria-hidden="{{saveHidden}}">Pay yearly and save $188 compared with 12 monthly payments.</p>
+</div>
 </div>
 </div>
 </div>
@@ -607,8 +625,8 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <div class="cl-sl cl-sl-auto cl-pc-card" id="cl-pc-card-1">
 <div class="cl-pc-top"><span class="cl-pc-tier">Rookie</span><svg class="cl-pc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8.2l3.6 2.6-1.4 4.3H9.8l-1.4-4.3z" fill="currentColor"></path><path d="M12 8.2V3.4M15.6 10.8l4.5-1.6M14.2 15.1l2.8 3.9M9.8 15.1L7 19M8.4 10.8l-4.5-1.6"></path></svg></div>
 <h3 class="cl-pc-title">Small leagues getting organized</h3>
-<div class="cl-pc-price"><strong>$99</strong><span>/ month</span></div>
-<p class="cl-pc-bill">Free for 30 days, then billed monthly</p>
+<div class="cl-pc-price"><strong>{{rookiePrice}}</strong><span>{{perLabel}}</span></div>
+<p class="cl-pc-bill">{{billText}}</p>
 <dl class="cl-pc-meta"><div><dt>Who it's for</dt><dd>A rec or youth league moving off spreadsheets and group chats, with little or no audience yet.</dd></div><div><dt>Goal</dt><dd>Run the season in one place and start building a public presence.</dd></div></dl>
 <div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"></circle><path d="M9 9h11.5v3.6h-5.8"></path><circle cx="9" cy="14.5" r="1.4"></circle></svg>Run</h4><ul><li>Organization and one league</li><li>Seasons and divisions</li><li>Online registration with payments and waivers</li><li>Schedules and brackets</li><li>Live player draft</li><li>Scores, stats and standings</li><li>Coach and official accounts</li><li>Email updates</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path></svg>Broadcast</h4><ul><li>A League Channel with your name and logo</li><li>Results, standings, stats and athlete profiles</li><li>Post highlight clips and photos</li><li>Share the channel link on social</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"></path></svg>Grow and earn</h4><ul><li>Registration payments</li></ul></div><p class="cl-pc-up"><b>Upgrade when</b> the league wants to sell tickets, stream games, or start bringing in sponsors.</p><button type="button" class="cl-pc-tog" aria-expanded="false" aria-controls="cl-pc-card-1"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
 <div class="cl-pc-ctaw"><a class="cl-pc-cta" href="https://qa.admin.cornerleague.com/create-organization" target="_blank" rel="noopener">Start free trial <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
@@ -616,8 +634,8 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <div class="cl-sl cl-sl-auto cl-pc-card hi" id="cl-pc-card-2">
 <div class="cl-pc-top"><span class="cl-pc-tier">Pro</span><svg class="cl-pc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15.5" r="5.2"></circle><circle cx="12" cy="15.5" r="2"></circle><path d="M8.6 11.6L6 3.5h4l2 5 2-5h4l-2.6 8.1"></path></svg></div>
 <h3 class="cl-pc-title">Medium leagues with some audience</h3>
-<div class="cl-pc-price"><strong>$199</strong><span>/ month</span></div>
-<p class="cl-pc-bill">Free for 30 days, then billed monthly</p>
+<div class="cl-pc-price"><strong>{{proPrice}}</strong><span>{{perLabel}}</span></div>
+<p class="cl-pc-bill">{{billText}}</p>
 <dl class="cl-pc-meta"><div><dt>Who it's for</dt><dd>A league with a following of players, families and local fans that wants to grow it.</dd></div><div><dt>Goal</dt><dd>Turn the season into content people come back for, and turn that attention into money.</dd></div></dl>
 <p class="cl-pc-plus">Everything in Rookie, plus:</p><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"></circle><path d="M9 9h11.5v3.6h-5.8"></path><circle cx="9" cy="14.5" r="1.4"></circle></svg>Run</h4><ul><li>Multiple leagues</li><li>CRM for players, parents and teams</li><li>Vendor management</li><li>Custom SMS and email</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path></svg>Broadcast</h4><ul><li>Full brand customization on the channel (colors, artwork, layout)</li><li>Live game streaming</li><li>Podcasts</li><li>Tournament result reveals</li><li>Publishing to your social accounts</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"></path></svg>Grow and earn</h4><ul><li>Branded game-day tickets with QR gate scanning</li><li>Sponsorship management</li><li>Financial management</li><li>Audience analytics showing channel followers, views and reach</li></ul></div><p class="cl-pc-up"><b>Upgrade when</b> sponsors ask for reach numbers, the league runs more than one league or event series, or its audience has outgrown basic analytics.</p><button type="button" class="cl-pc-tog" aria-expanded="false" aria-controls="cl-pc-card-2"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
 <div class="cl-pc-ctaw"><a class="cl-pc-cta dark" href="https://qa.admin.cornerleague.com/create-organization" target="_blank" rel="noopener">Start free trial <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
@@ -646,12 +664,12 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Analytics</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro">Audience analytics</span><span role="cell" data-t="Franchise">Business, sports and sponsor analytics</span></div>
 <div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Ad revenue share</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
 <div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Multiple leagues</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
-<div class="cl-pc-tr cl-pc-pr" role="row"><span class="cl-pc-rl" role="rowheader">Price</span><span role="cell" data-t="Rookie">$99/mo</span><span role="cell" data-t="Pro">$199/mo</span><span role="cell" data-t="Franchise">Custom</span></div>
+<div class="cl-pc-tr cl-pc-pr" role="row"><span class="cl-pc-rl" role="rowheader">Price</span><span role="cell" data-t="Rookie">{{rookieTbl}}</span><span role="cell" data-t="Pro">{{proTbl}}</span><span role="cell" data-t="Franchise">Custom</span></div>
 </div></div>
 </div>
 <button type="button" class="cl-pc-tog cl-pc-togt cl-rb" aria-expanded="false" aria-controls="cl-pc-more-t"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
 </div>
-<p class="cl-pc-note cl-rb">Prices in USD. Rookie and Pro are free for your first 30 days, then billed monthly. Payments are processed securely by Stripe, and taxes may apply at checkout.</p>
+<p class="cl-pc-note cl-rb">Prices in USD. Rookie and Pro are free for your first 30 days, then billed <span>{{billWord}}</span>. Payments are processed securely by Stripe, and taxes may apply at checkout.</p>
 </section>
 
 <section id="demo" class="cl-end" data-cl-tx="1" aria-labelledby="cl-end-h">
@@ -902,7 +920,7 @@ for (let i = 0; i < N; i++) cm.push(mp[(i * 7) % N]);
 const tiles = cm.map((k) => media[k]);
 this.setState({ heroTiles: tiles });
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lay = null, els = [], miss = 0, moveKey = '';
+let lay = null, els = [], miss = 0, moveKey = '', txKey = '';
 const layout = (fr) => {
 const W = fr.width, H = fr.height;
 /* opening field: a chessboard of cells on a sphere around the camera */
@@ -992,19 +1010,39 @@ else { const k = r - other.length; lat[i] = (k % 2 ? -1 : 1) * 80 * RAD; lon[i] 
 const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
 const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
 if (rS) rS.style.transform = '';
+if (lS && lS !== rS) lS.style.transform = '';
 if (h1) h1.style.transform = '';
 if (para) para.style.transform = '';
-moveKey = '';
+moveKey = ''; txKey = '';
 const sec = host.getBoundingClientRect();
 const cy = fr.top + H / 2;
 const vw = window.innerWidth || W, vh = window.innerHeight || H;
 const mob = vw < 640;
 let R = Math.min(vw * (mob ? 0.43 : 0.27), vh * (mob ? 0.3 : 0.36));
 const P = Math.max(900, Math.min(vw, vh) * 2.2);
-let off = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
+let off = 0, gx = 0, hs = 1, dxL = 0, dxR = 0, dyR = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
 if (lS && rS && lS !== rS) {
 const a1 = lS.getBoundingClientRect(), b1 = rS.getBoundingClientRect();
 if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) { off = b1.top - a1.top; hB = Math.max(a1.bottom, b1.bottom - off); }
+/* desktop: the globe sits in the middle of the space between the two headline blocks */
+if (vw > 900 && b1.left >= a1.right + 4) {
+gx = (a1.right + b1.left) / 2 - (fr.left + W / 2);
+/* before the globe forms the headline is larger (the size the CSS gives it at rest is the formed size) and
+ * its two halves sit a little closer together; scrolling the globe into shape eases it to its rest place */
+hs = Math.min(112, vw * 0.076) / Math.min(96, vw * 0.064);
+const gap = b1.left - a1.right - (a1.width + b1.width) * (hs - 1);
+const inw = Math.max(0, Math.min(vw * 0.06, (gap - vw * 0.12) / 2));
+dxL = inw; dxR = inw;
+lS.style.transformOrigin = '0 0';
+rS.style.transformOrigin = '100% 0';
+} else if (vw <= 700) {
+/* phones: the headline also opens larger before the globe forms, then eases to its rest size; the right half
+ * steps down by what the left half grows so the two stay clear of each other */
+hs = 1.15;
+dyR = a1.height * (hs - 1);
+lS.style.transformOrigin = '0 0';
+rS.style.transformOrigin = '100% 0';
+}
 }
 let pTop = sec.bottom, dyP = 0;
 if (para) { const q = para.getBoundingClientRect(); const pe = Math.max(q.top, sec.bottom - 20 - q.height); dyP = pe - q.top; pTop = pe; }
@@ -1043,7 +1081,7 @@ bigEl.style.top = Math.round(regTop + Math.max(0, (regH - bh) / 2)) + 'px';
 bigW = parts.map((x) => x.firstElementChild).filter(Boolean);
 bigW.forEach((x, i) => x.style.setProperty('--d', (i * 0.05).toFixed(2) + 's'));
 }
-return { F, w, h, W, H, lat, lon, hid, R, P, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, para, big: bigEl, bigW, h1 };
+return { F, w, h, W, H, lat, lon, hid, R, P, gx, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, lS, hs, dxL, dxR, dyR, para, big: bigEl, bigW, h1 };
 };
 const visA = (o, lat, lon) => {
 if (Math.abs(lon) > 1.45) return 0;
@@ -1166,16 +1204,22 @@ if (locked && pin && pinS > 0 && !reduce && (pinOn || pin.classList.contains('do
 const u = hh - pin.getBoundingClientRect().top - (pinOn ? pinD : 0);
 oT = clamp(0, u / pinS, 1);
 }
-oS += (oT - oS) * (1 - Math.exp(-dt * 9));
+oS += (oT - oS) * (1 - Math.exp(-dt * 16));
 if (Math.abs(oT - oS) < 0.0008) oS = oT;
 const pev = oS > 0 ? 'none' : '';
 if (field.style.pointerEvents !== pev) field.style.pointerEvents = pev;
 {
 const ee = eNow * eNow * (3 - 2 * eNow);
-const mk = (lay.off || lay.dyP || oS) ? ee.toFixed(4) + '|' + oS.toFixed(4) : '0';
+const hsOn = lay.hs > 1 && lay.lS && lay.rS && lay.lS !== lay.rS;
+const mk = (lay.off || lay.dyP || oS || hsOn) ? ee.toFixed(4) + '|' + oS.toFixed(4) : '0';
 if (mk !== moveKey) {
 moveKey = mk;
-if (lay.rS && lay.off) lay.rS.style.transform = ee > 0 ? 'translateY(' + (-lay.off * ee).toFixed(2) + 'px)' : '';
+if (hsOn) {
+/* desktop headline: larger and closer together while the tiles are loose, at rest once the globe has formed */
+const e2 = 1 - ee, s = (1 + (lay.hs - 1) * e2).toFixed(4);
+lay.lS.style.transform = e2 > 0 ? 'translateX(' + (lay.dxL * e2).toFixed(2) + 'px) scale(' + s + ')' : '';
+lay.rS.style.transform = (e2 > 0 || lay.off) ? 'translate(' + (-lay.dxR * e2).toFixed(2) + 'px,' + (lay.dyR * e2 - lay.off * ee).toFixed(2) + 'px) scale(' + s + ')' : '';
+} else if (lay.rS && lay.off) lay.rS.style.transform = ee > 0 ? 'translateY(' + (-lay.off * ee).toFixed(2) + 'px)' : '';
 if (lay.para) {
 /* only the shift that makes room for the globe is scroll-linked; the fade out and back in is a CSS transition */
 const ty = lay.dyP && ee > 0 ? lay.dyP * ee : 0;
@@ -1183,21 +1227,26 @@ lay.para.style.transform = ty ? 'translateY(' + ty.toFixed(2) + 'px)' : '';
 }
 }
 }
-/* Headline, small text and large text change over with CSS transitions, set off by where the scroll is.
- * Transitions run on the compositor, so they stay smooth while the tiles are busy, in both directions. */
+/* Headline, small text and large text change over in step with the scroll (through oS), so scrolling back
+ * up plays the same motion in reverse, at the visitor's pace, with nothing left to catch up afterwards. */
 {
-/* which way the visitor is scrolling, ignoring the hero's own one-off scroll adjustment */
-const yN = window.scrollY || 0;
-if (window.__clAdj && performance.now() - window.__clAdj < 300) dAcc = 0;
-else if (yPrev !== null) { const dy = yN - yPrev; if (dy) dAcc = (dAcc > 0) === (dy > 0) ? dAcc + dy : dy; }
-yPrev = yN;
-const tOut = host.classList.contains('cl-txout');
-let want = tOut;
-if (oT >= 1) want = true;                         /* hero has scrolled on: large text is what it shows */
-else if (oT <= 0.06) want = false;                /* back at the top */
-else if (dAcc < -24) want = false;                /* scrolling up with the hero back on screen: headline returns at once */
-else if (dAcc > 24 && oT > 0.14) want = true;     /* scrolling down: headline steps aside */
-if (want !== tOut) host.classList.toggle('cl-txout', want);
+const tk = oS.toFixed(4);
+if (tk !== txKey) {
+txKey = tk;
+if (!host.classList.contains('cl-hsl')) host.classList.add('cl-hsl');
+if (host.classList.contains('cl-txout')) host.classList.remove('cl-txout');
+const sm = (a, b, v) => { const k = clamp(0, (v - a) / (b - a), 1); return k * k * (3 - 2 * k); };
+const tH = sm(0.06, 0.38, oS), tP = sm(0.01, 0.22, oS);
+if (lay.h1) { lay.h1.style.opacity = tH ? (1 - tH).toFixed(3) : ''; lay.h1.style.translate = tH ? '0 ' + (-24 * tH).toFixed(1) + 'px' : ''; }
+if (lay.para) { lay.para.style.opacity = tP ? (1 - tP).toFixed(3) : ''; lay.para.style.translate = tP ? '0 ' + (-28 * tP).toFixed(1) + 'px' : ''; }
+if (lay.big) {
+lay.big.style.visibility = oS > 0.2 ? 'visible' : '';
+lay.bigW.forEach((x, i) => {
+const d = Math.min(0.2, i * 0.012), k = sm(0.18 + d, 0.5 + d, oS);
+x.style.translate = k ? '0 ' + ((1 - k) * 115).toFixed(1) + '%' : '';
+});
+}
+}
 }
 const gone = oS >= 1 || hr.bottom < -40 || hr.top > vhN + 40;
 if (gone !== away) {
@@ -1222,7 +1271,7 @@ for (let i = 0; i < N; i++) Dv[i] = wrapPi(G[(i * 7) % N].lon - rotG + (lay.hid[
 }
 if (eRaw >= 0.999 && !locked) lock();
 const gOff = rotG - base0;
-const F = lay.F, R = lay.R, gy = lay.gy;
+const F = lay.F, R = lay.R, gx = lay.gx || 0, gy = lay.gy;
 const persp = F + (lay.P - F) * e;
 const ps = persp.toFixed(1) + 'px';
 if (field.style.perspective !== ps) field.style.perspective = ps;
@@ -1241,7 +1290,7 @@ const ev = clamp(0, eRaw * 1.3 - 0.3 * ((i * 0.618034) % 1), 1);
 ei = ev * ev * (3 - 2 * ev);
 const yawB = yawA + Dv[i] - gOff;
 const cg = Math.cos(g.lat);
-const vx = R * cg * Math.sin(yawB), vy0 = -R * Math.sin(g.lat), vz0 = R * cg * Math.cos(yawB);
+const vx = R * cg * Math.sin(yawB) + gx, vy0 = -R * Math.sin(g.lat), vz0 = R * cg * Math.cos(yawB);
 const by = vy0 * ct - vz0 * stl + gy, bz = vy0 * stl + vz0 * ct;
 x = ax + (vx - ax) * ei; y = ay + (by - ay) * ei; z = az + (bz - az) * ei;
 yaw = yawA + (yawB - yawA) * ei; pit = pitA + (g.lat - pitA) * ei;
@@ -1251,7 +1300,7 @@ if (oS > 0) {
 /* scattering: each tile sets off a moment after the last, out from the middle and toward the viewer */
 const kk = clamp(0, (oS - 0.38 * ((i * 0.381966) % 1)) / 0.62, 1), k2 = kk * kk;
 if (k2 > 0) {
-let ux = x, uy = y - gy * e, ul = Math.sqrt(ux * ux + uy * uy);
+let ux = x - gx * e, uy = y - gy * e, ul = Math.sqrt(ux * ux + uy * uy);
 if (ul < R * 0.3) { const an = i * 2.39996; ux = Math.cos(an); uy = Math.sin(an); ul = 1; }
 const sp = (Math.max(lay.W, lay.H) * 0.95 * k2) / ul;
 x += ux * sp; y += uy * sp * 0.85; z += persp * 0.9 * k2;
@@ -1611,6 +1660,14 @@ if (!units.length) return;
 const apply = (u, t) => {
 if (u.side) {
 const o = 1 - Math.pow(1 - t, 3);
+if (u.el.id === 'cl-pc-card-1') {
+const m = document.querySelector('#pricing .cl-pc-billw');
+if (m) {
+m.style.opacity = o >= 1 ? '' : o.toFixed(3);
+m.style.transform = o >= 1 ? '' : 'translate3d(0,' + ((1 - o) * 24).toFixed(1) + 'px,0)';
+m.style.filter = o >= 1 ? '' : 'blur(' + ((1 - o) * 8).toFixed(2) + 'px)';
+}
+}
 u.el.style.opacity = o >= 1 ? '' : o.toFixed(3);
 u.el.style.transform = o >= 1 ? '' : (Math.abs(u.side) < 0.5 ? 'translate3d(0,' + ((1 - o) * 60).toFixed(1) + 'px,0)' : 'translate3d(' + (u.side * (1 - o) * 100).toFixed(1) + 'px,0,0)');
 u.el.style.filter = o >= 1 ? '' : 'blur(' + ((1 - o) * 10).toFixed(2) + 'px)';
@@ -1774,10 +1831,10 @@ tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
 }
 _stInit() {
 /* Step by step: the stage holds still while you scroll through the four steps. While you rest on a step, its clip
- * plays and loops by itself. Scrolling on to the next step runs the video through the transition between the two
- * clips, following your scroll but never faster than about twice normal speed, so it always reads calmly; the list
- * moves up with the video. Scrolling back runs it in reverse. Jumps (a loop starting over, leaving a clip part way)
- * get a short crossfade. */
+ * plays and loops by itself. Scrolling on to the next step plays the transition between the two clips at one steady
+ * pace, however fast you scroll, and the list moves up with it; scrolling back runs it
+ * in reverse at the same pace (see the guided steps below). Jumps (a loop starting over, leaving a clip part way) get a
+ * short crossfade. */
 const sec = document.getElementById('cl-st');
 if (!sec) return;
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
@@ -1788,7 +1845,7 @@ if (!box || !view || !list || !steps.length) return;
 /* where each clip and each transition sits in the video, in seconds (each clip ends where it began, so loops are seamless) */
 const S = [[0, 11.2], [20.4, 40.3], [50.2, 70.5], [80.4, 100.55]];
 const TR = [[11.2, 20.4], [40.3, 50.2], [70.5, 80.4]];
-const NS = steps.length, CAP = 2.2;
+const NS = steps.length;
 const stat = (window.innerHeight || 0) > 2600;
 const mq = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -1838,21 +1895,81 @@ try { fade.width = 960; fade.height = 540; fctx.drawImage(v, 0, 0, 960, 540); } 
 fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT = performance.now();
 };
 const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
-let ready = false, near = false, mode = '', pk = -1, G = 0, last = 0, raf = 0;
+let ready = false, near = false, mode = '', pk = -1, G = 0, last = 0, raf = 0, blobUrl = '';
 if (v) {
 v.muted = true; v.playsInline = true; v.loop = false;
 v.addEventListener('loadedmetadata', () => { ready = true; mode = ''; wake(); });
-v.addEventListener('seeked', unsnap);
+v.addEventListener('seeked', () => { unsnap(); wake(); });
 v.addEventListener('error', () => { v._bad = true; });
+if (v.readyState >= 1) ready = true;
 }
+/* the whole video is fetched once and played from memory, so a seek never waits on the network (phones fetch each
+ * seek separately otherwise, which is what makes a scrubbed video freeze). If that fails it streams as before. */
+const fetchAll = () => {
+const src = v.currentSrc || v.getAttribute('src') || '';
+const stream = () => { if (v) v.preload = 'auto'; };
+if (!src || !window.fetch || !window.URL || !URL.createObjectURL) { stream(); return; }
+fetch(src).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status))))).then((b) => {
+if (!this._alive()) return;
+blobUrl = URL.createObjectURL(b);
+if (ready) snap();
+ready = false; mode = ''; v._bad = false;
+v.src = blobUrl;
+}).catch(stream);
+};
 const jump = (t, soft) => { if (!ready) return; if (soft) snap(); try { v.currentTime = t; } catch (er) {} };
-const play = (rate) => { if (v._bad || !ready) return; const r = clamp(0.1, rate, 2.5); if (Math.abs(v.playbackRate - r) > 0.02) v.playbackRate = r; if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+const play = (rate, onFail) => { if (v._bad || !ready) return; const r = rate || 1; if (Math.abs(v.playbackRate - r) > 0.01) v.playbackRate = r; if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (onFail) onFail(); }); } };
 const pause = () => { if (v && !v.paused) { try { v.pause(); } catch (er) {} } };
 /* the video time for a point on the timeline (dir says which way it is heading when it sits on a step) */
 const timeAt = (g, dir) => {
 const k = Math.floor(g + 1e-6), f = g - k;
 if (f < 1e-6) return dir < 0 ? (k > 0 ? TR[k - 1][1] : S[0][0]) : (k < NS - 1 ? TR[k][0] : S[NS - 1][0]);
 return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
+};
+/* Guided steps: inside the held stage a scroll, swipe, wheel or arrow key does not move the page by itself. It starts
+ * the transition to the next step (or the one before), which plays at a steady pace (DUR) while the page is
+ * carried along with it. Scrolling on the same way while it plays changes nothing, so it never races; scrolling the
+ * other way turns it round at the same pace. At the first step going up and the last step going down the page scrolls
+ * as normal. A scrollbar drag or a link's jump takes over; wherever the page is left part way through a transition (a
+ * drag, the momentum of a swipe begun above the stage, a reload) it carries on from there at the same pace. */
+const DUR = 4.5, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
+const root = document.documentElement;
+let assist = null, lastUser = 0, lastGesture = 0, lastTouchEnd = 0, lastY = window.scrollY || window.pageYOffset || 0, lastDir = 1, touching = false, ownY = -1, sbPrev = null;
+const pageY = () => window.scrollY || window.pageYOffset || 0;
+/* the page has smooth scrolling on; the assist moves it a little every frame, so that is held off while it runs */
+const holdSmooth = (on) => {
+try {
+if (on && sbPrev === null) { sbPrev = root.style.scrollBehavior || ''; root.style.scrollBehavior = 'auto'; }
+else if (!on && sbPrev !== null) { root.style.scrollBehavior = sbPrev; sbPrev = null; }
+} catch (er) {}
+};
+/* scroll so the timeline sits at point uu of the section (r is the box as measured this frame) */
+const setU = (uu, r) => { const y = Math.round(pageY() + r.top + uu * seg); if (Math.abs(y - pageY()) < 0.5) return; ownY = y; window.scrollTo(0, y); };
+const endAssist = () => { if (!assist) return; assist = null; mode = ''; holdSmooth(false); };
+const stageU = () => -box.getBoundingClientRect().top / seg;
+const inStage = (uu) => uu >= -0.01 && uu <= NS - 0.5 + 0.01;
+const drawerOpen = () => !!document.querySelector('.cl-osd.open');
+/* start the transition in direction dir from whatever the steps are showing now (uu is where the page is) */
+const startAssist = (dir, uu) => {
+if (dir > 0 ? G >= NS - 1 - 1e-6 : G <= 1e-6) return false;
+const on = Math.abs(G - Math.round(G)) < 1e-6;
+const k = clamp(0, on ? (dir > 0 ? Math.round(G) : Math.round(G) - 1) : Math.floor(G), NS - 2);
+const g0 = clamp(0, G - k, 1);
+assist = { k, dir, g0, u0: uu, uEnd: dir > 0 ? k + 1.03 : k + 0.27, noPlay: false };
+G = k + g0; mode = 'assist'; pk = -1; holdSmooth(true);
+if (v && ready && !v._bad) { const tv = timeAt(G, dir); if (Math.abs(v.currentTime - tv) > 0.12) { pause(); jump(tv, true); } }
+wake();
+return true;
+};
+const turnAssist = (uu) => { const a = assist; a.dir = -a.dir; a.g0 = clamp(0, G - a.k, 1); a.u0 = uu; a.uEnd = a.dir > 0 ? a.k + 1.03 : a.k + 0.27; a.noPlay = false; wake(); };
+/* whether a gesture this way belongs to the steps (at the two ends it is left to the page) */
+const takes = (dir) => { if (still || drawerOpen() || !inStage(stageU())) return false; if (assist) return true; return dir > 0 ? G < NS - 1 - 1e-6 : G > 1e-6; };
+/* a gesture the steps have taken: start the transition that way, or turn the one playing round */
+const steer = (dir) => {
+const uu = stageU();
+lastGesture = performance.now(); lastDir = dir;
+if (assist) { if (dir !== assist.dir) turnAssist(uu); return; }
+startAssist(dir, uu);
 };
 const tick = (now) => {
 raf = 0;
@@ -1866,34 +1983,53 @@ const fb = flStage.getBoundingClientRect().bottom;
 if (!shown && fb < vh * 0.55) { shown = true; sec.classList.remove('wait'); sec.classList.add('in'); }
 else if (shown && fb > vh * 0.82) { shown = false; sec.classList.add('wait'); sec.classList.remove('in'); }
 }
-if (!near && r.top < vh * 2.5 && r.bottom > -vh) { near = true; if (v) { v.preload = 'auto'; if (v.readyState >= 1) ready = true; } }
+if (!near && r.top < vh * 4 && r.bottom > -vh) { near = true; if (v) fetchAll(); }
 /* where the scroll says the timeline should be: the first 30% of each stretch rests on the step */
 const u = clamp(0, -r.top / seg, NS - 0.5);
 const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
-const Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
-/* follow it, never crossing a step in one frame, and never faster than CAP times normal speed */
-const prevG = G;
-const d = Gt - G;
-if (Math.abs(d) < 1e-4) G = Gt;
-else {
-const dir = d > 0 ? 1 : -1;
-const k = dir > 0 ? Math.floor(G + 1e-6) : Math.ceil(G - 1e-6) - 1;
-const span = k >= 0 && k < NS - 1 ? TR[k][1] - TR[k][0] : 1;
-let st = d * Math.min(1, dt * 4);
-const mx = (CAP * dt) / span;
-st = clamp(-mx, st, mx);
-const edge = dir > 0 ? Math.floor(G + 1e-6) + 1 : Math.ceil(G - 1e-6) - 1;
-G += st;
-if ((dir > 0 && G > edge) || (dir < 0 && G < edge)) G = edge;
-if (Math.abs(Gt - G) < 1e-4) G = Gt;
+let Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
+/* a few pixels short of a step counts as on it, so its clip still plays */
+if (Math.abs(Gt - Math.round(Gt)) < 0.012) Gt = Math.round(Gt);
+if (assist && !onScreen) endAssist();
+if (!assist && !still && onScreen && Gt !== Math.floor(Gt) && !drawerOpen() && (touching || now - lastTouchEnd < 2500 || now - lastGesture < 400 || now - lastUser > IDLE)) {
+/* the page is part way through a transition: carry on from there, the way it was going */
+startAssist(lastDir, u);
 }
-const moving = G !== prevG;
+if (assist) {
+const a = assist, k = a.k, span = TR[k][1] - TR[k][0], RATE = span / DUR;
+const vok = !!(v && ready && !v._bad);
+let g = G - k;
+if (a.dir > 0) {
+/* forwards the video leads: it plays, and the page follows the frame it is on (only once the video is in this
+ * transition; until then the page moves at the same pace by itself) */
+const inTr = vok && !v.seeking && v.currentTime >= TR[k][0] - 0.1 && v.currentTime <= TR[k][1] + 0.1;
+if (inTr && !a.noPlay) play(RATE, () => { a.noPlay = true; });
+if (inTr && !a.noPlay && !v.paused) g = Math.max(g, (v.currentTime - TR[k][0]) / span);
+else g += (RATE * dt) / span;
+} else g -= (RATE * dt) / span;
+g = clamp(0, g, 1);
+const done = a.dir > 0 ? g >= 0.9995 : g <= 0.0005;
+const p = done ? 1 : (a.dir > 0 ? (g - a.g0) / Math.max(1e-3, 1 - a.g0) : (a.g0 - g) / Math.max(1e-3, a.g0));
+setU(a.u0 + (a.uEnd - a.u0) * clamp(0, p, 1), r);
+G = done ? k + (a.dir > 0 ? 1 : 0) : k + g;
 drawText(textAt(G));
-if (v && ready && !v._bad) {
+/* where the video cannot play by itself (backwards, or a phone in low-power mode) it is stepped frame by frame */
+if (vok && !done && (a.dir < 0 || a.noPlay || v.paused || v.seeking || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1)) {
+if (a.dir < 0 || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1) pause();
+const tv = timeAt(G, a.dir);
+if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
+}
+if (done) endAssist();
+} else {
+/* follow the scroll closely: the easing only smooths out the jumps of a mouse wheel */
+G += (Gt - G) * (1 - Math.exp(-dt * 14));
+if (Math.abs(Gt - G) < 5e-4) G = Gt;
+drawText(textAt(G));
+}
+if (v && ready && !v._bad && !assist) {
 if (!onScreen) pause();
-else {
-const atStep = Math.abs(G - Math.round(G)) < 1e-6 && G === Gt;
-if (atStep) {
+else if (G === Gt && Math.abs(G - Math.round(G)) < 1e-6) {
+/* resting on a step: its clip plays and loops */
 const k = Math.round(G);
 if (mode !== 'play' || pk !== k) {
 const ct = v.currentTime;
@@ -1901,41 +2037,104 @@ const inClip = ct >= S[k][0] - 0.05 && ct < S[k][1] - 0.05;
 mode = 'play'; pk = k;
 if (!inClip) jump(S[k][0], Math.abs(ct - S[k][0]) > 0.1);
 }
-if (!v.seeking && v.currentTime >= S[pk][1] - 0.04) jump(S[pk][0], true);
-play(1);
+if (!v.seeking && (v.currentTime >= S[pk][1] - 0.04 || v.currentTime < S[pk][0] - 0.05)) jump(S[pk][0], true);
+play();
 } else {
-const dir = Gt > G ? 1 : -1;
-const tv = timeAt(G, dir);
-if (mode !== 'scrub') { mode = 'scrub'; pk = -1; if (Math.abs(v.currentTime - tv) > 0.12) jump(tv, true); }
-const ct = v.currentTime;
-const speed = moving ? ((G - prevG) / Math.max(dt, 1e-3)) * (TR[Math.min(NS - 2, Math.max(0, Math.floor(Math.min(G, prevG) + 1e-6)))][1] - TR[Math.min(NS - 2, Math.max(0, Math.floor(Math.min(G, prevG) + 1e-6)))][0]) : 0;
-if (speed > 0.08) {
-/* heading forward: play at the matching speed, nudged back in line if it drifts */
-if (!v.seeking && Math.abs(ct - tv) > 0.35) jump(tv, Math.abs(ct - tv) > 1);
-play(speed + (tv - ct) * 1.5);
-} else {
-pause();
-if (!v.seeking && Math.abs(ct - tv) > 1 / 40) jump(tv, Math.abs(ct - tv) > 1);
+/* between steps: the video shows the frame that matches the scroll, forwards or backwards. One seek at a time,
+ * always to where the scroll is now, so a slow device skips frames instead of falling behind. */
+const tv = timeAt(G, Gt >= G ? 1 : -1);
+if (mode !== 'scrub') { mode = 'scrub'; pk = -1; pause(); if (Math.abs(v.currentTime - tv) > 0.12) jump(tv, true); }
+else if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
 }
 }
-}
-}
-if (fadeOn && now - fadeT > 400) unsnap();
-const busy = onScreen || G !== Gt;
+if (fadeOn && now - fadeT > 600) unsnap();
+const busy = onScreen || G !== Gt || !!assist;
 if (busy) raf = requestAnimationFrame(tick); else last = 0;
 };
 const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
 const onResize = () => { layout(); wake(); };
+/* page scrolls that are not the guide's own. While a transition plays, the momentum of a swipe is held back (the next
+ * frame puts the page back on its path); a scrollbar drag or a link's jump takes over. */
+const onScroll = (e) => {
+const t = e && e.target;
+if (t && t !== document && t !== window && t !== root && t !== document.body) { wake(); return; }
+const y = pageY();
+if (Math.abs(y - ownY) <= 2) { lastY = y; wake(); return; }
+const big = Math.abs(y - lastY) > vh * 0.8;
+if (y !== lastY) lastDir = y > lastY ? 1 : -1;
+lastY = y; lastUser = performance.now();
+if (assist && (big || !(touching || lastUser - lastTouchEnd < 2500))) endAssist();
+wake();
+};
+/* wheel and trackpad: a small nudge does not set off a whole transition */
+let wAcc = 0, wT = 0;
+const onWheel = (e) => {
+lastUser = performance.now();
+const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
+if (!dy || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+const dir = dy > 0 ? 1 : -1;
+if (!takes(dir)) { wAcc = 0; return; }
+if (e.cancelable) e.preventDefault();
+if (lastUser - wT > 250 || (wAcc > 0 ? 1 : -1) !== dir) wAcc = 0;
+wT = lastUser; wAcc += dy;
+if (Math.abs(wAcc) >= 24) steer(dir);
+};
+/* touch: the first move decides whether the swipe belongs to the steps; if it does, the page is not scrolled by it */
+let tY = 0, tRef = 0, tTaken = 0;
+const onTouchStart = (e) => { touching = true; lastUser = performance.now(); const t = e.touches && e.touches[0]; tY = tRef = t ? t.clientY : 0; tTaken = 0; };
+const onTouchMove = (e) => {
+const t = e.touches && e.touches[0];
+if (!t || e.touches.length > 1) return;
+lastUser = performance.now();
+if (tTaken < 0) return;
+if (tTaken === 0) {
+const dy = tY - t.clientY;
+if (Math.abs(dy) < 1) return;
+tTaken = takes(dy > 0 ? 1 : -1) ? 1 : -1;
+if (tTaken < 0) return;
+}
+if (e.cancelable) e.preventDefault();
+const d = tRef - t.clientY, dir = d > 0 ? 1 : -1;
+/* turning a transition round takes a clearer move back than starting one */
+if (Math.abs(d) >= (assist && dir !== assist.dir ? 28 : 12)) { steer(dir); tRef = t.clientY; }
+};
+const onTouchEnd = () => { touching = false; lastTouchEnd = lastUser = performance.now(); tTaken = 0; wake(); };
+/* keys: arrows, page keys and space move between steps; Home and End go where they always do */
+const onKey = (e) => {
+if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+const tg = e.target, key = e.key, space = key === ' ' || key === 'Spacebar';
+if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+if (space && tg && /^(BUTTON|A)$/.test(tg.tagName)) return;
+if (key === 'Home' || key === 'End') { lastUser = performance.now(); endAssist(); return; }
+const dir = key === 'ArrowDown' || key === 'PageDown' || (space && !e.shiftKey) ? 1 : key === 'ArrowUp' || key === 'PageUp' || (space && e.shiftKey) ? -1 : 0;
+if (!dir) return;
+lastUser = performance.now();
+if (takes(dir)) { e.preventDefault(); steer(dir); }
+};
 layout(); drawText(0);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
-window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 window.addEventListener('resize', onResize);
+window.addEventListener('wheel', onWheel, { passive: false });
+window.addEventListener('touchstart', onTouchStart, { passive: true });
+window.addEventListener('touchmove', onTouchMove, { passive: false });
+window.addEventListener('touchend', onTouchEnd, { passive: true });
+window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+window.addEventListener('keydown', onKey);
 raf = requestAnimationFrame(tick);
 this._stOff = () => {
 cancelAnimationFrame(raf); raf = 0;
-window.removeEventListener('scroll', wake, { capture: true });
+endAssist();
+window.removeEventListener('scroll', onScroll, { capture: true });
 window.removeEventListener('resize', onResize);
+window.removeEventListener('wheel', onWheel);
+window.removeEventListener('touchstart', onTouchStart);
+window.removeEventListener('touchmove', onTouchMove);
+window.removeEventListener('touchend', onTouchEnd);
+window.removeEventListener('touchcancel', onTouchEnd);
+window.removeEventListener('keydown', onKey);
 pause();
+if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (er) {} }
 };
 }
 _chInit() {
@@ -1986,7 +2185,8 @@ const sec = document.getElementById('pricing');
 if (!sec) return;
 const hold = sec.querySelector('.cl-pc-hold'), head = sec.querySelector('.cl-pc-head'), h2 = head ? head.querySelector('h2') : null;
 if (!hold || !head || !h2) return;
-/* phone only: View more / View less on each plan and on the table. Closing keeps the button where the finger is. */
+/* View more / View less on each plan (every width) and on the table (phone). Closing keeps the button where the
+ * finger is. Where the plans sit side by side, all three open and close together so the row stays even. */
 const togs = Array.from(sec.querySelectorAll('.cl-pc-tog'));
 const onTog = (ev) => {
 const b = ev.currentTarget, m = document.getElementById(b.getAttribute('aria-controls') || '');
@@ -1994,6 +2194,31 @@ if (!m) return;
 const open = b.getAttribute('aria-expanded') !== 'true';
 const lab = b.querySelector('span');
 const isCard = m.classList.contains('cl-pc-card');
+const grid = isCard ? m.parentElement : null;
+if (grid && (window.innerWidth || 0) > 1000) {
+const cards = togs.map((x) => [x, document.getElementById(x.getAttribute('aria-controls') || '')]).filter((p) => p[1] && p[1].classList.contains('cl-pc-card'));
+const t0 = b.getBoundingClientRect().top, h0 = grid.offsetHeight;
+cards.forEach((p) => {
+p[1].classList.toggle('open', open);
+p[0].setAttribute('aria-expanded', open ? 'true' : 'false');
+const l = p[0].querySelector('span');
+if (l) l.textContent = open ? 'View less' : 'View more';
+});
+const h1 = grid.offsetHeight;
+if (open) {
+const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (!calm && h1 > h0 && grid.animate) {
+grid.style.overflow = 'hidden';
+const an = grid.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+const done = () => { grid.style.overflow = ''; };
+an.onfinish = done; an.oncancel = done;
+}
+} else {
+const t1 = b.getBoundingClientRect().top;
+if (t1 < t0 && t0 < (window.innerHeight || 0)) window.scrollBy(0, t1 - t0);
+}
+return;
+}
 if (open && isCard) {
 /* the card grows to fit what it now shows */
 const h0 = m.offsetHeight;
@@ -2190,7 +2415,19 @@ const pick = (k) => () => this.setState({ nav: k, menu: false });
 const open = !!(this.state && this.state.menu);
 const hide = !!(this.state && this.state.navHide) && !open;
 const dr = (this.state && this.state.drawer) || '';
-return { osCls: dr === 'os' ? 'cl-osd open' : 'cl-osd', mdCls: dr === 'md' ? 'cl-osd cl-mdd open' : 'cl-osd cl-mdd', osScrim: dr ? 'cl-osd-scrim open' : 'cl-osd-scrim', osHidden: dr === 'os' ? 'false' : 'true', mdHidden: dr === 'md' ? 'false' : 'true', openOs: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('os'); }, navOsOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'os' }); this._drawer('os'); }, openMd: () => this._drawer('md'), openMdLink: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('md'); }, navMdOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'media' }); this._drawer('md'); }, closeOs: () => this._drawer(''), prTiles: this._prTiles(), heroTiles: (this.state && this.state.heroTiles) || [], endTiles: this._endT || (this._endT = this._heroMedia()), hdrCls: hide ? 'cl-hdr hide' : 'cl-hdr', navEnter: () => { this._hover = true; }, navLeave: () => { this._hover = false; if (this._arm) this._arm(); }, navCls: open ? 'cl-nav open' : 'cl-nav', menuExpanded: open ? 'true' : 'false', menuLabel: open ? 'Close' : 'Menu', toggleMenu: () => this.setState({ menu: !open }), navHome: cls('home'), navPrice: cls('price'), pickHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'home', menu: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }, pickPrice: pick('price'), navOs: cls('os'), navChannel: cls('channel'), navMedia: cls('media'), navHow: cls('how'), pickOs: pick('os'), pickChannel: pick('channel'), pickMedia: pick('media'), pickHow: pick('how') };
+/* pricing: monthly by default; annual shows the yearly prices and the savings line */
+const yr = !!(this.state && this.state.billYr);
+const bill = {
+billMoCls: yr ? 'cl-pc-bto' : 'cl-pc-bto on', billYrCls: yr ? 'cl-pc-bto on' : 'cl-pc-bto',
+billMoOn: yr ? 'false' : 'true', billYrOn: yr ? 'true' : 'false',
+setMo: () => { if (this.state && this.state.billYr) this.setState({ billYr: false }); },
+setYr: () => { if (!(this.state && this.state.billYr)) this.setState({ billYr: true }); },
+saveCls: yr ? 'cl-pc-save show' : 'cl-pc-save', saveHidden: yr ? 'false' : 'true',
+rookiePrice: yr ? '$1,000' : '$99', proPrice: yr ? '$2,200' : '$199', perLabel: yr ? '/ year' : '/ month',
+billText: yr ? 'Free for 30 days, then billed yearly' : 'Free for 30 days, then billed monthly',
+rookieTbl: yr ? '$1,000/yr' : '$99/mo', proTbl: yr ? '$2,200/yr' : '$199/mo', billWord: yr ? 'yearly' : 'monthly'
+};
+return Object.assign({}, bill, { osCls: dr === 'os' ? 'cl-osd open' : 'cl-osd', mdCls: dr === 'md' ? 'cl-osd cl-mdd open' : 'cl-osd cl-mdd', osScrim: dr ? 'cl-osd-scrim open' : 'cl-osd-scrim', osHidden: dr === 'os' ? 'false' : 'true', mdHidden: dr === 'md' ? 'false' : 'true', openOs: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('os'); }, navOsOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'os' }); this._drawer('os'); }, openMd: () => this._drawer('md'), openMdLink: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('md'); }, navMdOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'media' }); this._drawer('md'); }, closeOs: () => this._drawer(''), prTiles: this._prTiles(), heroTiles: (this.state && this.state.heroTiles) || [], endTiles: this._endT || (this._endT = this._heroMedia()), hdrCls: hide ? 'cl-hdr hide' : 'cl-hdr', navEnter: () => { this._hover = true; }, navLeave: () => { this._hover = false; if (this._arm) this._arm(); }, navCls: open ? 'cl-nav open' : 'cl-nav', menuExpanded: open ? 'true' : 'false', menuLabel: open ? 'Close' : 'Menu', toggleMenu: () => this.setState({ menu: !open }), navHome: cls('home'), navPrice: cls('price'), pickHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'home', menu: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }, pickPrice: pick('price'), navOs: cls('os'), navChannel: cls('channel'), navMedia: cls('media'), navHow: cls('how'), pickOs: pick('os'), pickChannel: pick('channel'), pickMedia: pick('media'), pickHow: pick('how') });
 }
 }
 mountPage(Component, document.getElementById('cl-tpl'), document.getElementById('app'));
