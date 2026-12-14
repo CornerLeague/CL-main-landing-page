@@ -1932,7 +1932,7 @@ return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
  * other way turns it round at the same pace. At the first step going up and the last step going down the page scrolls
  * as normal. A scrollbar drag or a link's jump takes over; wherever the page is left part way through a transition (a
  * drag, the momentum of a swipe begun above the stage, a reload) it carries on from there at the same pace. */
-const DUR = 4.5, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
+const DUR = 4, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
 const root = document.documentElement;
 let assist = null, lastUser = 0, lastGesture = 0, lastTouchEnd = 0, lastY = window.scrollY || window.pageYOffset || 0, lastDir = 1, touching = false, ownY = -1, sbPrev = null;
 const pageY = () => window.scrollY || window.pageYOffset || 0;
