@@ -197,6 +197,10 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-st-media{position:relative;min-height:0;background:#18181a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cl-st-frame{position:relative;width:90%;aspect-ratio:16/9;border-radius:clamp(10px,1.1vw,16px);overflow:hidden;background:#232326;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .cl-st-frame img,.cl-st-frame video,.cl-st-fade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-st-stills{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.cl-st-stills.on{opacity:1}
+.cl-st-stills img{opacity:0;transition:opacity 0s linear .45s}
+.cl-st-stills img.on{opacity:1;transition:opacity .45s ease}
 .cl-st-fade{opacity:0;pointer-events:none}
 .cl-st-side{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
 .cl-st-view{position:relative;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%)}
@@ -502,7 +506,7 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 <div id="cl-st" class="cl-st" role="region" aria-label="How it works, step by step">
 <div class="cl-st-box">
 <div class="cl-st-stage">
-<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/e1b765bd6e16b1235a69e000b725f035.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
+<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/e1b765bd6e16b1235a69e000b725f035.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><div class="cl-st-stills" aria-hidden="true"><img data-src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><img data-src="assets/cf200bbe01b7ca5e239ad6aae842c693.jpg" alt="" draggable="false"><img data-src="assets/bd5971ad9c8e3a759240e102e3855576.jpg" alt="" draggable="false"><img data-src="assets/06a55f44e5f3e4f221f315cb5cda2de7.jpg" alt="" draggable="false"></div><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
 <div class="cl-st-side">
 <div class="cl-st-view"><div class="cl-st-list"><div class="cl-st-step"><span class="cl-st-pill">01</span><h3>Set up your league</h3><ul><li>Create your organization, season and divisions in OS.</li><li>Open registration, collect fees and waivers, and invite your coaches, officials and staff.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">02</span><h3>Build teams and schedule games</h3><ul><li>Run live drafts and fill rosters.</li><li>Build the schedule and brackets, assign officials to every game.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">03</span><h3>Run game day</h3><ul><li>Sell branded tickets with QR passes.</li><li>Enter scores and stats from the game, and they post as soon as you save.</li><li>Send results, standings, stats and athlete profiles from OS to your League Channel.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">04</span><h3>Broadcast it</h3><ul><li>Add game streams, highlights and podcasts. Your logo, colors and name are on all of it.</li><li>Choose to take your league public and your channel goes live across the web.</li><li>Turn your audience into sponsors.</li></ul></div></div></div>
 </div>
@@ -1846,6 +1850,8 @@ if (!box || !view || !list || !steps.length) return;
 const S = [[0, 11.2], [20.4, 40.3], [50.2, 70.5], [80.4, 100.55]];
 const TR = [[11.2, 20.4], [40.3, 50.2], [70.5, 80.4]];
 const NS = steps.length;
+/* how far the stage stays held: it lets go just as the last step lands, so the next scroll moves the page on as normal */
+const UMAX = NS - 1 + 0.03;
 const stat = (window.innerHeight || 0) > 2600;
 const mq = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -1857,7 +1863,7 @@ sec.classList.add('pin');
 const sv = Math.round(clamp(560, vh, 1200));
 sec.style.setProperty('--stV', sv + 'px');
 seg = Math.round(vh * 1.15);
-sec.style.setProperty('--stT', (sv + Math.round(seg * (NS - 0.5))) + 'px');
+sec.style.setProperty('--stT', (sv + Math.round(seg * UMAX)) + 'px');
 }
 tops = steps.map((el) => el.offsetTop);
 anchor = mq && mq.matches ? Math.round(view.clientHeight * 0.12) : 4;
@@ -1896,12 +1902,36 @@ fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT =
 };
 const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
 let ready = false, near = false, mode = '', pk = -1, G = 0, last = 0, raf = 0, blobUrl = '';
+/* until the video has a frame to show, or if it cannot load, each step shows a still of its own clip instead */
+let vidOk = false, stillsOn = false, stillK = -1, stillZ = 1;
+const stillBox = sec.querySelector('.cl-st-stills');
+const stills = stillBox ? Array.prototype.slice.call(stillBox.querySelectorAll('img')) : [];
+const showStill = (n) => {
+const el = stills[n];
+if (!el) return;
+stillK = n;
+el.style.zIndex = String(++stillZ);
+el.classList.add('on');
+stills.forEach((s, i) => { if (i !== n) s.classList.remove('on'); });
+};
+const drawStills = () => {
+if (!stillBox) return;
+const need = !v || !vidOk || !!v._bad;
+if (need !== stillsOn && (near || !need)) {
+stillsOn = need;
+if (need) stills.forEach((s) => { const d = s.getAttribute('data-src'); if (d && !s.getAttribute('src')) s.setAttribute('src', d); });
+stillBox.classList.toggle('on', need);
+}
+if (stillsOn) { const n = clamp(0, Math.round(textAt(G)), NS - 1); if (n !== stillK) showStill(n); }
+};
 if (v) {
 v.muted = true; v.playsInline = true; v.loop = false;
 v.addEventListener('loadedmetadata', () => { ready = true; mode = ''; wake(); });
+v.addEventListener('loadeddata', () => { vidOk = true; wake(); });
 v.addEventListener('seeked', () => { unsnap(); wake(); });
-v.addEventListener('error', () => { v._bad = true; });
+v.addEventListener('error', () => { v._bad = true; vidOk = false; wake(); });
 if (v.readyState >= 1) ready = true;
+if (v.readyState >= 2) vidOk = true;
 }
 /* the whole video is fetched once and played from memory, so a seek never waits on the network (phones fetch each
  * seek separately otherwise, which is what makes a scrubbed video freeze). If that fails it streams as before. */
@@ -1918,7 +1948,7 @@ v.src = blobUrl;
 }).catch(stream);
 };
 const jump = (t, soft) => { if (!ready) return; if (soft) snap(); try { v.currentTime = t; } catch (er) {} };
-const play = (rate, onFail) => { if (v._bad || !ready) return; const r = rate || 1; if (Math.abs(v.playbackRate - r) > 0.01) v.playbackRate = r; if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (onFail) onFail(); }); } };
+const play = (rate, onFail) => { if (v._bad || !ready) return; const r = rate || 1; if (Math.abs(v.playbackRate - r) > 0.01) { try { v.playbackRate = r; } catch (er) { if (onFail) onFail(); return; } } if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (onFail) onFail(); }); } };
 const pause = () => { if (v && !v.paused) { try { v.pause(); } catch (er) {} } };
 /* the video time for a point on the timeline (dir says which way it is heading when it sits on a step) */
 const timeAt = (g, dir) => {
@@ -1932,7 +1962,7 @@ return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
  * other way turns it round at the same pace. At the first step going up and the last step going down the page scrolls
  * as normal. A scrollbar drag or a link's jump takes over; wherever the page is left part way through a transition (a
  * drag, the momentum of a swipe begun above the stage, a reload) it carries on from there at the same pace. */
-const DUR = 4, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
+const DUR = 3, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
 const root = document.documentElement;
 let assist = null, lastUser = 0, lastGesture = 0, lastTouchEnd = 0, lastY = window.scrollY || window.pageYOffset || 0, lastDir = 1, touching = false, ownY = -1, sbPrev = null;
 const pageY = () => window.scrollY || window.pageYOffset || 0;
@@ -1947,7 +1977,7 @@ else if (!on && sbPrev !== null) { root.style.scrollBehavior = sbPrev; sbPrev = 
 const setU = (uu, r) => { const y = Math.round(pageY() + r.top + uu * seg); if (Math.abs(y - pageY()) < 0.5) return; ownY = y; window.scrollTo(0, y); };
 const endAssist = () => { if (!assist) return; assist = null; mode = ''; holdSmooth(false); };
 const stageU = () => -box.getBoundingClientRect().top / seg;
-const inStage = (uu) => uu >= -0.01 && uu <= NS - 0.5 + 0.01;
+const inStage = (uu) => uu >= -0.01 && uu <= UMAX + 0.01;
 const drawerOpen = () => !!document.querySelector('.cl-osd.open');
 /* start the transition in direction dir from whatever the steps are showing now (uu is where the page is) */
 const startAssist = (dir, uu) => {
@@ -1955,13 +1985,13 @@ if (dir > 0 ? G >= NS - 1 - 1e-6 : G <= 1e-6) return false;
 const on = Math.abs(G - Math.round(G)) < 1e-6;
 const k = clamp(0, on ? (dir > 0 ? Math.round(G) : Math.round(G) - 1) : Math.floor(G), NS - 2);
 const g0 = clamp(0, G - k, 1);
-assist = { k, dir, g0, u0: uu, uEnd: dir > 0 ? k + 1.03 : k + 0.27, noPlay: false };
+assist = { k, dir, g0, gt: g0, lag0: -1, u0: uu, uEnd: dir > 0 ? Math.min(k + 1.03, UMAX) : k + 0.27, noPlay: false };
 G = k + g0; mode = 'assist'; pk = -1; holdSmooth(true);
 if (v && ready && !v._bad) { const tv = timeAt(G, dir); if (Math.abs(v.currentTime - tv) > 0.12) { pause(); jump(tv, true); } }
 wake();
 return true;
 };
-const turnAssist = (uu) => { const a = assist; a.dir = -a.dir; a.g0 = clamp(0, G - a.k, 1); a.u0 = uu; a.uEnd = a.dir > 0 ? a.k + 1.03 : a.k + 0.27; a.noPlay = false; wake(); };
+const turnAssist = (uu) => { const a = assist; a.dir = -a.dir; a.g0 = a.gt = clamp(0, G - a.k, 1); a.lag0 = -1; a.u0 = uu; a.uEnd = a.dir > 0 ? Math.min(a.k + 1.03, UMAX) : a.k + 0.27; a.noPlay = false; wake(); };
 /* whether a gesture this way belongs to the steps (at the two ends it is left to the page) */
 const takes = (dir) => { if (still || drawerOpen() || !inStage(stageU())) return false; if (assist) return true; return dir > 0 ? G < NS - 1 - 1e-6 : G > 1e-6; };
 /* a gesture the steps have taken: start the transition that way, or turn the one playing round */
@@ -1985,7 +2015,7 @@ else if (shown && fb > vh * 0.82) { shown = false; sec.classList.add('wait'); se
 }
 if (!near && r.top < vh * 4 && r.bottom > -vh) { near = true; if (v) fetchAll(); }
 /* where the scroll says the timeline should be: the first 30% of each stretch rests on the step */
-const u = clamp(0, -r.top / seg, NS - 0.5);
+const u = clamp(0, -r.top / seg, UMAX);
 const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
 let Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
 /* a few pixels short of a step counts as on it, so its clip still plays */
@@ -2002,10 +2032,18 @@ let g = G - k;
 if (a.dir > 0) {
 /* forwards the video leads: it plays, and the page follows the frame it is on (only once the video is in this
  * transition; until then the page moves at the same pace by itself) */
+a.gt = Math.min(1, a.gt + (RATE * dt) / span);
 const inTr = vok && !v.seeking && v.currentTime >= TR[k][0] - 0.1 && v.currentTime <= TR[k][1] + 0.1;
 if (inTr && !a.noPlay) play(RATE, () => { a.noPlay = true; });
-if (inTr && !a.noPlay && !v.paused) g = Math.max(g, (v.currentTime - TR[k][0]) / span);
-else g += (RATE * dt) / span;
+if (inTr && !a.noPlay && !v.paused) {
+const gv = (v.currentTime - TR[k][0]) / span;
+/* a phone that cannot play this fast falls further and further behind; a quarter second late, the video is
+ * stepped frame by frame instead, so the transition still takes DUR */
+if (a.lag0 < 0) a.lag0 = Math.max(0, a.gt - gv);
+if ((a.gt - gv - a.lag0) * DUR > 0.25) a.noPlay = true;
+g = Math.max(g, gv);
+}
+if (!inTr || a.noPlay || v.paused) g = Math.max(g, a.gt);
 } else g -= (RATE * dt) / span;
 g = clamp(0, g, 1);
 const done = a.dir > 0 ? g >= 0.9995 : g <= 0.0005;
@@ -2015,7 +2053,7 @@ G = done ? k + (a.dir > 0 ? 1 : 0) : k + g;
 drawText(textAt(G));
 /* where the video cannot play by itself (backwards, or a phone in low-power mode) it is stepped frame by frame */
 if (vok && !done && (a.dir < 0 || a.noPlay || v.paused || v.seeking || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1)) {
-if (a.dir < 0 || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1) pause();
+if (a.dir < 0 || a.noPlay || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1) pause();
 const tv = timeAt(G, a.dir);
 if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
 }
@@ -2026,6 +2064,7 @@ G += (Gt - G) * (1 - Math.exp(-dt * 14));
 if (Math.abs(Gt - G) < 5e-4) G = Gt;
 drawText(textAt(G));
 }
+drawStills();
 if (v && ready && !v._bad && !assist) {
 if (!onScreen) pause();
 else if (G === Gt && Math.abs(G - Math.round(G)) < 1e-6) {
