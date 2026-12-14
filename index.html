@@ -1,0 +1,2199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner League | Run the league. Follow the game.</title>
+<meta name="description" content="Everything sports organizers need to run their league. Everything their audiences need to follow it.">
+<link rel="icon" type="image/png" href="assets/3934ab01293354d0de697ba46b606949.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth}
+#cl-flow,#pricing{scroll-margin-top:12px}
+a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
+.nl{position:relative;display:inline-flex;align-items:center;min-height:52px;padding:0 2px;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:600;line-height:1;letter-spacing:-0.01em;color:#a09da8;transition:color .2s}
+.nl:hover{opacity:1;color:#f5f5f7}
+.nl.on{color:#f5f5f7}
+.nl.on::after{content:"";position:absolute;left:2px;right:2px;bottom:9px;height:2px;border-radius:999px;background:#f5f5f7}
+.cl-toggle{display:none}
+.cl-globe{position:absolute;top:-110px;bottom:0;left:calc(50% - 50vw);width:100vw;margin:0;overflow:hidden;z-index:0;background:#f5f5f7;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .8s ease}
+.cl-globe[data-on]{opacity:1}
+.cl-world{position:absolute;left:50%;top:50%;display:block;width:0;height:0;transform-style:preserve-3d}
+.cl-card{position:absolute;display:block;width:var(--cw,160px);height:var(--ch,120px);left:calc(var(--cw,160px) / -2);top:calc(var(--ch,120px) / -2);overflow:hidden;border-radius:10px;background:#e6e4f6;backface-visibility:visible;-webkit-backface-visibility:visible;will-change:transform;visibility:hidden}
+.cl-card.cl-back img,.cl-card.cl-back video{transform:scaleX(-1)}
+.cl-card img,.cl-card video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#top{isolation:isolate;background:#f5f5f7}
+#cl-stick.pinned{height:calc(var(--clHero,720px) + var(--clPin,0px) + var(--clScat,0px))}
+#cl-stick.pinned #top{position:sticky !important;top:var(--clHh,88px);height:var(--clHero,720px);min-height:0 !important}
+#cl-stick.done{height:calc(var(--clHero,720px) + var(--clScat,0px))}
+#cl-stick.done #top{position:sticky !important;top:var(--clHh,88px);height:var(--clHero,720px);min-height:0 !important}
+.cl-over{position:relative;z-index:1;pointer-events:none;mix-blend-mode:difference}
+@media (max-width:900px){.cl-hero-x{display:none !important}}
+@media (max-width:700px){
+#top{min-height:min(172vw,780px) !important;padding-bottom:min(30vw,136px) !important}
+.cl-h1{font-size:10.8vw !important;line-height:0.94 !important;gap:0 !important}
+.cl-hero-r{margin-top:0.85em}
+.cl-hero-p{margin-left:8% !important;font-size:22px !important;line-height:1.15 !important;max-width:none !important;flex:1 1 100% !important}
+.cl-hero-p{max-width:84% !important}
+}
+.cl-over>*{pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){
+.cl-js .cl-rv{opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.cl-js .cl-rv[data-in]{opacity:1;transform:none}
+}
+/* navbar: frosted glass */
+.cl-nav{background:rgba(255,255,255,0.64);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,0.72);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 1px 2px rgba(23,20,29,0.05),0 10px 34px rgba(23,20,29,0.10);transition:background .3s ease}
+.cl-nav.open{background:rgba(255,255,255,0.88)}
+.cl-nav > a:first-child img{filter:invert(1) hue-rotate(180deg)}
+.nl{color:#6e6c75}
+.nl:hover,.nl.on{color:#17141d}
+.nl.on::after{background:#17141d}
+.cl-nav .cl-toggle{color:#17141d}
+.cl-nav.open .cl-links{border-top-color:rgba(23,20,29,0.10) !important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cl-nav{background:rgba(255,255,255,0.94)}}
+/* two products: tilted wall of cards beside the copy */
+.cl-pr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:clamp(600px,54vw,880px);background:#f5f5f7;overflow:hidden}
+.cl-pr-art{position:relative;overflow:hidden;perspective:1700px;perspective-origin:50% 42%}
+.cl-pr-plane{position:absolute;left:50%;top:50%;width:var(--pw,1100px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--pg,28px);transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(34deg) rotateZ(-27deg)}
+.cl-pr-card{position:relative;display:block;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#e4e2ec;box-shadow:0 22px 44px rgba(23,20,29,.13),0 2px 6px rgba(23,20,29,.06);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cl-pr-card img,.cl-pr-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-pr-card.cl-pr-none{visibility:hidden !important;box-shadow:none;background:none}
+.cl-pr-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(56px,6vw,96px) clamp(24px,5vw,88px) clamp(56px,6vw,96px) clamp(32px,5vw,80px);max-width:720px;box-sizing:border-box}
+.cl-pr-h{margin:0;font-size:clamp(42px,5.2vw,82px);line-height:1;font-weight:500;letter-spacing:-.04em;color:#17141d}
+.cl-pr-w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .1em;margin:0 -.02em -.1em}
+.cl-pr-w > span{display:inline-block}
+.cl-pr-w.m{color:#9a97a3}
+.cl-pr-ps{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:clamp(18px,2vw,28px);margin-top:clamp(28px,3vw,48px)}
+.cl-pr-p1{grid-column:1 / span 7}
+.cl-pr-p2{grid-column:6 / span 7;grid-row:2}
+.cl-pr-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:14px;font-weight:600;letter-spacing:-.005em;color:#86848d}
+.cl-pr-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.7}
+.cl-pr-t{margin:0;font-size:clamp(18px,1.55vw,23px);line-height:1.22;font-weight:600;letter-spacing:-.014em;color:#17141d}
+.cl-pr-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;margin-top:clamp(32px,3.4vw,52px);min-height:56px;padding:0 30px;border-radius:999px;background:#17141d;color:#f5f5f7;font-size:18px;font-weight:600;letter-spacing:-.01em;box-sizing:border-box;transition:transform .25s ease,background .25s ease}
+.cl-pr-cta:hover{background:#2a2633}
+.cl-pr-cta svg{transition:transform .25s ease}
+.cl-pr-cta:hover svg{transform:translateX(3px)}
+.cl-pr-more{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:32px;font-size:clamp(16px,1.25vw,19px);font-weight:600;letter-spacing:-.01em;color:#17141d}
+.cl-pr-more span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:rgba(23,20,29,.45);transition:text-decoration-color .2s ease}
+.cl-pr-more:hover span{text-decoration-color:#17141d}
+.cl-pr-more svg{flex:none;transition:transform .25s ease}
+.cl-pr-l:hover svg{transform:translateX(-3px)}
+.cl-pr-r:hover svg{transform:translateX(3px)}
+.cl-pr-fx{transition:opacity .9s ease,transform 1.05s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.cl-pr-cta.cl-pr-fx{transition:opacity .9s ease,transform 1.05s cubic-bezier(.16,1,.3,1),background .25s ease;transition-delay:var(--d,0ms),var(--d,0ms),0ms}
+@media (max-width:860px){
+.cl-pr{grid-template-columns:minmax(0,1fr);min-height:0}
+.cl-pr-art{height:min(88vw,640px)}
+.cl-pr-copy{max-width:none;padding:36px clamp(16px,5.5vw,32px) 64px}
+.cl-pr-h{font-size:clamp(38px,10vw,60px)}
+.cl-pr-p1{grid-column:1 / span 8}
+.cl-pr-p2{grid-column:5 / span 8}
+.cl-pr-t{font-size:clamp(17px,4.4vw,21px)}
+.cl-pr-k{font-size:12.5px;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.cl-pr-p1{grid-column:1 / span 9}
+}
+@media (prefers-reduced-motion:reduce){.cl-pr-w > span,.cl-pr-fx{transition:none !important}}
+#cl-stick{position:relative;z-index:2}
+.cl-big{position:absolute !important;left:0;top:0;margin:0;width:10px;font-size:40px;font-weight:500;line-height:1.02;letter-spacing:-.035em;color:#f5f5f7;visibility:hidden;transition:visibility 0s linear .32s}
+.cl-txout .cl-big{visibility:visible;transition-delay:0s}
+.cl-big .cl-bs{display:block}
+.cl-bw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .14em;margin:0 -.03em -.14em}
+.cl-bw > span{display:inline-block;translate:0 115%;transition:translate .3s cubic-bezier(.45,0,.8,.3)}
+.cl-txout .cl-bw > span{translate:0 0;transition:translate .8s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+/* the headline and small text step aside for the large text, and glide back when you scroll up */
+h1.cl-h1{transition:opacity .55s ease .1s,translate .8s cubic-bezier(.2,.7,.2,1) .1s}
+.cl-txout h1.cl-h1{opacity:0;translate:0 -24px;transition:opacity .45s ease,translate .55s ease}
+.cl-hero-p{transition:opacity .55s ease .2s,translate .8s cubic-bezier(.2,.7,.2,1) .2s}
+.cl-txout .cl-hero-p{opacity:0;translate:0 -28px;transition:opacity .4s ease,translate .5s ease}
+@media (prefers-reduced-motion:reduce){.cl-bw > span,h1.cl-h1,.cl-hero-p{transition-duration:.01s !important;transition-delay:0s !important}}
+/* OS details sidebar */
+button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
+.cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.cl-osd-scrim.open{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
+.cl-osd{position:fixed;top:0;left:0;bottom:0;z-index:90;width:min(660px,88vw);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:clamp(26px,3.2vw,44px) clamp(22px,3.2vw,48px) 72px;background:#1d1d1f;color:#f5f5f7;border-radius:0 28px 28px 0;box-shadow:24px 0 80px rgba(0,0,0,.22);transform:translate3d(-104%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1),visibility 0s linear .6s}
+.cl-osd.open{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.16,1,.3,1),visibility 0s}
+.cl-osd-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,3vw,40px)}
+.cl-osd-k{margin:0;font-size:15px;font-weight:600;color:#a1a1a6}
+.cl-osd-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -10px -8px 0;padding:0;border:0;border-radius:12px;background:none;color:#f5f5f7;cursor:pointer;transition:background .2s ease}
+.cl-osd-x:hover{background:rgba(255,255,255,.08)}
+.cl-osd-x:focus-visible{outline:2px solid #f5f5f7;outline-offset:2px}
+.cl-osd-h{margin:0 0 clamp(30px,3.4vw,48px);font-size:clamp(36px,4.2vw,60px);line-height:.95;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+#cl-osd,#cl-mdd{padding-bottom:0}
+.cl-mdd .cl-osd-cta{background:linear-gradient(to top,#4f55a6 62%,rgba(79,85,166,0))}
+.cl-mdd .cl-osd-cta a{color:#2f3378}
+.cl-osd-cta{position:sticky;bottom:0;z-index:1;margin:8px calc(-1 * clamp(22px,3.2vw,48px)) 0;padding:28px clamp(22px,3.2vw,48px) 32px;background:linear-gradient(to top,#1d1d1f 62%,rgba(29,29,31,0))}
+.cl-osd-cta a{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 28px;border-radius:999px;background:#f5f5f7;color:#17141d;font-size:17px;font-weight:600;letter-spacing:-.01em;text-decoration:none;box-sizing:border-box;transition:background .2s ease}
+.cl-osd-cta a:hover{background:#fff}
+.cl-osd-cta a svg{transition:transform .25s ease}
+.cl-osd-cta a:hover svg{transform:translateX(3px)}
+.cl-osd-cta a:focus-visible{outline:2px solid #f5f5f7;outline-offset:3px}
+.cl-osd .cl-osd-cta{opacity:0;transform:translate3d(0,12px,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.cl-osd.open .cl-osd-cta{opacity:1;transform:none;transition-delay:320ms}
+.cl-osd-list{list-style:none;margin:0;padding:0}
+.cl-osd-i{display:grid;grid-template-columns:clamp(46px,5.4vw,72px) minmax(0,1fr);gap:12px 8px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.16)}
+.cl-osd-i:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+.cl-osd-n{font-size:15px;font-weight:600;color:#a1a1a6}
+.cl-osd-i h3{margin:0;font-size:clamp(24px,2.3vw,32px);line-height:1.08;font-weight:500;letter-spacing:-.025em;color:#f5f5f7}
+.cl-osd-i p{grid-column:1 / -1;margin:0;font-size:17px;line-height:1.42;font-weight:500;color:#a1a1a6;max-width:520px}
+.cl-osd .cl-osd-i{opacity:0;transform:translate3d(-22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.cl-osd.open .cl-osd-i{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
+@media (prefers-reduced-motion:reduce){.cl-osd,.cl-osd-scrim,.cl-osd .cl-osd-i{transition:none !important}}
+/* Media details sidebar: from the right, in the brand's periwinkle (the colour of "(game)" in the hero) */
+.cl-osd.cl-mdd{left:auto;right:0;background:#4f55a6;border-radius:28px 0 0 28px;box-shadow:-24px 0 80px rgba(23,20,29,.22);transform:translate3d(104%,0,0)}
+.cl-osd.cl-mdd.open{transform:none}
+.cl-mdd .cl-osd-k,.cl-mdd .cl-osd-n{color:rgba(255,255,255,.72)}
+.cl-mdd .cl-osd-i p,.cl-mdd-lead{color:rgba(255,255,255,.78)}
+.cl-mdd .cl-osd-i{border-top-color:rgba(255,255,255,.22);transform:translate3d(22px,0,0)}
+.cl-mdd .cl-osd-i:last-child{border-bottom-color:rgba(255,255,255,.22)}
+.cl-mdd.open .cl-osd-i{transform:none}
+.cl-mdd .cl-osd-x:hover{background:rgba(255,255,255,.12)}
+.cl-mdd .cl-osd-top{flex-direction:row-reverse}
+.cl-mdd .cl-osd-x{margin:-8px 0 -8px -10px}
+.cl-mdd .cl-osd-h{margin-bottom:20px}
+.cl-mdd-lead{margin:0 0 clamp(30px,3.4vw,44px);max-width:520px;font-size:19px;line-height:1.38;font-weight:500}
+.cl-mdd-k2{margin:0 0 14px;font-size:15px;font-weight:600;color:rgba(255,255,255,.72)}
+.cl-mdd-note{margin:28px 0 0;max-width:520px;font-size:19px;line-height:1.38;font-weight:500;color:#fff;opacity:0;transform:translate3d(22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.cl-mdd.open .cl-mdd-note{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
+.cl-mdd-sports{list-style:none;margin:0;padding:32px 0 0;display:flex;flex-wrap:wrap;gap:8px;opacity:0;transform:translate3d(22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.cl-mdd.open .cl-mdd-sports{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
+.cl-mdd-sports li{display:flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.32);font-size:15px;font-weight:600;color:#fff;box-sizing:border-box}
+.cl-wr{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em;margin:0 -.02em -.12em}
+.cl-wr > span{display:inline-block}
+.cl-acc{color:#6268b8}
+/* how Corner League fits together: one dark panel where the headline and a sphere gallery play out together */
+.cl-fl{position:relative;padding:0 12px;margin-top:clamp(48px,6vw,96px)}
+.cl-fl-panel{position:relative;background:#0c0c0d;color:#ededeb;border-radius:28px;padding:0 clamp(20px,5vw,80px);clip-path:inset(var(--fli,0px) round 28px)}
+.cl-fl-stage{position:relative;height:var(--flV,860px)}
+.cl-fl-area{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cl-fl-t{position:absolute;left:0;top:0;display:block;overflow:hidden;border-radius:14px;background:#19191b;transform-origin:50% 50%;backface-visibility:hidden;opacity:0}
+.cl-fl-t::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,0) 70%);background-size:220% 100%;animation:clfls 1.6s linear infinite}
+.cl-fl-t.ld::before{display:none}
+@keyframes clfls{from{background-position:120% 0}to{background-position:-120% 0}}
+.cl-fl-t img,.cl-fl-t video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cl-fl-t img{opacity:0;transition:opacity .8s ease}
+.cl-fl-t.ld img{opacity:1}
+.cl-fl-t video{opacity:0;transition:opacity .6s ease}
+.cl-fl-t video.pl{opacity:1}
+.cl-fl-h{position:absolute;left:50%;top:50%;z-index:3;margin:0;width:max-content;max-width:min(15ch,100%);transform:translate(-50%,-50%);font-size:clamp(36px,5.2vw,84px);line-height:.98;font-weight:500;letter-spacing:-.045em;color:#ededeb;text-align:center;text-wrap:balance;text-shadow:0 2px 30px rgba(12,12,13,.9)}
+.cl-fl-close{padding:clamp(8px,2vw,24px) 0 clamp(56px,8vw,120px)}
+.cl-fl-close p{margin:0 auto;max-width:20ch;font-size:clamp(32px,4.6vw,72px);line-height:1;font-weight:500;letter-spacing:-.04em;color:#ededeb;text-align:center;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.cl-fl *{transition:none !important;animation:none !important}}
+/* step by step: a held stage where the platform video plays each step and scrolls through the transitions */
+.cl-st{position:relative;padding-bottom:clamp(8px,1.6vw,28px)}
+.cl-st-box{position:relative}
+.cl-st-stage{position:relative;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);height:var(--stV,860px);padding:clamp(56px,7vh,84px) 0 clamp(24px,4vh,40px);box-sizing:border-box}
+.cl-st.pin .cl-st-box{height:var(--stT,auto)}
+.cl-st.pin .cl-st-stage{position:sticky;top:0}
+.cl-st-media{position:relative;min-height:0;background:#18181a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cl-st-frame{position:relative;width:90%;aspect-ratio:16/9;border-radius:clamp(10px,1.1vw,16px);overflow:hidden;background:#232326;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cl-st-frame img,.cl-st-frame video,.cl-st-fade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-st-fade{opacity:0;pointer-events:none}
+.cl-st-side{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.cl-st-view{position:relative;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%)}
+.cl-st-list{position:relative;will-change:transform}
+.cl-st-step{color:#ededeb;padding-bottom:clamp(40px,6vh,72px)}
+.cl-st-pill{display:inline-flex;align-items:center;justify-content:center;height:clamp(36px,3vw,46px);padding:0 clamp(16px,1.3vw,22px);border:2px solid currentColor;border-radius:999px;font-size:clamp(18px,1.6vw,26px);font-weight:500;letter-spacing:-.01em;box-sizing:border-box}
+.cl-st-step h3{margin:clamp(18px,2.2vw,34px) 0 0;font-size:clamp(32px,3.4vw,62px);line-height:1.02;font-weight:500;letter-spacing:-.035em}
+.cl-st-step ul{list-style:none;margin:clamp(14px,1.4vw,22px) 0 0;padding:0;display:grid;gap:8px;max-width:28em}
+.cl-st-step li{font-size:clamp(17px,1.35vw,22px);line-height:1.3;font-weight:500;letter-spacing:-.01em;color:#a1a1a6}
+@media (max-width:899px){
+.cl-st-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(20px,4vh,32px)}
+.cl-st-media{height:clamp(240px,40vh,440px);border-radius:22px}
+}
+/* the league channel card: live stream, live score and options that can be picked */
+.cl-ch-live{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px;border-radius:999px;background:#1d1d1f;color:#f5f5f7;font-size:13px;font-weight:600}
+.cl-ch-live i{width:7px;height:7px;border-radius:999px;background:#ff3b30;box-shadow:0 0 6px 1px rgba(255,59,48,.9);animation:clLive 1.6s ease-out infinite}
+@keyframes clLive{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7),0 0 6px 1px rgba(255,59,48,.9)}70%{box-shadow:0 0 0 7px rgba(255,59,48,0),0 0 8px 2px rgba(255,59,48,.75)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0),0 0 6px 1px rgba(255,59,48,.9)}}
+.cl-ch-stream{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#1d1d1f}
+.cl-ch-stream img,.cl-ch-stream video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-ch-stream::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0) 38%);pointer-events:none}
+.cl-ch-tag{position:absolute;left:18px;bottom:16px;z-index:1;font-size:14px;font-weight:600;color:#f5f5f7}
+.cl-ch-score{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px;border-radius:14px;background:#f5f5f7;color:#1d1d1f}
+.cl-ch-teams{display:grid;gap:5px}
+.cl-ch-team{display:grid;grid-template-columns:10px 40px auto;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#6e6e73}
+.cl-ch-team b{width:10px;height:10px;border-radius:999px}
+.cl-ch-team strong{font-size:16px;font-weight:700;color:#1d1d1f;font-variant-numeric:tabular-nums}
+.cl-ch-bat span{color:#1d1d1f}
+.cl-ch-state{display:flex;align-items:center;gap:clamp(10px,1.6vw,18px)}
+.cl-ch-inn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.cl-ch-inn svg{color:#6268b8}
+.cl-ch-bases rect{fill:none;stroke:#b8b8c0;stroke-width:1.4}
+.cl-ch-bases rect.on{fill:#6268b8;stroke:#6268b8}
+.cl-ch-outs{display:inline-flex;align-items:center;gap:4px}
+.cl-ch-outs i{width:7px;height:7px;border-radius:999px;box-shadow:inset 0 0 0 1.4px #b8b8c0}
+.cl-ch-outs i.on{background:#1d1d1f;box-shadow:none}
+.cl-ch-outs em{margin-left:3px;font-style:normal;font-size:12px;font-weight:600;color:#6e6e73}
+.cl-ch-count{min-width:30px;text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.cl-ch-team strong{display:inline-block;transform-origin:0 60%}
+.cl-ch-team strong.pop{animation:clScore .9s cubic-bezier(.16,1,.3,1)}
+@keyframes clScore{0%{transform:scale(1)}25%{transform:scale(1.4);color:#6268b8}100%{transform:scale(1);color:#1d1d1f}}
+.cl-ch-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 28px;border-radius:999px;background:#17141d;color:#f5f5f7;font-size:17px;font-weight:600;letter-spacing:-.01em;text-decoration:none;box-sizing:border-box;transition:background-color .2s ease}
+.cl-ch-cta:hover{background:#2a2633}
+.cl-ch-cta svg{transition:transform .25s ease}
+.cl-ch-cta:hover svg{transform:translateX(3px)}
+.cl-ch-cta:focus-visible{outline:2px solid #6268b8;outline-offset:3px}
+.cl-ch-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}
+.cl-ch-tile{appearance:none;-webkit-appearance:none;margin:0;border:0;font:inherit;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:18px;min-height:96px;padding:14px;border-radius:14px;background:#e6e4f6;color:#1d1d1f;font-size:14px;font-weight:600;text-align:left;cursor:pointer;box-sizing:border-box;transition:background-color .2s ease,color .2s ease,transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease}
+.cl-ch-tile svg{color:#6268b8;transition:color .2s ease}
+.cl-ch-tile:hover{background:#dbd8f2;transform:translateY(-2px);box-shadow:0 10px 22px rgba(98,104,184,.18)}
+.cl-ch-tile:active{transform:translateY(0)}
+.cl-ch-tile:focus-visible{outline:2px solid #6268b8;outline-offset:2px}
+.cl-ch-tile.on{background:#6268b8;color:#ffffff;box-shadow:0 10px 24px rgba(98,104,184,.32)}
+.cl-ch-tile.on svg{color:#ffffff}
+@media (prefers-reduced-motion:reduce){.cl-ch-live i{animation:none}}
+/* the steps wait until the sphere has scrolled away, then arrive: the video panel rises and settles, the text follows */
+.cl-st-media{transition:opacity .9s ease,transform 1.2s cubic-bezier(.16,1,.3,1)}
+.cl-st-frame{transition:transform 1.5s cubic-bezier(.16,1,.3,1)}
+.cl-st-pill,.cl-st-step h3,.cl-st-step li{transition:opacity .8s ease,transform 1s cubic-bezier(.16,1,.3,1)}
+.cl-st.wait .cl-st-media{opacity:0;transform:translate3d(0,64px,0) scale(.94)}
+.cl-st.wait .cl-st-frame{transform:scale(1.08)}
+.cl-st.wait .cl-st-pill,.cl-st.wait .cl-st-step h3,.cl-st.wait .cl-st-step li{opacity:0;transform:translate3d(0,26px,0)}
+.cl-st.in .cl-st-frame{transition-delay:.1s}
+.cl-st.in .cl-st-pill{transition-delay:.3s}
+.cl-st.in .cl-st-step h3{transition-delay:.4s}
+.cl-st.in .cl-st-step li:nth-child(1){transition-delay:.5s}
+.cl-st.in .cl-st-step li:nth-child(2){transition-delay:.58s}
+.cl-st.in .cl-st-step li:nth-child(3){transition-delay:.66s}
+@media (prefers-reduced-motion:reduce){.cl-st-media,.cl-st-frame,.cl-st-pill,.cl-st-step h3,.cl-st-step li{transition:none}}
+.cl-how-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cl-how-ic{flex:none;width:clamp(36px,3.2vw,46px);height:clamp(36px,3.2vw,46px);margin-top:4px;color:#6268b8}
+.cl-how-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 32px}
+@media (max-width:1100px){.cl-how-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cl-how-grid{grid-template-columns:minmax(0,1fr)}}
+/* pricing: the headline holds at the centre, then glides up while the plans slide in */
+.cl-pc{max-width:1440px;margin:0 auto;padding:clamp(56px,7vw,112px) clamp(16px,4vw,40px) clamp(75px,9.44vw,136px);box-sizing:border-box;border-top:1px solid rgba(29,29,31,.14)}
+.cl-pc-hold{position:relative}
+.cl-pc-hold.pin .cl-pc-pin{position:sticky;top:var(--pcPin,0px)}
+.cl-pc-hold.pin .cl-pc-head{position:sticky;top:var(--pcHead,0px)}
+.cl-pc-hold.pin .cl-pc-sub,.cl-pc-hold.pin .cl-pc-badge{opacity:0;filter:blur(8px);transform:translateY(18px);transition:opacity .7s ease,filter .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.cl-pc-hold.pin .cl-pc-badge{transition-delay:.12s}
+.cl-pc-hold.pin.on .cl-pc-sub,.cl-pc-hold.pin.on .cl-pc-badge{opacity:1;filter:blur(0px);transform:none}
+.cl-pc-head{display:flex;flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,32px);text-align:center}
+.cl-pc-head h2{margin:0;max-width:13ch;font-size:clamp(44px,6.6vw,112px);line-height:.95;font-weight:500;letter-spacing:-.045em;color:#1d1d1f;text-wrap:balance}
+.cl-pc-sub{margin:0;max-width:34ch;font-size:clamp(17px,1.4vw,21px);line-height:1.3;font-weight:500;color:#1d1d1f;text-wrap:balance}
+.cl-pc-badge{display:inline-flex;align-items:center;gap:12px;padding:6px 20px 6px 6px;border-radius:999px;background:#ffffff;box-shadow:0 10px 30px rgba(29,29,31,.08);font-size:16px;font-weight:500;color:#6e6e73}
+.cl-pc-badge b{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:#1d1d1f;color:#f5f5f7;font-weight:600}
+.cl-pc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(40px,5vw,72px)}
+.cl-pc-card{display:flex;flex-direction:column;padding:clamp(24px,2.6vw,40px);border-radius:28px;background:#ffffff;box-shadow:inset 0 0 0 1px rgba(29,29,31,.08);box-sizing:border-box}
+.cl-pc-card.hi{box-shadow:inset 0 0 0 2px #1d1d1f}
+.cl-pc-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cl-pc-tier{font-size:16px;font-weight:500;color:#1d1d1f}
+.cl-pc-ic{flex:none;width:34px;height:34px;color:#6268b8}
+.cl-pc-title{margin:14px 0 0;font-size:clamp(28px,2.5vw,40px);line-height:1.04;font-weight:500;letter-spacing:-.03em;color:#1d1d1f;text-wrap:balance}
+.cl-pc-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:clamp(28px,3vw,44px)}
+.cl-pc-price strong{font-size:clamp(56px,5.6vw,88px);line-height:.9;font-weight:500;letter-spacing:-.045em;color:#1d1d1f}
+.cl-pc-price span{font-size:18px;font-weight:500;color:#6e6e73}
+.cl-pc-bill{margin:10px 0 0;font-size:16px;font-weight:500;color:#6e6e73}
+.cl-pc-meta{display:grid;gap:14px;margin:28px 0 0}
+.cl-pc-meta div{display:grid;gap:4px}
+.cl-pc-meta dt{font-size:13px;font-weight:600;color:#6e6e73}
+.cl-pc-meta dd{margin:0;font-size:16px;line-height:1.35;font-weight:500;color:#1d1d1f}
+.cl-pc-plus{margin:28px 0 0;font-size:15px;font-weight:600;color:#1d1d1f}
+.cl-pc-grp{margin-top:24px}
+.cl-pc-grp h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;font-weight:600;color:#6268b8}
+.cl-pc-grp h4 svg{flex:none;width:18px;height:18px}
+.cl-pc-grp ul{list-style:none;margin:0;padding:0}
+.cl-pc-grp li{padding:11px 0;border-top:1px solid rgba(29,29,31,.1);font-size:15px;line-height:1.35;font-weight:600;color:#1d1d1f}
+.cl-pc-up{margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(29,29,31,.1);font-size:14px;line-height:1.45;font-weight:500;color:#6e6e73}
+.cl-pc-up b{font-weight:600;color:#1d1d1f}
+.cl-pc-ctaw{margin-top:auto;padding-top:32px}
+.cl-pc-cta{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 30px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(29,29,31,.16);color:#1d1d1f;font-size:17px;font-weight:600;letter-spacing:-.01em;text-decoration:none;box-sizing:border-box;transition:background-color .2s ease}
+.cl-pc-cta:hover{background:#f5f5f7}
+.cl-pc-cta.dark{background:#1d1d1f;color:#f5f5f7;box-shadow:none}
+.cl-pc-cta.dark:hover{background:#2a2a2d}
+.cl-pc-cta svg{transition:transform .25s ease}
+.cl-pc-cta:hover svg{transform:translateX(3px)}
+.cl-pc-cta:focus-visible{outline:2px solid #6268b8;outline-offset:3px}
+.cl-pc-cmp{margin-top:clamp(64px,8vw,120px)}
+.cl-pc-cmp-h{margin:0 0 24px;font-size:clamp(30px,3.2vw,48px);line-height:1;font-weight:500;letter-spacing:-.035em;color:#1d1d1f}
+.cl-pc-tbl{border-top:1px solid rgba(29,29,31,.2)}
+.cl-pc-tr{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:24px;align-items:start;padding:16px 0;border-bottom:1px solid rgba(29,29,31,.1)}
+.cl-pc-tr > span{font-size:15px;line-height:1.4;font-weight:500;color:#1d1d1f}
+.cl-pc-th > span{font-weight:600}
+.cl-pc-tr > .cl-pc-rl{font-weight:600}
+.cl-pc-tr svg{display:block;width:20px;height:20px;color:#6268b8}
+.cl-pc-tr em{display:block;width:14px;height:1.5px;margin-top:10px;background:rgba(29,29,31,.25)}
+.cl-pc-pr > span{font-size:18px;font-weight:600}
+.cl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cl-pc-note{margin:clamp(32px,4vw,56px) auto 0;max-width:62ch;font-size:15px;line-height:1.45;font-weight:500;color:#6e6e73;text-align:center}
+@media (max-width:1000px){.cl-pc-cards{grid-template-columns:minmax(0,1fr);max-width:640px;margin-left:auto;margin-right:auto}}
+@media (max-width:760px){
+.cl-pc-th{display:none}
+.cl-pc-tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.cl-pc-tr > .cl-pc-rl{grid-column:1 / -1}
+.cl-pc-tr > span[data-t]::before{content:attr(data-t);display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:#6e6e73}
+}
+.cl-pc-tog{display:none}
+@media (max-width:760px){
+.cl-pc-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1)}
+.cl-pc-more > div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s linear .45s}
+.cl-pc-more.open{grid-template-rows:1fr}
+.cl-pc-more.open > div{visibility:visible;transition-delay:0s}
+.cl-pc-more.snap,.cl-pc-more.snap > div{transition:none}
+.cl-pc-card .cl-pc-meta{order:1}
+.cl-pc-card .cl-pc-up{order:2}
+.cl-pc-card .cl-pc-tog{order:3}
+.cl-pc-card .cl-pc-ctaw{order:4;padding-top:8px}
+.cl-pc-card:not(.open) .cl-pc-meta,.cl-pc-card:not(.open) .cl-pc-up,.cl-pc-card:not(.open) .cl-pc-grp ~ .cl-pc-grp,.cl-pc-card:not(.open) .cl-pc-grp li:nth-child(n+4){display:none}
+.cl-pc-tog{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:24px;padding:16px 0;border:0;border-top:1px solid rgba(29,29,31,.1);background:none;color:#6e6e73;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:color .2s ease;-webkit-tap-highlight-color:transparent}
+.cl-pc-tog:hover,.cl-pc-tog:active{color:#1d1d1f}
+.cl-pc-card:not(.open) .cl-pc-tog{margin-top:0}
+.cl-pc-tog svg{flex:none;color:currentColor;transition:transform .35s ease}
+.cl-pc-tog[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cl-pc-tog:focus-visible{outline:2px solid #6268b8;outline-offset:3px;border-radius:6px}
+.cl-pc-togt{margin-top:0;border-top:0}
+}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.cl-pc-more,.cl-pc-more > div,.cl-pc-tog svg{transition:none}}
+/* endless gallery: photos and clips fly out of the distance past the closing headline */
+.cl-end{position:relative;padding:0 12px 12px}
+.cl-end-stage{position:relative;z-index:1;isolation:isolate;background:#f5f5f7;margin:0 -12px;height:clamp(640px,100vh,940px);display:flex;align-items:center;justify-content:center;overflow:hidden;overflow:clip;overflow-clip-margin:160px}
+.cl-end-world{position:absolute;inset:0;pointer-events:none}
+.cl-end-p{position:absolute;left:50%;top:50%;width:var(--pw,240px);height:var(--ph,180px);margin:calc(var(--ph,180px) / -2) 0 0 calc(var(--pw,240px) / -2);border-radius:12px;overflow:hidden;background:#e6e4f6;opacity:0;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity,filter;z-index:10}
+.cl-end-p img,.cl-end-p video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cl-end-copy{position:relative;z-index:100;display:flex;flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,32px);padding:0 clamp(16px,4vw,40px);text-align:center;pointer-events:none}
+.cl-end-txt{position:relative;z-index:0;display:flex;flex-direction:column;align-items:center;gap:clamp(20px,2.4vw,32px)}
+.cl-end-txt::before{content:'';position:absolute;z-index:-1;inset:-64px -96px;background:radial-gradient(closest-side,rgba(245,245,247,.94) 0%,rgba(245,245,247,.9) 40%,rgba(245,245,247,.7) 62%,rgba(245,245,247,.38) 80%,rgba(245,245,247,.12) 92%,rgba(245,245,247,0) 100%);pointer-events:none}
+.cl-end-copy h2{position:relative;z-index:100;margin:0;font-size:clamp(46px,8.2vw,132px);line-height:.92;font-weight:500;letter-spacing:-.045em;color:#1d1d1f}
+.cl-end-l{display:block}
+.cl-end-acc{color:#6268b8}
+.cl-end-sub{position:relative;margin:0;max-width:30ch;font-size:clamp(17px,1.45vw,21px);line-height:1.3;font-weight:600;letter-spacing:-.01em;color:#1d1d1f}
+.cl-end-btns{position:relative;z-index:110;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(8px,1.4vw,20px);pointer-events:auto}
+.cl-end-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 30px;border-radius:999px;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px rgba(29,29,31,.1),0 10px 30px rgba(29,29,31,.06);color:#1d1d1f;font-size:17px;font-weight:600;letter-spacing:-.01em;text-decoration:none;box-sizing:border-box;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .2s ease}
+.cl-end-btn:hover{background:#ffffff}
+.cl-end-btn.dark{background:#1d1d1f;color:#f5f5f7;box-shadow:none}
+.cl-end-btn.dark:hover{background:#2a2a2d}
+.cl-end-btn svg{transition:transform .25s ease}
+.cl-end-btn:hover svg{transform:translateX(3px)}
+.cl-end-btn:focus-visible{outline:2px solid #6268b8;outline-offset:3px}
+.cl-end-foot{position:relative;z-index:2;background:#1d1d1f;border-radius:clamp(24px,2.6vw,36px);padding:clamp(24px,3vw,36px) clamp(20px,3.2vw,40px)}
+.cl-end-foot footer{max-width:1440px;margin:0 auto}
+@media (max-width:700px){
+.cl-end-stage{height:clamp(600px,96vh,860px)}
+.cl-end-txt::before{inset:-48px -36px}
+.cl-end-btns{flex-direction:column;align-items:center;width:100%}
+.cl-end-btn{min-width:min(100%,250px)}
+}
+.cl-hdr{position:sticky;top:0;z-index:50;transition:transform .4s ease,opacity .4s ease}
+.cl-hdr.hide{transform:translateY(-10px);opacity:0;pointer-events:none}
+.cl-hdr.hide:focus-within{transform:none;opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.cl-hdr{transition:none}}
+@media (max-width:1279px){
+.cl-nav{padding:8px 12px 8px 20px !important;border-radius:30px !important}
+.cl-toggle{display:inline-flex;margin-left:auto !important;padding:0 10px;color:#f5f5f7}
+.cl-links,.cl-actions{display:none !important;width:100%}
+.cl-nav.open .cl-links{display:flex !important;flex-direction:column;align-items:flex-start !important;gap:0 !important;padding:8px 0 0;border-top:1px solid rgba(255,255,255,0.14)}
+.cl-nav.open .cl-actions{display:flex !important;flex-wrap:wrap;gap:8px 24px !important;padding:4px 0 12px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="cl-tpl">
+<div style="background: #f5f5f7; color: #1d1d1f; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip">
+
+<header class="{{hdrCls}}" onMouseEnter="{{navEnter}}" onMouseLeave="{{navLeave}}" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: 20px">
+<nav aria-label="Main" class="{{navCls}}" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 10px 12px 10px 28px; border-radius: 36px; ">
+<a href="#top" onClick="{{pickHome}}" aria-label="Corner League, back to top" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: #f5f5f7">
+<img src="assets/3934ab01293354d0de697ba46b606949.png" alt="" style="height: 26px; width: auto">
+<img src="assets/987ddb4eed8e753ed705bce3729132f7.png" alt="Corner League" style="height: 34px; width: auto">
+</a>
+<button type="button" class="nl cl-toggle" aria-expanded="{{menuExpanded}}" aria-controls="cl-menu" onClick="{{toggleMenu}}" style="background: none; border: 0; margin: 0; cursor: pointer">{{menuLabel}}</button>
+<div id="cl-menu" class="cl-links" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px">
+<a href="https://qa.admin.cornerleague.com/" class="nl" target="_blank" rel="noopener">Corner League OS</a>
+<a href="https://qa.media.cornerleague.com/" class="nl" target="_blank" rel="noopener">Corner League Media</a>
+<a href="#cl-flow" class="{{navHow}}" onClick="{{pickHow}}">How it works</a>
+<a href="#pricing" class="{{navPrice}}" onClick="{{pickPrice}}">Pricing</a>
+<a href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" class="nl" target="_blank" rel="noopener">Contact us</a>
+</div>
+<div class="cl-actions" style="display: flex; align-items: center; gap: 24px">
+<a href="https://qa.admin.cornerleague.com/sign-in" class="nl">Sign in</a>
+<a href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #17141d; color: #f5f5f7; font-size: 16px; font-weight: 600; box-sizing: border-box; min-height: 44px" target="_blank" rel="noopener">Request a demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
+</div>
+</nav>
+</header>
+
+<div id="cl-stick">
+<section id="top" class="cl-rv" style="position: relative; display: flex; flex-direction: column; min-height: clamp(460px, 50vw, 720px); max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(35px, 4.44vw, 64px); padding-bottom: clamp(16px, 2.4vw, 34px)">
+<figure id="cl-globe" class="cl-globe" aria-hidden="true">
+<span class="cl-world">
+<sc-for list="{{ heroTiles }}" as="t" hint-placeholder-count="0">
+<span class="cl-card">
+<img src="{{ t.img }}" alt="" draggable="false">
+<sc-if value="{{ t.isVid }}" hint-placeholder-val="{{ false }}">
+<video src="{{ t.vid }}" poster="{{ t.img }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none"></video>
+</sc-if>
+</span>
+</sc-for>
+</span>
+</figure>
+<h1 class="cl-over cl-h1" style="margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 48px; font-size: clamp(46px, 7.6vw, 112px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #f5f5f7">
+<span data-cl-safe="1" style="display: block">Run the<br>league.</span>
+<span class="cl-hero-r" data-cl-safe="1" style="display: block; text-align: right; margin-left: auto">Follow<br>the (<span style="color: #938d3f">game</span>).</span>
+</h1>
+<div class="cl-over" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; margin-top: auto; padding-top: 48px">
+<p class="cl-hero-p" data-cl-safe="1" style="flex: 0 1 540px; max-width: 540px; margin: 0 0 0 27%; font-size: clamp(22px, 2.15vw, 31px); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #f5f5f7"><span class="cl-ps"><span class="cl-pw">Everything</span> <span class="cl-pw">sports</span> <span class="cl-pw">organizers</span> <span class="cl-pw">need</span> <span class="cl-pw">to</span> <span class="cl-pw">run</span> <span class="cl-pw">their</span> <span class="cl-pw">league.</span></span> <span class="cl-ps"><span class="cl-pw">Everything</span> <span class="cl-pw">their</span> <span class="cl-pw">audiences</span> <span class="cl-pw">need</span> <span class="cl-pw">to</span> <span class="cl-pw">follow</span> <span class="cl-pw">it.</span></span></p>
+<div class="cl-hero-x" style="flex: 1 1 260px; max-width: 340px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px">
+
+
+</div>
+</div>
+<p class="cl-over cl-big" aria-hidden="true" data-cl-safe="1"><span class="cl-bs"><span class="cl-bw"><span>Everything</span></span> <span class="cl-bw"><span>sports</span></span> <span class="cl-bw"><span>organizers</span></span> <span class="cl-bw"><span>need</span></span> <span class="cl-bw"><span>to</span></span> <span class="cl-bw"><span>run</span></span> <span class="cl-bw"><span>their</span></span> <span class="cl-bw"><span>league.</span></span></span> <span class="cl-bs"><span class="cl-bw"><span>Everything</span></span> <span class="cl-bw"><span>their</span></span> <span class="cl-bw"><span>audiences</span></span> <span class="cl-bw"><span>need</span></span> <span class="cl-bw"><span>to</span></span> <span class="cl-bw"><span>follow</span></span> <span class="cl-bw"><span>it.</span></span></span></p>
+</section>
+</div>
+
+<section id="cl-pr" aria-label="Two products" class="cl-pr">
+<div class="cl-pr-art" aria-hidden="true">
+<div class="cl-pr-plane">
+<sc-for list="{{ prTiles }}" as="g" hint-placeholder-count="0">
+<span class="{{ g.cls }}">
+<sc-if value="{{ g.pic }}" hint-placeholder-val="{{ false }}"><img src="{{ g.img }}" alt="" draggable="false" loading="lazy"></sc-if>
+<sc-if value="{{ g.isVid }}" hint-placeholder-val="{{ false }}"><video src="{{ g.vid }}" poster="{{ g.img }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none"></video></sc-if>
+</span>
+</sc-for>
+</div>
+</div>
+<div class="cl-pr-copy">
+<h2 class="cl-pr-h" data-cl-safe="1"><span class="cl-pr-w"><span>Run</span></span> <span class="cl-pr-w"><span>your</span></span> <span class="cl-pr-w"><span>league</span></span> <span class="cl-pr-w"><span>like</span></span> <span class="cl-pr-w"><span>the</span></span> <span class="cl-pr-w"><span>(<span class="cl-acc">Pros</span>).</span></span> <span class="cl-pr-w m"><span>Showcase&nbsp;it.</span></span> <span class="cl-pr-w m"><span>Build&nbsp;community.</span></span></h2>
+<div class="cl-pr-ps">
+<div class="cl-pr-p1"><div class="cl-pr-k cl-pr-b"><span>Corner League OS</span><span class="cl-pr-dot" aria-hidden="true"></span><span>For organizers</span></div><p class="cl-pr-t"><span class="cl-pr-w"><span>Manage</span></span> <span class="cl-pr-w"><span>your</span></span> <span class="cl-pr-w"><span>league,</span></span> <span class="cl-pr-w"><span>club,</span></span> <span class="cl-pr-w"><span>tournament</span></span> <span class="cl-pr-w"><span>or</span></span> <span class="cl-pr-w"><span>event</span></span> <span class="cl-pr-w"><span>from</span></span> <span class="cl-pr-w"><span>one</span></span> <span class="cl-pr-w"><span>place.</span></span></p><button type="button" class="cl-pr-more cl-pr-l cl-pr-b" aria-label="See details about Corner League OS" aria-haspopup="dialog" aria-controls="cl-osd" onClick="{{ openOs }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6 3L2 7l4 4"></path></svg><span>See details</span></button></div>
+<div class="cl-pr-p2"><div class="cl-pr-k cl-pr-b"><span>Corner League Media</span><span class="cl-pr-dot" aria-hidden="true"></span><span>For fans</span></div><p class="cl-pr-t"><span class="cl-pr-w"><span>Discover</span></span> <span class="cl-pr-w"><span>players,</span></span> <span class="cl-pr-w"><span>follow</span></span> <span class="cl-pr-w"><span>leagues,</span></span> <span class="cl-pr-w"><span>find</span></span> <span class="cl-pr-w"><span>events,</span></span> <span class="cl-pr-w"><span>and</span></span> <span class="cl-pr-w"><span>see</span></span> <span class="cl-pr-w"><span>stories</span></span> <span class="cl-pr-w"><span>across</span></span> <span class="cl-pr-w"><span>multiple</span></span> <span class="cl-pr-w"><span>sports</span></span> <span class="cl-pr-w"><span>near</span></span> <span class="cl-pr-w"><span>you</span></span> <span class="cl-pr-w"><span>and</span></span> <span class="cl-pr-w"><span>around</span></span> <span class="cl-pr-w"><span>the</span></span> <span class="cl-pr-w"><span>world.</span></span></p><button type="button" class="cl-pr-more cl-pr-r cl-pr-b" aria-label="See details about Corner League Media" aria-haspopup="dialog" aria-controls="cl-mdd" onClick="{{ openMd }}"><span>See details</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></button></div>
+</div>
+
+</div>
+</section>
+<section id="cl-flow" class="cl-fl" aria-labelledby="cl-fl-h">
+<div class="cl-fl-panel">
+<div class="cl-fl-stage">
+<div class="cl-fl-area" aria-hidden="true">
+<span class="cl-fl-t" data-a="1.778"><img src="assets/573b3e35eaa964326797fd0eb14a1fb1.jpg" alt="" loading="lazy" draggable="false"><video src="assets/51208b3b0052acf009dea48826c2cde1.mp4" poster="assets/573b3e35eaa964326797fd0eb14a1fb1.jpg" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" aria-hidden="true"></video></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/aef05dc59983068bc245e27fd54ea5ee.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/a68dcbf7cd093f48eedae0d86d152d17.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.778"><img src="assets/5991dbc3971d7bef307f4bad1373a2e3.jpg" alt="" loading="lazy" draggable="false"><video src="assets/25fcec4472787f513b1b1836f7d4d022.mp4" poster="assets/5991dbc3971d7bef307f4bad1373a2e3.jpg" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" aria-hidden="true"></video></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/e6d9680d27f4cc4017a4b1e665d6d3be.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/c614c20285bbb8f34fe4fdea15d6b15d.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.778"><img src="assets/8c1c36a6fc583cb049faa022565e6b79.jpg" alt="" loading="lazy" draggable="false"><video src="assets/0b78892a992b1d1f0321c2c6c31ecaad.mp4" poster="assets/8c1c36a6fc583cb049faa022565e6b79.jpg" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" aria-hidden="true"></video></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/a1e7ee7d548a16c2fd27c44683eb73e0.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.333"><img src="assets/19579d39a09157066acaf44fd0ad65a0.jpg" alt="" loading="lazy" draggable="false"></span>
+<span class="cl-fl-t" data-a="1.778"><img src="assets/0a317ac5fb2c42678523059f199d7057.jpg" alt="" loading="lazy" draggable="false"><video src="assets/7346073fac620ab0f2cf5318151a8ed8.mp4" poster="assets/0a317ac5fb2c42678523059f199d7057.jpg" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none" aria-hidden="true"></video></span>
+</div>
+<h2 id="cl-fl-h" class="cl-fl-h">Corner League brings all areas of your organization together.</h2>
+</div>
+<div class="cl-fl-close" data-cl-tx="1"><p><span class="cl-wr"><span>The</span></span> <span class="cl-wr"><span>one</span></span> <span class="cl-wr"><span>place</span></span> <span class="cl-wr"><span>to</span></span> <span class="cl-wr"><span>run</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>entire</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>its</span></span> <span class="cl-wr"><span>media.</span></span></p></div>
+<div id="cl-st" class="cl-st" role="region" aria-label="How it works, step by step">
+<div class="cl-st-box">
+<div class="cl-st-stage">
+<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/e1b765bd6e16b1235a69e000b725f035.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
+<div class="cl-st-side">
+<div class="cl-st-view"><div class="cl-st-list"><div class="cl-st-step"><span class="cl-st-pill">01</span><h3>Set up your league</h3><ul><li>Create your organization, season and divisions in OS.</li><li>Open registration, collect fees and waivers, and invite your coaches, officials and staff.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">02</span><h3>Build teams and schedule games</h3><ul><li>Run live drafts and fill rosters.</li><li>Build the schedule and brackets, assign officials to every game.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">03</span><h3>Run game day</h3><ul><li>Sell branded tickets with QR passes.</li><li>Enter scores and stats from the game, and they post as soon as you save.</li><li>Send results, standings, stats and athlete profiles from OS to your League Channel.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">04</span><h3>Broadcast it</h3><ul><li>Add game streams, highlights and podcasts. Your logo, colors and name are on all of it.</li><li>Choose to take your league public and your channel goes live across the web.</li><li>Turn your audience into sponsors.</li></ul></div></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="channel" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(75px, 9.44vw, 136px); padding-bottom: clamp(75px, 9.44vw, 136px)">
+<div style="display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(40px, 5.00vw, 72px)">
+<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Get</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>own</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>(</span></span><span style="color: #6268b8"><span class="cl-wr"><span>Channel</span></span></span><span class="cl-wr"><span>)</span></span></h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px 64px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 40px">
+<p style="margin: 0; max-width: 520px; font-size: clamp(21px, 1.8vw, 26px); line-height: 1.2; font-weight: 500; letter-spacing: -0.015em; color: #1d1d1f"><span class="cl-wr"><span>Every</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>gets</span></span> <span class="cl-wr"><span>its</span></span> <span class="cl-wr"><span>own</span></span> <span class="cl-wr"><span>channel</span></span> <span class="cl-wr"><span>on</span></span> <span class="cl-wr"><span>Corner</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>Media,</span></span> <span class="cl-wr"><span>with</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>league's</span></span> <span class="cl-wr"><span>brand</span></span> <span class="cl-wr"><span>on</span></span> <span class="cl-wr"><span>everything.</span></span></p>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #6e6e73"><span class="cl-wr"><span>On</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>channel,</span></span> <span class="cl-wr"><span>you</span></span> <span class="cl-wr"><span>can:</span></span></p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+<li class="cl-rb" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #ffffff; font-size: 16px; font-weight: 600; color: #1d1d1f">Stream games</li>
+<li class="cl-rb" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #ffffff; font-size: 16px; font-weight: 600; color: #1d1d1f">Post highlights</li>
+<li class="cl-rb" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #ffffff; font-size: 16px; font-weight: 600; color: #1d1d1f">Host podcasts</li>
+<li class="cl-rb" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #ffffff; font-size: 16px; font-weight: 600; color: #1d1d1f">Show athlete stats and accolades</li>
+<li class="cl-rb" style="display: flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: #ffffff; font-size: 16px; font-weight: 600; color: #1d1d1f">Announce tournament results</li>
+</ul>
+</div>
+</div>
+<div class="cl-rb cl-ch" role="group" aria-label="Example of a league-branded channel" style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 28px; background: #ffffff; box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 40px; height: 40px; border-radius: 999px; background: #6268b8"></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 700; color: #1d1d1f">[Your League]</span>
+<span style="font-size: 13px; font-weight: 600; color: #6e6e73">League Channel on Corner League Media</span>
+</div>
+</div>
+<span class="cl-ch-live"><i aria-hidden="true"></i>Live</span>
+</div>
+<div class="cl-ch-stream">
+<img src="assets/a56eaba11a4e98f542215ae0a81bd79c.jpg" alt="" draggable="false"><video src="assets/4f245e73b06d71d30c474217036532f5.mp4" poster="assets/a56eaba11a4e98f542215ae0a81bd79c.jpg" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video>
+<span class="cl-ch-tag">Game stream</span>
+</div>
+<div class="cl-ch-score" role="img" aria-label="Live score: Raptors 4, Night Owls 3, bottom of the 7th, runner on third, one out">
+<div class="cl-ch-teams">
+<span class="cl-ch-team"><b style="background: #f2762e"></b><span>RAP</span><strong>4</strong></span>
+<span class="cl-ch-team cl-ch-bat"><b style="background: #2b3a67"></b><span>OWL</span><strong class="cl-ch-owl">3</strong></span>
+</div>
+<div class="cl-ch-state">
+<span class="cl-ch-inn"><svg aria-hidden="true" width="9" height="7" viewBox="0 0 9 7"><path d="M0 0h9L4.5 7z" fill="currentColor"></path></svg>7th</span>
+<svg class="cl-ch-bases" aria-hidden="true" width="34" height="26" viewBox="0 0 34 26"><rect x="13" y="2" width="8" height="8" rx="1.2" transform="rotate(45 17 6)"></rect><rect x="23" y="12" width="8" height="8" rx="1.2" transform="rotate(45 27 16)"></rect><rect x="3" y="12" width="8" height="8" rx="1.2" transform="rotate(45 7 16)" class="on"></rect></svg>
+<span class="cl-ch-outs"><i class="on"></i><i></i><i></i><em>Out</em></span>
+<span class="cl-ch-count">2-2</span>
+</div>
+</div>
+<div class="cl-ch-tiles"><button type="button" class="cl-ch-tile" aria-pressed="false"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10.5 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none"></path></svg><span>Highlights</span></button><button type="button" class="cl-ch-tile" aria-pressed="false"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"></path></svg><span>Podcasts</span></button><button type="button" class="cl-ch-tile" aria-pressed="false"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16.5v-4M12 16.5v-9M17 16.5V10"></path></svg><span>Athlete stats</span></button><button type="button" class="cl-ch-tile" aria-pressed="false"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h12v13.5H6.5A2.5 2.5 0 0 1 4 16.5z"></path><path d="M16 9h3.5v8a2 2 0 0 1-2 2H16"></path><path d="M7.5 9h5M7.5 12h5M7.5 15h3"></path></svg><span>Latest News</span></button></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; padding-top: clamp(53px, 6.67vw, 96px)">
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #6e6e73"><span class="cl-wr"><span>What</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>gets</span></span></p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px">
+<div class="cl-sl cl-sl-auto" style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border-radius: 24px; background: #ffffff; min-height: 200px; box-sizing: border-box; justify-content: space-between">
+<h3 style="margin: 0; font-size: clamp(30px, 2.8vw, 40px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #1d1d1f"><span class="cl-wr"><span>Exposure</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Fans,</span></span> <span class="cl-wr"><span>families</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>recruits</span></span> <span class="cl-wr"><span>can</span></span> <span class="cl-wr"><span>find</span></span> <span class="cl-wr"><span>you.</span></span></p>
+</div>
+<div class="cl-sl cl-sl-auto" style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border-radius: 24px; background: #ffffff; min-height: 200px; box-sizing: border-box; justify-content: space-between">
+<h3 style="margin: 0; font-size: clamp(30px, 2.8vw, 40px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #1d1d1f"><span class="cl-wr"><span>Credibility</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Your</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>looks</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>feels</span></span> <span class="cl-wr"><span>like</span></span> <span class="cl-wr"><span>a</span></span> <span class="cl-wr"><span>pro</span></span> <span class="cl-wr"><span>league.</span></span></p>
+</div>
+<div class="cl-sl cl-sl-auto" style="display: flex; flex-direction: column; gap: 14px; padding: 32px; border-radius: 24px; background: #ffffff; min-height: 200px; box-sizing: border-box; justify-content: space-between">
+<h3 style="margin: 0; font-size: clamp(30px, 2.8vw, 40px); line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #1d1d1f"><span class="cl-wr"><span>Revenue</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Show</span></span> <span class="cl-wr"><span>sponsors</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>advertisers</span></span> <span class="cl-wr"><span>a</span></span> <span class="cl-wr"><span>real</span></span> <span class="cl-wr"><span>audience.</span></span></p>
+</div>
+</div>
+<a class="cl-rb cl-ch-cta" style="margin-top: 12px" href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener">Get started <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
+</div>
+</section>
+
+<section id="how" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(62px, 7.78vw, 112px); padding-bottom: clamp(75px, 9.44vw, 136px); border-top: 1px solid rgba(29,29,31,0.14)">
+<div style="display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(40px, 5.00vw, 72px)">
+<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>it.</span></span> <span class="cl-wr"><span>Broadcast</span></span> <span class="cl-wr"><span>it.</span></span><br><span class="cl-wr"><span>(</span></span><span style="color: #6268b8"><span class="cl-wr"><span>Grow</span></span> <span class="cl-wr"><span>it</span></span></span><span class="cl-wr"><span>)</span></span></h2>
+</div>
+<div class="cl-how-grid">
+<div class="cl-sl cl-sl-l" style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px; border-top: 1px solid rgba(29,29,31,0.2)">
+<div class="cl-how-top"><span class="cl-rb" style="font-size: clamp(64px, 6.6vw, 96px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #1d1d1f">1</span><svg class="cl-rb cl-how-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17" rx="2.2"></rect><path d="M9.5 4V2.8h5V4"></path><path d="M8 8.6l2.2 2.2m0-2.2L8 10.8"></path><circle cx="15.6" cy="16.2" r="1.5"></circle><path d="M9.6 13.6c1.6 2.4 3.4 2.9 4.6 2.4"></path><path d="M13.2 15.2l1.2.9-.3-1.5"></path></svg></div>
+<h3 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 500; letter-spacing: -0.025em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>it</span></span> <span class="cl-wr"><span>in</span></span> <span class="cl-wr"><span>OS.</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Set</span></span> <span class="cl-wr"><span>up</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>season,</span></span> <span class="cl-wr"><span>register</span></span> <span class="cl-wr"><span>players,</span></span> <span class="cl-wr"><span>draft</span></span> <span class="cl-wr"><span>teams,</span></span> <span class="cl-wr"><span>schedule</span></span> <span class="cl-wr"><span>games,</span></span> <span class="cl-wr"><span>sell</span></span> <span class="cl-wr"><span>tickets</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>record</span></span> <span class="cl-wr"><span>scores.</span></span></p>
+</div>
+<div class="cl-sl cl-sl-r" style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px; border-top: 1px solid rgba(29,29,31,0.2)">
+<div class="cl-how-top"><span class="cl-rb" style="font-size: clamp(64px, 6.6vw, 96px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #1d1d1f">2</span><svg class="cl-rb cl-how-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path><circle cx="6.6" cy="10.4" r="1" fill="currentColor" stroke="none"></circle><path d="M7.5 17v2.5M11 17v2.5M5.5 19.5h7.5"></path></svg></div>
+<h3 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 500; letter-spacing: -0.025em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Broadcast</span></span> <span class="cl-wr"><span>it</span></span> <span class="cl-wr"><span>on</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>Channel.</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Turn</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>games,</span></span> <span class="cl-wr"><span>stats</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>results</span></span> <span class="cl-wr"><span>into</span></span> <span class="cl-wr"><span>streams,</span></span> <span class="cl-wr"><span>highlights,</span></span> <span class="cl-wr"><span>podcasts</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>athlete</span></span> <span class="cl-wr"><span>profiles</span></span> <span class="cl-wr"><span>under</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>brand.</span></span></p>
+</div>
+<div class="cl-sl cl-sl-l" style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px; border-top: 1px solid rgba(29,29,31,0.2)">
+<div class="cl-how-top"><span class="cl-rb" style="font-size: clamp(64px, 6.6vw, 96px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #1d1d1f">3</span><svg class="cl-rb cl-how-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="10.5" rx="9" ry="3.8"></ellipse><path d="M3 10.5v4.6c0 2.1 4 3.9 9 3.9s9-1.8 9-3.9v-4.6"></path><ellipse cx="12" cy="10.5" rx="4.4" ry="1.7"></ellipse><path d="M4.6 7.4V3.5M19.4 7.4V3.5M3.4 3.5h2.4M18.2 3.5h2.4"></path></svg></div>
+<h3 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 500; letter-spacing: -0.025em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Grow</span></span> <span class="cl-wr"><span>it</span></span> <span class="cl-wr"><span>across</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>network.</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Corner</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>Media</span></span> <span class="cl-wr"><span>shares</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>content</span></span> <span class="cl-wr"><span>across</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>web,</span></span> <span class="cl-wr"><span>search</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>social,</span></span> <span class="cl-wr"><span>so</span></span> <span class="cl-wr"><span>you</span></span> <span class="cl-wr"><span>reach</span></span> <span class="cl-wr"><span>more</span></span> <span class="cl-wr"><span>fans</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>land</span></span> <span class="cl-wr"><span>more</span></span> <span class="cl-wr"><span>sponsors.</span></span></p>
+</div>
+<div class="cl-sl cl-sl-r" style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px; border-top: 1px solid rgba(29,29,31,0.2)">
+<div class="cl-how-top"><span class="cl-rb" style="font-size: clamp(64px, 6.6vw, 96px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #1d1d1f">4</span><svg class="cl-rb cl-how-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 3.6L4.2 5.5 2.4 10.2l3.1 1.1v9.2h13V11.3l3.1-1.1-1.8-4.7-4.2-1.9c-.5 1.5-1.9 2.4-3.6 2.4S8.9 5.1 8.4 3.6z"></path><path d="M8.6 11.8h6.8v2.6H8.6z"></path></svg></div>
+<h3 style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 500; letter-spacing: -0.025em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Generate</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>manage</span></span> <span class="cl-wr"><span>revenue.</span></span></h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 500; color: #6e6e73"><span class="cl-wr"><span>Show</span></span> <span class="cl-wr"><span>sponsors</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>advertisers</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>audience.</span></span> <span class="cl-wr"><span>Manage</span></span> <span class="cl-wr"><span>every</span></span> <span class="cl-wr"><span>deal</span></span> <span class="cl-wr"><span>in</span></span> <span class="cl-wr"><span>OS</span></span> <span class="cl-wr"><span>and</span></span> <span class="cl-wr"><span>put</span></span> <span class="cl-wr"><span>sponsor</span></span> <span class="cl-wr"><span>branding</span></span> <span class="cl-wr"><span>across</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>league.</span></span></p>
+</div>
+</div>
+<p style="margin: 0; padding-top: clamp(53px, 6.67vw, 96px); max-width: 980px; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.05; font-weight: 500; letter-spacing: -0.03em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Every</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>that</span></span> <span class="cl-wr"><span>joins</span></span> <span class="cl-wr"><span>grows</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>audience</span></span> <span class="cl-wr"><span>for</span></span> <span class="cl-wr"><span>every</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>on</span></span> <span class="cl-wr"><span>Corner</span></span> <span class="cl-wr"><span>League.</span></span></p>
+</section>
+
+<section id="pricing" class="cl-pc" data-cl-tx="1" aria-labelledby="cl-pc-h">
+<div class="cl-pc-hold">
+<div class="cl-pc-pin">
+<div class="cl-pc-head">
+<h2 id="cl-pc-h"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>league</span></span> <span class="cl-wr"><span>completely</span></span> <span class="cl-wr"><span>free</span></span> <span class="cl-wr"><span>for</span></span> <span class="cl-wr"><span>a</span></span> <span class="cl-wr"><span>whole</span></span> <span class="cl-wr"><span>month</span></span></h2>
+<p class="cl-pc-sub">Start on Rookie or Pro, set up your whole season, then decide what your league needs.</p>
+<span class="cl-pc-badge"><b>30 days free</b><span>on Rookie and Pro</span></span>
+</div>
+</div>
+</div>
+<div class="cl-pc-cards">
+<div class="cl-sl cl-sl-auto cl-pc-card" id="cl-pc-card-1">
+<div class="cl-pc-top"><span class="cl-pc-tier">Rookie</span><svg class="cl-pc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8.2l3.6 2.6-1.4 4.3H9.8l-1.4-4.3z" fill="currentColor"></path><path d="M12 8.2V3.4M15.6 10.8l4.5-1.6M14.2 15.1l2.8 3.9M9.8 15.1L7 19M8.4 10.8l-4.5-1.6"></path></svg></div>
+<h3 class="cl-pc-title">Small leagues getting organized</h3>
+<div class="cl-pc-price"><strong>$99</strong><span>/ month</span></div>
+<p class="cl-pc-bill">Free for 30 days, then billed monthly</p>
+<dl class="cl-pc-meta"><div><dt>Who it's for</dt><dd>A rec or youth league moving off spreadsheets and group chats, with little or no audience yet.</dd></div><div><dt>Goal</dt><dd>Run the season in one place and start building a public presence.</dd></div></dl>
+<div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"></circle><path d="M9 9h11.5v3.6h-5.8"></path><circle cx="9" cy="14.5" r="1.4"></circle></svg>Run</h4><ul><li>Organization and one league</li><li>Seasons and divisions</li><li>Online registration with payments and waivers</li><li>Schedules and brackets</li><li>Live player draft</li><li>Scores, stats and standings</li><li>Coach and official accounts</li><li>Email updates</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path></svg>Broadcast</h4><ul><li>A League Channel with your name and logo</li><li>Results, standings, stats and athlete profiles</li><li>Post highlight clips and photos</li><li>Share the channel link on social</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"></path></svg>Grow and earn</h4><ul><li>Registration payments</li></ul></div><p class="cl-pc-up"><b>Upgrade when</b> the league wants to sell tickets, stream games, or start bringing in sponsors.</p><button type="button" class="cl-pc-tog" aria-expanded="false" aria-controls="cl-pc-card-1"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="cl-pc-ctaw"><a class="cl-pc-cta" href="https://qa.admin.cornerleague.com/create-organization" target="_blank" rel="noopener">Start free trial <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
+</div>
+<div class="cl-sl cl-sl-auto cl-pc-card hi" id="cl-pc-card-2">
+<div class="cl-pc-top"><span class="cl-pc-tier">Pro</span><svg class="cl-pc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15.5" r="5.2"></circle><circle cx="12" cy="15.5" r="2"></circle><path d="M8.6 11.6L6 3.5h4l2 5 2-5h4l-2.6 8.1"></path></svg></div>
+<h3 class="cl-pc-title">Medium leagues with some audience</h3>
+<div class="cl-pc-price"><strong>$199</strong><span>/ month</span></div>
+<p class="cl-pc-bill">Free for 30 days, then billed monthly</p>
+<dl class="cl-pc-meta"><div><dt>Who it's for</dt><dd>A league with a following of players, families and local fans that wants to grow it.</dd></div><div><dt>Goal</dt><dd>Turn the season into content people come back for, and turn that attention into money.</dd></div></dl>
+<p class="cl-pc-plus">Everything in Rookie, plus:</p><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"></circle><path d="M9 9h11.5v3.6h-5.8"></path><circle cx="9" cy="14.5" r="1.4"></circle></svg>Run</h4><ul><li>Multiple leagues</li><li>CRM for players, parents and teams</li><li>Vendor management</li><li>Custom SMS and email</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path></svg>Broadcast</h4><ul><li>Full brand customization on the channel (colors, artwork, layout)</li><li>Live game streaming</li><li>Podcasts</li><li>Tournament result reveals</li><li>Publishing to your social accounts</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"></path></svg>Grow and earn</h4><ul><li>Branded game-day tickets with QR gate scanning</li><li>Sponsorship management</li><li>Financial management</li><li>Audience analytics showing channel followers, views and reach</li></ul></div><p class="cl-pc-up"><b>Upgrade when</b> sponsors ask for reach numbers, the league runs more than one league or event series, or its audience has outgrown basic analytics.</p><button type="button" class="cl-pc-tog" aria-expanded="false" aria-controls="cl-pc-card-2"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="cl-pc-ctaw"><a class="cl-pc-cta dark" href="https://qa.admin.cornerleague.com/create-organization" target="_blank" rel="noopener">Start free trial <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
+</div>
+<div class="cl-sl cl-sl-auto cl-pc-card" id="cl-pc-card-3">
+<div class="cl-pc-top"><span class="cl-pc-tier">Franchise</span><svg class="cl-pc-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"></path><path d="M8 6H5.2a3 3 0 0 0 3.2 4.2M16 6h2.8a3 3 0 0 1-3.2 4.2"></path><path d="M12 13.5V17"></path><path d="M9 17h6v3H9z"></path></svg></div>
+<h3 class="cl-pc-title">Large leagues with an established audience and sponsors</h3>
+<div class="cl-pc-price"><strong>Custom</strong></div>
+<p class="cl-pc-bill">Built around your organization</p>
+<dl class="cl-pc-meta"><div><dt>Who it's for</dt><dd>Associations, multi-league organizations and leagues that already have sponsors and a loyal following.</dd></div><div><dt>Goal</dt><dd>Run at scale and make money from the audience.</dd></div></dl>
+<p class="cl-pc-plus">Everything in Pro, plus:</p><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"></circle><path d="M9 9h11.5v3.6h-5.8"></path><circle cx="9" cy="14.5" r="1.4"></circle></svg>Run</h4><ul><li>Multiple organizations</li><li>Custom onboarding and data import</li><li>A dedicated account manager</li><li>Priority support</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="7" width="13" height="10" rx="2.2"></rect><path d="M15.8 10.6l5.4-3v8.8l-5.4-3z"></path></svg>Broadcast</h4><ul><li>Featured placement on Corner League Media</li><li>A custom domain for the channel</li><li>Expanded streaming</li></ul></div><div class="cl-pc-grp"><h4><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"></path></svg>Grow and earn</h4><ul><li>Sponsor placements on the channel, streams and tickets</li><li>Sponsor reports with reach and impressions, to support renewals</li><li>Business and sports analytics</li><li>A revenue share on ads shown on the league's channel</li></ul></div><button type="button" class="cl-pc-tog" aria-expanded="false" aria-controls="cl-pc-card-3"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+<div class="cl-pc-ctaw"><a class="cl-pc-cta" href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" target="_blank" rel="noopener">Request a demo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
+</div>
+</div>
+<div class="cl-pc-cmp">
+<h3 class="cl-pc-cmp-h"><span class="cl-wr"><span>Side</span></span> <span class="cl-wr"><span>by</span></span> <span class="cl-wr"><span>side</span></span></h3>
+<div class="cl-pc-tbl cl-rb" role="table" aria-label="Plans side by side">
+<div class="cl-pc-tr cl-pc-th" role="row"><span role="columnheader"><i class="cl-sr">Feature</i></span><span role="columnheader">Rookie</span><span role="columnheader">Pro</span><span role="columnheader">Franchise</span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">League stage</span><span role="cell" data-t="Rookie">Small, no audience yet</span><span role="cell" data-t="Pro">Medium, growing audience</span><span role="cell" data-t="Franchise">Large, established audience and sponsors</span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Core operations</span><span role="cell" data-t="Rookie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Pro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Live draft</span><span role="cell" data-t="Rookie"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Pro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
+<div class="cl-pc-more" id="cl-pc-more-t"><div role="rowgroup">
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">League Channel</span><span role="cell" data-t="Rookie">Name, logo, results, stats, profiles, highlights</span><span role="cell" data-t="Pro">Full branding, streaming, podcasts, social publishing</span><span role="cell" data-t="Franchise">Featured placement, custom domain, expanded streaming</span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Ticketing</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Sponsors</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro">Manage sponsors</span><span role="cell" data-t="Franchise">Sponsor placements and reach reports</span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Analytics</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro">Audience analytics</span><span role="cell" data-t="Franchise">Business, sports and sponsor analytics</span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Ad revenue share</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
+<div class="cl-pc-tr" role="row"><span class="cl-pc-rl" role="rowheader">Multiple leagues</span><span role="cell" data-t="Rookie"><em aria-hidden="true"></em><i class="cl-sr">Not included</i></span><span role="cell" data-t="Pro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span><span role="cell" data-t="Franchise"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4L19 7"></path></svg><i class="cl-sr">Included</i></span></div>
+<div class="cl-pc-tr cl-pc-pr" role="row"><span class="cl-pc-rl" role="rowheader">Price</span><span role="cell" data-t="Rookie">$99/mo</span><span role="cell" data-t="Pro">$199/mo</span><span role="cell" data-t="Franchise">Custom</span></div>
+</div></div>
+</div>
+<button type="button" class="cl-pc-tog cl-pc-togt cl-rb" aria-expanded="false" aria-controls="cl-pc-more-t"><span>View more</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<p class="cl-pc-note cl-rb">Prices in USD. Rookie and Pro are free for your first 30 days, then billed monthly. Payments are processed securely by Stripe, and taxes may apply at checkout.</p>
+</section>
+
+<section id="demo" class="cl-end" data-cl-tx="1" aria-labelledby="cl-end-h">
+<div class="cl-end-stage">
+<div class="cl-end-world" aria-hidden="true">
+<sc-for list="{{ endTiles }}" as="t" hint-placeholder-count="0">
+<div class="cl-end-p"><img src="{{ t.img }}" alt="" draggable="false" loading="lazy"><sc-if value="{{ t.isVid }}" hint-placeholder-val="{{ false }}"><video src="{{ t.vid }}" poster="{{ t.img }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="none"></video></sc-if></div>
+</sc-for>
+</div>
+<div class="cl-end-copy">
+<div class="cl-end-txt">
+<h2 id="cl-end-h"><span class="cl-end-l"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>league.</span></span></span> <span class="cl-end-l"><span class="cl-wr"><span>Follow</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>(<span class="cl-end-acc">game</span>).</span></span></span></h2>
+<p class="cl-end-sub cl-rb">Start free for 30 days on Rookie or Pro.</p>
+</div>
+<div class="cl-end-btns">
+<a class="cl-end-btn dark cl-rb" href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" target="_blank" rel="noopener">Request a demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
+<a class="cl-end-btn cl-rb" href="https://qa.media.cornerleague.com">Explore Media <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
+</div>
+</div>
+</div>
+<div class="cl-end-foot">
+<footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; font-size: 15px; font-weight: 600; color: #a1a1a6">
+<span style="display: inline-flex; align-items: center; gap: 12px"><img src="assets/3934ab01293354d0de697ba46b606949.png" alt="" style="height: 30px; width: auto"><img src="assets/67a85b007fdb51a0914e7c4f0cdd2051.png" alt="corner league" width="274" height="128" style="height: 34px; width: auto"></span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+<a class="cl-rb" href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">Corner League OS</a>
+<a class="cl-rb" href="https://qa.media.cornerleague.com/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">Corner League Media</a>
+<a class="cl-rb" href="#cl-flow" style="display: inline-flex; align-items: center; min-height: 44px">How it works</a>
+<a class="cl-rb" href="#pricing" style="display: inline-flex; align-items: center; min-height: 44px">Pricing</a>
+<a class="cl-rb" href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; min-height: 44px">Contact us</a>
+</div>
+</footer>
+</div>
+</section>
+<div class="{{ osScrim }}" onClick="{{ closeOs }}" aria-hidden="true"></div>
+<aside id="cl-osd" class="{{ osCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-osd-h" aria-hidden="{{ osHidden }}">
+<div class="cl-osd-top"><p class="cl-osd-k">Corner League OS · For organizers</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
+<h2 id="cl-osd-h" class="cl-osd-h">What you can do with Corner League (OS)</h2>
+<ol class="cl-osd-list">
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Manage Your Organization</h3><p>Run your organization, events and vendors from one system.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Build Your Competition</h3><p>Set up leagues, seasons, divisions, tournaments and brackets. Schedule games and assign officials.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Run Your Draft</h3><p>Host live snake drafts, build balanced teams and set rosters.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Register Players and Teams Online</h3><p>Collect sign-ups, payments, waivers and documents.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Post Scores and Stats</h3><p>Record live scores and player stats. Publish standings, awards and player profiles.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Track Your Business</h3><p>Track revenue, manage sponsors, keep contacts for players, parents and teams, and see your growth.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Message Your League</h3><p>Send league updates and custom SMS and email. Manage your league website.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Sell Game-Day Tickets</h3><p>Create tickets in your league colors and scan QR passes at the gate.</p></li>
+<li class="cl-osd-i" style="--i: 8"><span class="cl-osd-n">09</span><h3>Publish Your League to Fans</h3><p>Brand your league, profile your athletes and post to your League Channel.</p></li>
+</ol>
+<div class="cl-osd-cta"><a href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener">Get Started <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
+</aside>
+<aside id="cl-mdd" class="{{ mdCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-mdd-h" aria-hidden="{{ mdHidden }}">
+<div class="cl-osd-top"><p class="cl-osd-k">Corner League Media · For fans</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
+<h2 id="cl-mdd-h" class="cl-osd-h">All sports.<br>One (community)</h2>
+<p class="cl-mdd-lead">Discover players, follow leagues, find events, and see stories across multiple sports near you and around the world.</p>
+<p class="cl-mdd-k2">What your league can post</p>
+<ol class="cl-osd-list">
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Your own League Channel</h3><p>A branded home on Corner League Media with your league's name, logo and colors.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Athlete profiles</h3><p>Stats, awards, accolades and records that fans, families and recruiters can find.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Scores, standings and results</h3><p>Live scores, standings, brackets and champions, with tournament results revealed on your channel.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Highlights</h3><p>Short clips of the best plays from every game, ready for social media and recruiting reels.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Events and tickets</h3><p>Publish games and events so fans can find them, and sell branded passes with QR codes.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Live game streams</h3><p>Stream your games to fans and families who can't be in the stands.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Podcasts</h3><p>Your league's own shows: recaps, previews and interviews.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Stories and updates</h3><p>Articles and league news that show up in Media's latest stories.</p></li>
+</ol>
+<p class="cl-mdd-note" style="--i: 8">Everything you post reaches fans across Corner League, the web, search and social media.</p>
+<ul class="cl-mdd-sports" aria-label="Sports on Corner League Media" style="--i: 9"><li>Basketball</li><li>Football</li><li>Flag football</li><li>Soccer</li><li>Baseball</li><li>Softball</li><li>Volleyball</li><li>Hockey</li><li>Tennis</li><li>Pickleball</li><li>Golf</li><li>Track and running</li><li>Marathon</li><li>Jet ski</li><li>Motocross</li><li>Boat racing</li></ul>
+<div class="cl-osd-cta"><a href="https://qa.media.cornerleague.com/" target="_blank" rel="noopener">See Media <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
+</aside>
+
+</div>
+</template>
+<script>
+/* Small renderer for this page: fills the page template from the component below and keeps its
+ * bound attributes, text and lists up to date when the component's state changes. */
+class DCLogic {
+  constructor() { this.state = {}; this.props = {}; }
+  setState(patch) {
+    if (typeof patch === 'function') patch = patch(this.state);
+    Object.assign(this.state, patch || {});
+    if (this.__queued) return;
+    this.__queued = true;
+    Promise.resolve().then(() => { this.__queued = false; if (this.__update) this.__update(); });
+  }
+}
+function mountPage(Component, tpl, target) {
+  const comp = new Component();
+  let vals = comp.renderVals();
+  const HOLE = /^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/;
+  const BOOL = { muted: 'muted', loop: 'loop', playsinline: 'playsInline', autoplay: 'autoplay', controls: 'controls', disabled: 'disabled', hidden: 'hidden' };
+  const get = (expr, local) => {
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    const p = expr.split('.');
+    let v = local && p[0] in local ? local[p[0]] : vals[p[0]];
+    for (let i = 1; i < p.length && v != null; i++) v = v[p[i]];
+    return v;
+  };
+  const setAttr = (el, name, v) => {
+    if (name in BOOL) { el[BOOL[name]] = !!v; if (name === 'muted') el.defaultMuted = !!v; if (v) el.setAttribute(name, ''); else el.removeAttribute(name); return; }
+    if (v === false || v == null) el.removeAttribute(name); else el.setAttribute(name, v === true ? '' : String(v));
+  };
+  const binds = [], blocks = [];
+  const build = (node, parent, local, live) => {
+    if (node.nodeType === 3) {
+      const m = HOLE.exec(node.nodeValue);
+      if (!m) { parent.appendChild(node.cloneNode(false)); return; }
+      const t = document.createTextNode(''); parent.appendChild(t);
+      const b = { expr: m[1], local, last: undefined, apply(v) { t.nodeValue = v == null ? '' : String(v); } };
+      b.last = get(b.expr, local); b.apply(b.last); if (live) binds.push(b);
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-for' || tag === 'sc-if') {
+      const anchor = document.createComment(tag); parent.appendChild(anchor);
+      const expr = HOLE.exec(node.getAttribute(tag === 'sc-for' ? 'list' : 'value'))[1];
+      const blk = { tag, node, anchor, expr, local, as: node.getAttribute('as') || 'item', key: null, nodes: [] };
+      renderBlock(blk); if (live) blocks.push(blk);
+      return;
+    }
+    const el = node.cloneNode(false);
+    for (const a of Array.from(node.attributes)) {
+      const m = HOLE.exec(a.value);
+      if (!m) continue;
+      el.removeAttribute(a.name);
+      if (a.name.slice(0, 2) === 'on') { const ex = m[1], lc = local; el.addEventListener(a.name.slice(2), (e) => { const f = get(ex, lc); if (typeof f === 'function') f(e); }); continue; }
+      const b = { expr: m[1], local, last: undefined, apply(v) { setAttr(el, a.name, v); } };
+      b.last = get(b.expr, local); b.apply(b.last); if (live) binds.push(b);
+    }
+    parent.appendChild(el);
+    for (const c of Array.from(node.childNodes)) build(c, el, local, live);
+  };
+  function renderBlock(blk) {
+    const v = get(blk.expr, blk.local);
+    let key; try { key = JSON.stringify(v); } catch (err) { key = String(Math.random()); }
+    if (key === blk.key) return;
+    blk.key = key;
+    blk.nodes.forEach((n) => n.remove()); blk.nodes = [];
+    const frag = document.createDocumentFragment();
+    const kids = Array.from(blk.node.childNodes);
+    if (blk.tag === 'sc-for') (Array.isArray(v) ? v : []).forEach((item) => { const lc = Object.assign({}, blk.local, { [blk.as]: item }); kids.forEach((c) => build(c, frag, lc, false)); });
+    else if (v) kids.forEach((c) => build(c, frag, blk.local, false));
+    blk.nodes = Array.from(frag.childNodes);
+    blk.anchor.parentNode.insertBefore(frag, blk.anchor);
+  }
+  const root = document.createDocumentFragment();
+  for (const c of Array.from(tpl.content.childNodes)) build(c, root, null, true);
+  target.appendChild(root);
+  comp.__update = () => {
+    vals = comp.renderVals();
+    binds.forEach((b) => { const v = get(b.expr, b.local); if (v !== b.last) { b.last = v; b.apply(v); } });
+    blocks.forEach(renderBlock);
+  };
+  if (comp.componentDidMount) comp.componentDidMount();
+  window.addEventListener('pagehide', () => { /* nothing to save */ });
+  return comp;
+}
+
+class Component extends DCLogic {
+_heroMedia() {
+return [
+{ img: 'assets/a68dcbf7cd093f48eedae0d86d152d17.jpg', vid: '', isVid: false },
+{ img: 'assets/a1e7ee7d548a16c2fd27c44683eb73e0.jpg', vid: '', isVid: false },
+{ img: 'assets/4c9f2d4ace6f7565aee4774ab8166f25.jpg', vid: 'assets/1643a9c5f56e200f767e3bc80c0230d8.mp4', isVid: true },
+{ img: 'assets/19579d39a09157066acaf44fd0ad65a0.jpg', vid: '', isVid: false },
+{ img: 'assets/ed56d654470bc6d55b99791e9d45aab3.jpg', vid: '', isVid: false },
+{ img: 'assets/aa955827c435e0545241fa7dfc1c02bf.jpg', vid: '', isVid: false },
+{ img: 'assets/86b483a2f2f729e4f3967169beffa5d3.jpg', vid: '', isVid: false },
+{ img: 'assets/64348548bd64c3712b10f6b048be42f6.jpg', vid: 'assets/2cc77ff9d35ef26df7144574e7ed009b.mp4', isVid: true },
+{ img: 'assets/b3bdf2a8855852cb90bf1bd2e5b817fe.jpg', vid: '', isVid: false },
+{ img: 'assets/aef05dc59983068bc245e27fd54ea5ee.jpg', vid: '', isVid: false },
+{ img: 'assets/e6d9680d27f4cc4017a4b1e665d6d3be.jpg', vid: '', isVid: false },
+{ img: 'assets/9317ecd529c7b39858e368c0b59fbf5d.jpg', vid: '', isVid: false },
+{ img: 'assets/0a317ac5fb2c42678523059f199d7057.jpg', vid: 'assets/7346073fac620ab0f2cf5318151a8ed8.mp4', isVid: true },
+{ img: 'assets/c614c20285bbb8f34fe4fdea15d6b15d.jpg', vid: '', isVid: false },
+{ img: 'assets/877dfd7dfd0546ef4bf3bb4c5dd1bbb8.jpg', vid: '', isVid: false },
+{ img: 'assets/76861f34b6c5f6e0a4b479b9b7404f19.jpg', vid: '', isVid: false },
+{ img: 'assets/787447865575209ff1409c7f182d29ba.jpg', vid: '', isVid: false },
+{ img: 'assets/065f4a0007ce3c5b7382ef9c334c5528.jpg', vid: 'assets/388c68db46bfb7de66d883b23ed7d807.mp4', isVid: true },
+{ img: 'assets/f01f0fd97d33c66ce9a662d466bdaec3.jpg', vid: '', isVid: false }
+];
+}
+_prTiles() {
+/* the wall: 4 across, 5 down, every picture once. The four clips sit in the middle cards, which show in full
+ * at every screen size; the top-left corner card is never on screen, so it is left empty. */
+if (this._prT) return this._prT;
+const m = this._heroMedia();
+const cellOf = { 5: 2, 9: 7, 10: 12, 14: 17 };
+const photos = [3, 9, 14, 0, 16, 5, 11, 8, 13, 15, 1, 10, 6, 18, 4];
+const photoCells = [6, 13, 7, 8, 11, 12, 1, 2, 4, 18, 3, 15, 16, 17, 19];
+const pick = {};
+photoCells.forEach((c, k) => { pick[c] = photos[k]; });
+Object.keys(cellOf).forEach((c) => { pick[c] = cellOf[c]; });
+const out = [];
+for (let c = 0; c < 20; c++) {
+const k = pick[c];
+if (k === undefined) out.push({ cls: 'cl-pr-card cl-pr-none', pic: false, brand: false, img: '', vid: '', isVid: false });
+else out.push({ cls: 'cl-pr-card', pic: true, brand: false, img: m[k].img, vid: m[k].vid, isVid: m[k].isVid });
+}
+this._prT = out;
+return out;
+}
+_heroInit() {
+/* Hero tile field. Opening state: tiles on the inside of a slowly turning sphere,
+ * adapted from the "Closing scene" of the Marquee portfolio by Andrii Boichuk.
+ * (c) 2026 Andrii Boichuk · https://aboichuk.com · Code: MIT License, keep this notice
+ * (https://aboichuk.com/privacy/#license) · ref ab-fbf82ebd
+ * Scrolling flies the same tiles into a globe of rings while the hero stays pinned; once formed, the globe stays. */
+let field = document.getElementById('cl-globe');
+let pin = document.getElementById('cl-stick');
+if (!field) return;
+let host = field.parentNode;
+const media = this._heroMedia();
+const tok = {};
+if (window.__clHeroStop) { try { window.__clHeroStop(); } catch (err) {} }
+window.__clHeroTok = tok;
+const alive = () => window.__clHeroTok === tok && (!this._alive || this._alive());
+const RAD = Math.PI / 180, TAU = Math.PI * 2;
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp(0, (v - a) / (b - a), 1); return t * t * (3 - 2 * t); };
+const wrapPi = (v) => { v = v % TAU; if (v > Math.PI) v -= TAU; if (v < -Math.PI) v += TAU; return v; };
+const ROWS = 9, FOV = 58, FILL = 0.9, GAP = 0.65, SPEED = 1.3, TILT = -10 * RAD;
+const RINGS = [[-68, 4], [-41, 9], [-13.5, 12], [13.5, 12], [41, 9], [68, 4]];
+const G = [];
+RINGS.forEach((rg, ri) => { for (let q = 0; q < rg[1]; q++) G.push({ lat: rg[0] * RAD, lon: ((360 / rg[1]) * q + (ri % 2 ? 180 / rg[1] : 0)) * RAD, ri: ri }); });
+const N = G.length;
+/* Pictures for the tiles. There are fewer pictures than tiles, so each appears two or three times; the copies are
+ * spread as far apart on the globe as they can go (photos take the extra copies, clips appear twice at most). */
+const K = media.length;
+const prio = media.map((m, k) => k).sort((a, b) => (media[a].isVid ? 1 : 0) - (media[b].isVid ? 1 : 0) || a - b);
+const cnt = media.map(() => Math.floor(N / K));
+for (let r = 0; r < N % K; r++) cnt[prio[r]]++;
+const U = G.map((g) => [Math.cos(g.lat) * Math.sin(g.lon), Math.sin(g.lat), Math.cos(g.lat) * Math.cos(g.lon)]);
+const mp = [];
+{ const lab = []; cnt.forEach((c, k) => { for (let q = 0; q < c; q++) lab.push(k); }); for (let r = 0; r < N; r++) mp[(r * 17) % N] = lab[r]; }
+const pen = (p, k) => { let c = 0; for (let q = 0; q < N; q++) if (q !== p && mp[q] === k) { const dd = 2 - 2 * (U[p][0] * U[q][0] + U[p][1] * U[q][1] + U[p][2] * U[q][2]); c += 1 / (dd * dd + 0.01); } return c; };
+{ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let it = 0; it < 6000; it++) {
+const a = Math.floor(rnd() * N), b = Math.floor(rnd() * N), ka = mp[a], kb = mp[b];
+if (ka === kb) continue;
+const before = pen(a, ka) + pen(b, kb);
+mp[a] = kb; mp[b] = ka;
+if (pen(a, kb) + pen(b, ka) >= before) { mp[a] = ka; mp[b] = kb; }
+} }
+const cm = [];
+for (let i = 0; i < N; i++) cm.push(mp[(i * 7) % N]);
+const tiles = cm.map((k) => media[k]);
+this.setState({ heroTiles: tiles });
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lay = null, els = [], miss = 0, moveKey = '';
+const layout = (fr) => {
+const W = fr.width, H = fr.height;
+/* opening field: a chessboard of cells on a sphere around the camera */
+const F = Math.max(W, H * 1.2, 560) / 2 / Math.tan(clamp(25, FOV, 65) * RAD);
+const span = 2 * Math.atan(Math.sqrt(W * H) / 2 / F);
+const l = clamp(0.7, Math.sqrt(W * H) / 1138, 1);
+const d = (span / clamp(2, ROWS * l, 16)) * 1.06;
+const c = clamp(0.4, FILL, 0.9);
+const pp = Math.max(8, H / 2);
+const big = F * d * c > 0.75 * pp;
+const m = big ? Math.max(d, Math.atan((pp / 2) / F)) : d;
+const h = big ? Math.min(0.6 * pp, F * m * c) : F * m * c;
+const w = (h * 4) / 3;
+/* tiles sit in rows on the inside of the sphere, every other cell filled like a chessboard, with the same
+ * gutter between rows as between neighbours, so no two tiles ever touch as the sphere turns */
+const aH = h / F, aW = w / F;
+const th = Math.atan((W / 2) / F);
+const seen = (la) => F * Math.tan(Math.max(0, Math.abs(la) - aH / 2)) < H / 2 + 24;
+const grid = (gm) => {
+const gap = aH * GAP * gm, py = aH + gap, px = 2 * (aW + gap);
+const J = Math.max(1, Math.floor((Math.PI / 2 - aH) / py));
+const out = [];
+for (let a = 0; a <= J; a++) {
+const sides = a ? [1, -1] : [1];
+for (let s2 = 0; s2 < sides.length; s2++) {
+const j = a * sides[s2], la = j * py;
+const ce = Math.cos(Math.min(Math.abs(la) + aH / 2, Math.PI / 2 - 0.01));
+const fit = Math.floor((TAU * ce) / (aW + gap));
+const n = Math.max(1, Math.min(fit, Math.round((TAU * Math.cos(la)) / px)));
+const st = Math.abs(j) % 2 ? 0.5 : 0;
+const hw = Math.atan((w / 2) / (F * Math.max(0.12, ce)));
+for (let q = 0; q < n; q++) out.push({ lat: la, lon: (q + st) * (TAU / n), hw });
+}
+}
+return out;
+};
+/* Copies of the same picture must never be on screen together: around the turn they sit further apart than the
+ * width of the view plus both tiles. Cells are filled in order round the sphere, each with the picture seen longest ago. */
+const place = (vs) => {
+const order = vs.map((x, k) => k).sort((p, q) => vs[p].lon - vs[q].lon);
+for (let off = 0; off < order.length; off++) {
+const used = media.map(() => []), pick = [];
+let ok = true;
+for (let r = 0; r < order.length && ok; r++) {
+const k = order[(r + off) % order.length], c = vs[k];
+let best = -1, far = -1;
+for (let mI = 0; mI < K; mI++) {
+const u = used[mI];
+if (u.length >= cnt[mI]) continue;
+let near = 1e9;
+for (let x = 0; x < u.length; x++) {
+const dd = Math.abs(wrapPi(c.lon - u[x].lon));
+if (dd < 2 * th + c.hw + u[x].hw + 5 * RAD) { near = -1; break; }
+near = Math.min(near, dd);
+}
+if (near > far) { far = near; best = mI; }
+}
+if (best < 0) ok = false; else { used[best].push(c); pick[k] = best; }
+}
+if (ok) return pick;
+}
+return null;
+};
+let slots = [], vis = [], pick = null;
+for (let gm = 1, tries = 0; tries < 16 && !pick; tries++, gm *= 1.07) {
+slots = grid(gm);
+vis = slots.filter((c) => seen(c.lat));
+if (vis.length <= N) pick = place(vis);
+}
+const pool = media.map(() => []);
+for (let i = 0; i < N; i++) pool[cm[i]].push(i);
+const take = (mI) => { if (pool[mI] && pool[mI].length) return pool[mI].pop(); let b = 0; for (let k = 1; k < K; k++) if (pool[k].length > pool[b].length) b = k; return pool[b].pop(); };
+const M = slots.length, lat = new Array(N), lon = new Array(N), hid = new Array(N);
+vis.forEach((c, k) => { const i = take(pick ? pick[k] : k % K); if (i === undefined) return; lat[i] = c.lat; lon[i] = c.lon; hid[i] = false; });
+/* the rest go to rows that never come into view, and any still without a cell wait out of sight above or below
+ * the screen; they only join when the globe forms */
+const rest = [];
+pool.forEach((p) => p.forEach((i) => rest.push(i)));
+const other = slots.filter((c) => !seen(c.lat));
+rest.forEach((i, r) => {
+if (r < other.length) { lat[i] = other[r].lat; lon[i] = other[r].lon; hid[i] = false; }
+else { const k = r - other.length; lat[i] = (k % 2 ? -1 : 1) * 80 * RAD; lon[i] = (((k * 0.618034) % 1) - 0.5) * 2; hid[i] = true; }
+});
+/* globe: the reference's size (a share of the screen). As it forms, the headline closes into one row
+ * ("Follow the (game)." rises level with "Run the league.") and the small text drops to the foot of the hero,
+ * so the globe sits between them. Positions are measured at rest, with those moves taken off. */
+const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
+const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
+if (rS) rS.style.transform = '';
+if (h1) h1.style.transform = '';
+if (para) para.style.transform = '';
+moveKey = '';
+const sec = host.getBoundingClientRect();
+const cy = fr.top + H / 2;
+const vw = window.innerWidth || W, vh = window.innerHeight || H;
+const mob = vw < 640;
+let R = Math.min(vw * (mob ? 0.43 : 0.27), vh * (mob ? 0.3 : 0.36));
+const P = Math.max(900, Math.min(vw, vh) * 2.2);
+let off = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
+if (lS && rS && lS !== rS) {
+const a1 = lS.getBoundingClientRect(), b1 = rS.getBoundingClientRect();
+if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) { off = b1.top - a1.top; hB = Math.max(a1.bottom, b1.bottom - off); }
+}
+let pTop = sec.bottom, dyP = 0;
+if (para) { const q = para.getBoundingClientRect(); const pe = Math.max(q.top, sec.bottom - 20 - q.height); dyP = pe - q.top; pTop = pe; }
+/* the formed globe stands about 1.03 radii above and below its centre; it keeps clear of the small text, and
+ * where the screen is too short for headline, globe and text in a stack it rises behind the headline row and,
+ * only if it must, gets a little smaller */
+const KG = 1.04, GG = 16;
+let cyG;
+if (pTop - GG - (hB + GG) >= 2 * KG * R) cyG = (hB + pTop) / 2;
+else {
+const gb = pTop - GG, lim = sec.top + 6;
+if (gb - 2 * KG * R < lim) R = Math.max(60, (gb - lim) / (2 * KG));
+cyG = gb - KG * R;
+}
+/* the large version of the small text, shown while the globe scatters: each sentence starts its own line,
+ * as large as fits in the space under the headline and never wider than the screen */
+const bigEl = host.querySelector('.cl-big');
+let bigW = [];
+if (bigEl) {
+const regTop = hB - sec.top + Math.max(20, vh * 0.04);
+const regH = Math.max(120, sec.height - Math.max(24, vh * 0.05) - regTop);
+const bw = Math.min(vw * (mob ? 0.88 : 0.86), 1280);
+bigEl.style.width = bw + 'px';
+let Fb = Math.min(mob ? 54 : 112, vw * (mob ? 0.13 : 0.075)), bh = 0, used = 0;
+const parts = Array.prototype.slice.call(bigEl.querySelectorAll('.cl-bw'));
+for (let k = 0; k < 18; k++) {
+bigEl.style.fontSize = Fb + 'px';
+const c0 = bigEl.getBoundingClientRect();
+bh = c0.height; used = 0;
+parts.forEach((x) => { const q = x.getBoundingClientRect(); used = Math.max(used, q.right - c0.left); });
+if (bh <= regH || Fb <= 20) break;
+Fb *= 0.94;
+}
+bigEl.style.left = Math.round((sec.width - used) / 2) + 'px';
+bigEl.style.top = Math.round(regTop + Math.max(0, (regH - bh) / 2)) + 'px';
+bigW = parts.map((x) => x.firstElementChild).filter(Boolean);
+bigW.forEach((x, i) => x.style.setProperty('--d', (i * 0.05).toFixed(2) + 's'));
+}
+return { F, w, h, W, H, lat, lon, hid, R, P, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, para, big: bigEl, bigW, h1 };
+};
+const visA = (o, lat, lon) => {
+if (Math.abs(lon) > 1.45) return 0;
+const F = o.F, w = o.w, h = o.h, W = o.W, H = o.H;
+const cl = Math.cos(lat), sl = Math.sin(lat), co = Math.cos(lon), so = Math.sin(lon);
+const ctr = [F * cl * so, F * sl, F * cl * co];
+const ex = [co, 0, -so], ey = [-sl * so, cl, -sl * co];
+let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+const cs = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+for (let q = 0; q < 4; q++) {
+const a = cs[q][0], b = cs[q][1];
+const z = ctr[2] + (a * w * ex[2] + b * h * ey[2]) / 2;
+if (z < 0.15 * F) return 0;
+const x = (F * (ctr[0] + (a * w * ex[0] + b * h * ey[0]) / 2)) / z;
+const y = (-F * (ctr[1] + (a * w * ex[1] + b * h * ey[1]) / 2)) / z;
+if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+}
+if (x0 > W / 2 || x1 < -W / 2 || y0 > H / 2 || y1 < -H / 2) return 0;
+const facing = cl * co - (w * Math.abs(so) + h * Math.abs(sl * co)) / 2 / F;
+return facing < 0.15 ? 0 : 1;
+};
+let canNow = false, oS = 0, pinS = 0, yPrev = null, dAcc = 0;
+let locked = false, pinOn = false, pinD = 0, hh = 88, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
+const relayout = (force) => {
+if (!alive()) return;
+const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+const can = !!pin && !reduce && vh >= 560 && vh <= 2600;
+canNow = can;
+if (can && (!pinOn || vw !== lastVw || Math.abs(vh - lastVh) > 120)) {
+/* small height changes (a phone's toolbar sliding away) are ignored so the hero doesn't jump */
+lastVh = vh; lastVw = vw;
+const hd = document.querySelector('header');
+hh = hd ? hd.offsetHeight : 88;
+pinD = Math.round(Math.min(vh * 1.5, 1500));
+pin.style.setProperty('--clHh', hh + 'px');
+pin.style.setProperty('--clHero', Math.max(vh - hh, 440) + 'px');
+pin.style.setProperty('--clPin', pinD + 'px');
+pinS = Math.round(Math.min(vh * 0.95, 950));
+pin.style.setProperty('--clScat', pinS + 'px');
+}
+if (pin && !locked && can !== pinOn) { pinOn = can; pin.classList.toggle('pinned', can); }
+if (locked && pin && vw !== lastVw) { lastVw = vw; pin.style.setProperty('--clHero', Math.max(vh - hh, 440) + 'px'); pinS = Math.round(Math.min(vh * 0.95, 950)); pin.style.setProperty('--clScat', pinS + 'px'); }
+const r = field.getBoundingClientRect();
+if (r.width < 10 || r.height < 10) return;
+if (!force && lay && Math.abs(r.width - lastW) < 1 && Math.abs(r.height - lastH) < 1) return;
+lastW = r.width; lastH = r.height;
+lay = layout(r);
+field.style.setProperty('--cw', lay.w + 'px');
+field.style.setProperty('--ch', lay.h + 'px');
+field.setAttribute('data-on', '1');
+};
+const Dv = [];
+for (let i = 0; i < N; i++) Dv.push(0);
+let rotA = 0, rotG = 0, tPrev = 0, dragPrev = 0, needD = true, base0 = 0;
+const lock = () => { if (!locked) { locked = true; prog = 1; } };
+/* Once the globe is locked, the pinned stretch is collapsed so scrolling back up isn't a dead zone.
+ * It waits until scrolling has stopped, then removes the stretch and shifts the scroll position by the
+ * same amount, so nothing on screen moves and no scroll in progress is interrupted. */
+let lastScroll = performance.now();
+const onScrollAny = () => { lastScroll = performance.now(); };
+const unpin = () => {
+if (!pin || !pinOn) return;
+const heroEl = document.getElementById('top');
+const before = heroEl ? heroEl.getBoundingClientRect().top : 0, pinTop = pin.getBoundingClientRect().top;
+const root = document.documentElement;
+const prevSB = root.style.scrollBehavior;
+try { root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; root.style.scrollBehavior = 'auto'; } catch (err) {}
+pinOn = false;
+pin.classList.remove('pinned');
+pin.classList.add('done');
+const d = -Math.min(Math.max(0, before - pinTop), pinD);
+window.__clAdj = performance.now();
+if (Math.abs(d) > 0.5) { try { window.scrollBy({ top: d, left: 0, behavior: 'instant' }); } catch (err) { window.scrollBy(0, d); } }
+requestAnimationFrame(() => { try { root.style.scrollBehavior = prevSB; } catch (err) {} });
+};
+let fc = 0, t = 0, drag = 0, vel = 0, push = 0, rate = reduce ? 1 : 2.5, last = performance.now(), down = null, on = true, prog = 0, eNow = 0, away = false;
+const hush = () => { els.forEach((el) => { if (el._v && el._p) { el._p = false; try { el._v.pause(); } catch (err) {} } }); };
+const frame = (now) => {
+this._heroRaf = 0;
+if (!on) return;
+if (!alive()) { if (this._heroOff) this._heroOff(); return; }
+try {
+if (fc % 20 === 0 || !field.isConnected) {
+/* Only one set of tiles may be on screen. If the page was updated in place and our elements were
+ * replaced, take over the current ones; any other copy of the tile set is hidden. */
+const all = document.querySelectorAll('.cl-globe');
+if (!field.isConnected && all.length) {
+field.removeEventListener('pointerdown', onDown);
+field = all[all.length - 1]; host = field.parentNode; els = []; lastW = 0;
+field.addEventListener('pointerdown', onDown);
+if (ro) { ro.disconnect(); ro.observe(field); }
+relayout(true);
+}
+if (pin && !pin.isConnected) { pin = document.getElementById('cl-stick'); if (pin) { pin.classList.toggle('pinned', pinOn); pin.classList.toggle('done', locked && !pinOn); } }
+for (let k = 0; k < all.length; k++) if (all[k] !== field && all[k].style.display !== 'none') all[k].style.display = 'none';
+}
+const dt = Math.min(0.034, (now - last) / 1000);
+last = now;
+fc++;
+if (lay) {
+if (els.length !== N || (els.length && (!els[0].isConnected || !els[N - 1].isConnected))) {
+els = Array.prototype.slice.call(field.querySelectorAll('.cl-card'));
+els.forEach((el) => {
+el._v = el.querySelector('video'); el._p = false;
+if (el._v && !el._w) { el._w = true; el._v.muted = true; el._v.loop = true; el._v.playsInline = true; el._v.addEventListener('error', () => { el._bad = true; }); }
+});
+if (els.length !== N) { miss++; if (miss % 180 === 90) this.setState({ heroTiles: tiles }); }
+}
+let target = locked ? 1 : 0;
+if (!locked && pinOn && pinD > 0) target = clamp(0, (hh - pin.getBoundingClientRect().top) / pinD, 1);
+if (!locked && target >= 1) lock();
+if (locked && pinOn && !down && performance.now() - lastScroll > 220) unpin();
+/* Leaving the hero: once the globe has formed, scrolling on holds it still on screen while its tiles burst
+ * outward and fly past you, and the small text rises up and out faster than the page. Scrolling back
+ * brings them home. */
+const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
+/* eased toward the scroll position, so the text glides back into place however fast you scroll back up */
+let oT = 0;
+if (locked && pin && pinS > 0 && !reduce && (pinOn || pin.classList.contains('done'))) {
+const u = hh - pin.getBoundingClientRect().top - (pinOn ? pinD : 0);
+oT = clamp(0, u / pinS, 1);
+}
+oS += (oT - oS) * (1 - Math.exp(-dt * 9));
+if (Math.abs(oT - oS) < 0.0008) oS = oT;
+const pev = oS > 0 ? 'none' : '';
+if (field.style.pointerEvents !== pev) field.style.pointerEvents = pev;
+{
+const ee = eNow * eNow * (3 - 2 * eNow);
+const mk = (lay.off || lay.dyP || oS) ? ee.toFixed(4) + '|' + oS.toFixed(4) : '0';
+if (mk !== moveKey) {
+moveKey = mk;
+if (lay.rS && lay.off) lay.rS.style.transform = ee > 0 ? 'translateY(' + (-lay.off * ee).toFixed(2) + 'px)' : '';
+if (lay.para) {
+/* only the shift that makes room for the globe is scroll-linked; the fade out and back in is a CSS transition */
+const ty = lay.dyP && ee > 0 ? lay.dyP * ee : 0;
+lay.para.style.transform = ty ? 'translateY(' + ty.toFixed(2) + 'px)' : '';
+}
+}
+}
+/* Headline, small text and large text change over with CSS transitions, set off by where the scroll is.
+ * Transitions run on the compositor, so they stay smooth while the tiles are busy, in both directions. */
+{
+/* which way the visitor is scrolling, ignoring the hero's own one-off scroll adjustment */
+const yN = window.scrollY || 0;
+if (window.__clAdj && performance.now() - window.__clAdj < 300) dAcc = 0;
+else if (yPrev !== null) { const dy = yN - yPrev; if (dy) dAcc = (dAcc > 0) === (dy > 0) ? dAcc + dy : dy; }
+yPrev = yN;
+const tOut = host.classList.contains('cl-txout');
+let want = tOut;
+if (oT >= 1) want = true;                         /* hero has scrolled on: large text is what it shows */
+else if (oT <= 0.06) want = false;                /* back at the top */
+else if (dAcc < -24) want = false;                /* scrolling up with the hero back on screen: headline returns at once */
+else if (dAcc > 24 && oT > 0.14) want = true;     /* scrolling down: headline steps aside */
+if (want !== tOut) host.classList.toggle('cl-txout', want);
+}
+const gone = oS >= 1 || hr.bottom < -40 || hr.top > vhN + 40;
+if (gone !== away) {
+away = gone;
+if (gone) { hush(); els.forEach((el) => { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; }); }
+}
+if (els.length === N && !gone) {
+prog += (target - prog) * (1 - Math.exp(-dt * 9));
+if (Math.abs(target - prog) < 0.0005) prog = target;
+const eRaw = clamp(0, (prog - 0.02) / 0.84, 1);
+const e = eRaw * eRaw * (3 - 2 * eRaw);
+eNow = eRaw;
+rate += (1 - rate) * (1 - Math.exp(-dt / 1.17));
+if (!reduce) t += dt * SPEED * rate;
+if (!down) { vel = reduce ? 0 : (vel + push) * 0.972; push *= 0.965; drag += vel * dt * 60; }
+const dRot = 4 * RAD * (t - tPrev) + (drag - dragPrev);
+tPrev = t; dragPrev = drag;
+if (eRaw <= 0) { rotA += dRot; needD = true; } else { rotG += dRot; }
+if (eRaw > 0 && needD) {
+needD = false; base0 = rotG;
+for (let i = 0; i < N; i++) Dv[i] = wrapPi(G[(i * 7) % N].lon - rotG + (lay.hid[i] ? lay.lon[i] : wrapPi(lay.lon[i] + rotA)));
+}
+if (eRaw >= 0.999 && !locked) lock();
+const gOff = rotG - base0;
+const F = lay.F, R = lay.R, gy = lay.gy;
+const persp = F + (lay.P - F) * e;
+const ps = persp.toFixed(1) + 'px';
+if (field.style.perspective !== ps) field.style.perspective = ps;
+const ct = Math.cos(TILT), stl = Math.sin(TILT);
+for (let i = 0; i < N; i++) {
+const el = els[i], g = G[(i * 7) % N];
+const hidA = lay.hid[i], lonA = hidA ? lay.lon[i] : wrapPi(lay.lon[i] + rotA), latA = lay.lat[i];
+const yawA = -lonA, pitA = -latA;
+const cbA = Math.cos(pitA);
+const ax = -F * cbA * Math.sin(yawA), ay = F * Math.sin(pitA), az = F - F * cbA * Math.cos(yawA);
+let x = ax, y = ay, z = az, yaw = yawA, pit = pitA, ei = 0, show = false;
+if (eRaw <= 0) show = !hidA && visA(lay, latA, lonA) === 1;
+else {
+/* each tile sets off a moment after the last, so the globe assembles instead of snapping */
+const ev = clamp(0, eRaw * 1.3 - 0.3 * ((i * 0.618034) % 1), 1);
+ei = ev * ev * (3 - 2 * ev);
+const yawB = yawA + Dv[i] - gOff;
+const cg = Math.cos(g.lat);
+const vx = R * cg * Math.sin(yawB), vy0 = -R * Math.sin(g.lat), vz0 = R * cg * Math.cos(yawB);
+const by = vy0 * ct - vz0 * stl + gy, bz = vy0 * stl + vz0 * ct;
+x = ax + (vx - ax) * ei; y = ay + (by - ay) * ei; z = az + (bz - az) * ei;
+yaw = yawA + (yawB - yawA) * ei; pit = pitA + (g.lat - pitA) * ei;
+show = z < persp * 0.45 && (ei > 0.12 || (!hidA && visA(lay, latA, lonA) === 1));
+}
+if (oS > 0) {
+/* scattering: each tile sets off a moment after the last, out from the middle and toward the viewer */
+const kk = clamp(0, (oS - 0.38 * ((i * 0.381966) % 1)) / 0.62, 1), k2 = kk * kk;
+if (k2 > 0) {
+let ux = x, uy = y - gy * e, ul = Math.sqrt(ux * ux + uy * uy);
+if (ul < R * 0.3) { const an = i * 2.39996; ux = Math.cos(an); uy = Math.sin(an); ul = 1; }
+const sp = (Math.max(lay.W, lay.H) * 0.95 * k2) / ul;
+x += ux * sp; y += uy * sp * 0.85; z += persp * 0.9 * k2;
+yaw += (i % 2 ? 1 : -1) * 0.9 * k2;
+}
+}
+const te = TILT * ei;
+/* how squarely the tile faces the viewer: 1 is head-on, 0 is edge-on, below 0 is its back */
+const cp = Math.cos(pit), n0y = -Math.sin(pit), n0z = cp * Math.cos(yaw);
+const nx = cp * Math.sin(yaw), ny = n0y * Math.cos(te) - n0z * Math.sin(te), nz1 = n0y * Math.sin(te) + n0z * Math.cos(te);
+const dz = persp - z, dl = Math.sqrt(x * x + y * y + dz * dz) || 1;
+const nz = (nx * -x + ny * -y + nz1 * dz) / dl;
+/* tiles stay on the globe all the way round; a tile seen from behind has its picture flipped so it never reads mirrored */
+const back = nz < 0;
+if (back !== !!el._b) { el._b = back; el.classList.toggle('cl-back', back); }
+if (!show) {
+if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
+if (el._v && el._p) { el._p = false; el._v.pause(); }
+continue;
+}
+if (el.style.visibility !== 'visible') el.style.visibility = 'visible';
+el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateX(' + te.toFixed(4) + 'rad) rotateY(' + yaw.toFixed(4) + 'rad) rotateX(' + pit.toFixed(4) + 'rad) scale(' + (1 + (lay.gs - 1) * ei).toFixed(4) + ')';
+if (el._v && !el._bad) {
+/* clips only play once the globe is home, so nothing competes with the tiles and text on the way back */
+const want = !reduce && nz > 0.25 && oS < 0.03;
+if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
+else if (!want && el._p) { el._p = false; el._v.pause(); }
+}
+}
+}
+}
+} catch (err) {}
+this._heroRaf = requestAnimationFrame(frame);
+};
+const start = () => { if (on && !this._heroRaf) { last = performance.now(); this._heroRaf = requestAnimationFrame(frame); } };
+const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, id: ev.pointerId, moved: false }; vel = push = 0; };
+const onMove = (ev) => {
+if (!down || ev.pointerId !== down.id || !lay) return;
+const dx = ev.clientX - down.x;
+if (!down.moved && Math.abs(dx) < 4) return;
+if (!down.moved) { down.moved = true; try { field.setPointerCapture(ev.pointerId); } catch (err) {} field.style.cursor = 'grabbing'; }
+down.x = ev.clientX;
+const k = eNow > 0.5 ? lay.R * 1.4 : lay.F;
+drag += dx / k;
+push += ((dx / k) * 0.24 - push) * 0.36;
+};
+const onUp = (ev) => {
+if (!down || ev.pointerId !== down.id) return;
+down = null; field.style.cursor = '';
+try { if (field.hasPointerCapture(ev.pointerId)) field.releasePointerCapture(ev.pointerId); } catch (err) {}
+};
+const onResize = () => relayout(false);
+field.addEventListener('pointerdown', onDown);
+window.addEventListener('scroll', onScrollAny, true);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onUp);
+window.addEventListener('resize', onResize);
+relayout(true);
+let ro = null;
+if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => relayout(false)); ro.observe(field); }
+const settle = setTimeout(() => relayout(true), 1400);
+start();
+const dog = setInterval(() => {
+if (!alive()) { if (this._heroOff) this._heroOff(); return; }
+if (on && (!this._heroRaf || performance.now() - last > 1500)) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); }
+}, 1000);
+const onVis = () => { if (on && !document.hidden) { cancelAnimationFrame(this._heroRaf); this._heroRaf = 0; start(); } };
+document.addEventListener('visibilitychange', onVis);
+this._heroOff = () => {
+if (!on) return;
+on = false; clearTimeout(settle); clearInterval(dog); document.removeEventListener('visibilitychange', onVis);
+cancelAnimationFrame(this._heroRaf); this._heroRaf = 0;
+hush();
+if (ro) ro.disconnect();
+field.removeEventListener('pointerdown', onDown);
+window.removeEventListener('pointermove', onMove);
+window.removeEventListener('pointerup', onUp);
+window.removeEventListener('pointercancel', onUp);
+window.removeEventListener('resize', onResize);
+window.removeEventListener('scroll', onScrollAny, true);
+};
+window.__clHeroStop = this._heroOff;
+}
+componentDidMount() {
+/* Only one copy of this page's scripts may run at a time. If the page is updated in place,
+ * the newer copy announces itself and every older copy shuts itself down. */
+const gen = (window.__clGen = (window.__clGen || 0) + 1);
+this._alive = () => window.__clGen === gen && !this._dead;
+/* Esc closes either product sidebar */
+this._onKey = (e) => { if (e.key === 'Escape' && this.state && this.state.drawer) this._drawer(''); };
+window.addEventListener('keydown', this._onKey);
+this._onGen = () => { if (window.__clGen !== gen) this._teardown(); };
+window.addEventListener('cl:gen', this._onGen);
+try { window.dispatchEvent(new Event('cl:gen')); } catch (err) {}
+this._heroT = requestAnimationFrame(() => { if (this._alive()) this._heroInit(); });
+this._prT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._prInit(); } catch (err) {} } });
+this._txT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._txInit(); } catch (err) {} } });
+this._flT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._flInit(); } catch (err) {} } });
+this._stT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._stInit(); } catch (err) {} } });
+this._chT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._chInit(); } catch (err) {} } });
+this._pcT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._pcInit(); } catch (err) {} } });
+this._enT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._endInit(0); } catch (err) {} } });
+this._reveal = () => {
+if (!this._alive()) return;
+const els = document.querySelectorAll('.cl-rv');
+if (!els.length || typeof IntersectionObserver === 'undefined') return;
+this._io = new IntersectionObserver((entries) => {
+entries.forEach((en) => {
+if (en.isIntersecting) { en.target.setAttribute('data-in', '1'); if (this._io) this._io.unobserve(en.target); }
+});
+}, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+document.documentElement.classList.add('cl-js');
+els.forEach((el) => this._io.observe(el));
+this._rvSafe = setTimeout(() => {
+const vh = window.innerHeight || 0;
+els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.setAttribute('data-in', '1'); });
+}, 1500);
+};
+this._rvRaf = requestAnimationFrame(this._reveal);
+this._top = true;
+this._arm = () => {};
+this._show = () => { if (this._alive() && this.state && this.state.navHide) this.setState({ navHide: false }); };
+/* navbar: fades away as soon as you scroll down and stays hidden; scrolling up (or reaching the top) brings it back */
+this._lastY = null;
+this._acc = 0;
+this._onScroll = (e) => {
+if (!this._alive()) { this._teardown(); return; }
+const t = e && e.target;
+const y = t && t !== document && typeof t.scrollTop === 'number' ? t.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
+/* the hero's own scroll adjustment when the globe locks is not the visitor scrolling */
+if (window.__clAdj && performance.now() - window.__clAdj < 250) { this._lastY = y; this._acc = 0; if (y < 80) this._show(); return; }
+const dy = this._lastY === null ? 0 : y - this._lastY;
+this._lastY = y;
+if (dy !== 0) this._acc = (this._acc > 0) === (dy > 0) ? this._acc + dy : dy;
+this._top = y < 80;
+const s = this.state || {};
+if (this._top || this._acc < -8) { this._show(); return; }
+if (this._acc > 8 && !this._hover && !s.menu && !s.navHide) this.setState({ navHide: true });
+};
+window.addEventListener('scroll', this._onScroll, true);
+}
+_teardown() {
+if (this._dead) return;
+this._dead = true;
+window.removeEventListener('keydown', this._onKey);
+cancelAnimationFrame(this._heroT);
+if (this._heroOff) { try { this._heroOff(); } catch (err) {} }
+cancelAnimationFrame(this._prT0);
+cancelAnimationFrame(this._txT0);
+if (this._txOff) { try { this._txOff(); } catch (err) {} }
+cancelAnimationFrame(this._flT0);
+if (this._flOff) { try { this._flOff(); } catch (err) {} }
+cancelAnimationFrame(this._stT0);
+if (this._stOff) { try { this._stOff(); } catch (err) {} }
+cancelAnimationFrame(this._chT0);
+if (this._chOff) { try { this._chOff(); } catch (err) {} }
+cancelAnimationFrame(this._pcT0);
+if (this._pcOff) { try { this._pcOff(); } catch (err) {} }
+cancelAnimationFrame(this._enT0);
+if (this._endOff) { try { this._endOff(); } catch (err) {} }
+if (this._prOff) { try { this._prOff(); } catch (err) {} }
+clearTimeout(this._t);
+clearTimeout(this._stop);
+clearTimeout(this._rvSafe);
+cancelAnimationFrame(this._rvRaf);
+if (this._io) { this._io.disconnect(); this._io = null; }
+window.removeEventListener('scroll', this._onScroll, true);
+window.removeEventListener('cl:gen', this._onGen);
+}
+_prInit() {
+/* The products section's entrance, after the fly-through idea in the reference: as the section comes up
+ * the cards fly out of the distance into their places on the tilted wall, nearest the copy first, then the
+ * headline rises word by word and the two product notes and the button follow. It is tied to the scroll,
+ * so scrolling back sends the cards away again. The wall also drifts a little as the section passes and
+ * leans toward the pointer. */
+const sec = document.getElementById('cl-pr');
+if (!sec) return;
+const art = sec.querySelector('.cl-pr-art'), plane = sec.querySelector('.cl-pr-plane');
+if (!art || !plane) return;
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+const out = (t) => 1 - (1 - t) * (1 - t);
+/* the copy, in reading order: headline words, then each note's label, its words and its link. Like the hero's
+ * large statement, each word rises out of its own mask as you scroll in, one after another. */
+const copy = Array.prototype.slice.call(sec.querySelectorAll('.cl-pr-copy .cl-pr-w > span, .cl-pr-copy .cl-pr-b'));
+const isBlk = copy.map((el) => el.classList.contains('cl-pr-b'));
+let copyKey = '', cp = -1, playAt = 0;
+const copyEl = sec.querySelector('.cl-pr-copy');
+let cards = [], rank = [], vids = [], cur = [], sized = '', pw = 1000;
+let p = -1, raf = 0, onScreen = false, then = performance.now(), shown = false, vidOn = false;
+const look = { x: 0, y: 0, sx: 0, sy: 0 };
+const measure = () => {
+const r = art.getBoundingClientRect();
+const key = Math.round(r.width) + 'x' + Math.round(r.height);
+if (key === sized && cards.length && cards[0].isConnected) return;
+sized = key;
+pw = Math.max(r.width * 1.5, r.height * 1.32);
+plane.style.setProperty('--pw', pw.toFixed(0) + 'px');
+plane.style.setProperty('--pg', (pw * 0.026).toFixed(1) + 'px');
+cards = Array.prototype.slice.call(plane.querySelectorAll('.cl-pr-card'));
+const keep = plane.style.transform;
+plane.style.transform = '';
+cards.forEach((c) => { c.style.transform = ''; c.style.visibility = ''; });
+/* order of arrival: the cards nearest the copy first, rippling out to the far corner */
+const ax = r.right, ay = r.top + r.height * 0.55;
+const d = cards.map((c) => { const q = c.getBoundingClientRect(); return Math.hypot(q.left + q.width / 2 - ax, q.top + q.height / 2 - ay); });
+const mn = Math.min.apply(null, d), mx = Math.max.apply(null, d);
+rank = d.map((v) => (v - mn) / Math.max(1, mx - mn));
+plane.style.transform = keep;
+vids = cards.map((c) => c.querySelector('video'));
+vids.forEach((v) => { if (v && !v._w) { v._w = true; v.muted = true; v.loop = true; v.playsInline = true; } });
+cur = cards.map(() => -1);
+p = -1;
+};
+const tick = (now) => {
+raf = 0;
+if (!this._alive()) return;
+try {
+const dt = Math.min(0.05, (now - then) / 1000);
+then = now;
+measure();
+const vh = window.innerHeight || 1, b = sec.getBoundingClientRect();
+const big = vh > 2600;
+const span = vh * 0.82;
+const target = reduce || big ? 1 : clamp(0, (vh * 0.9 - b.top) / span, 1);
+p = p < 0 || reduce || Math.abs(target - p) > 0.6 || Math.abs(target - p) < 0.0005 ? target : p + (target - p) * (1 - Math.exp(-dt * 6));
+for (let i = 0; i < cards.length; i++) {
+const a = out(clamp(0, (p - rank[i] * 0.52) / 0.48, 1));
+const k = Math.round(a * 1000);
+if (k === cur[i]) continue;
+cur[i] = k;
+const c = cards[i];
+if (a <= 0.001) { c.style.visibility = 'hidden'; continue; }
+c.style.visibility = '';
+const f = 1 - a;
+c.style.transform = f < 0.001 ? '' : 'translate3d(0,' + (-f * 90).toFixed(1) + 'px,' + (-f * 2600).toFixed(1) + 'px) rotateZ(' + (f * 16).toFixed(2) + 'deg)';
+}
+/* drift as the section passes, and a lean toward the pointer that lags behind it */
+const g = 1 - Math.exp(-dt * 3);
+look.sx += (look.x - look.sx) * g; look.sy += (look.y - look.sy) * g;
+if (Math.abs(look.x - look.sx) < 0.001) look.sx = look.x;
+if (Math.abs(look.y - look.sy) < 0.001) look.sy = look.y;
+const thr = big ? 0.5 : clamp(0, (vh - b.top) / (vh + b.height), 1);
+const dx = (0.5 - thr) * 0.05 * pw, dy = (thr - 0.5) * 0.035 * pw;
+plane.style.transform = 'translate(-50%,-50%) rotateY(' + (look.sx * 3).toFixed(3) + 'deg) rotateX(' + (34 - look.sy * 2).toFixed(3) + 'deg) rotateZ(-27deg) translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+/* the copy rises in with the scroll, word by word, while the wall finishes building */
+/* the copy waits until it is on screen and the wall is mostly built, then after a short pause plays its
+ * word-by-word rise on its own, so it is seen even after a quick scroll past the photos. It resets once you
+ * scroll back above the section, ready to play again. */
+if (reduce || big) cp = 1;
+else {
+const cr = copyEl ? copyEl.getBoundingClientRect() : b;
+if (!playAt && p > 0.55 && cr.top < vh * 0.72 && cr.bottom > vh * 0.15) playAt = now + 180;
+else if (playAt && b.top > vh * 0.92) playAt = 0;
+cp = playAt ? clamp(0, (now - playAt) / 1400, 1) : 0;
+}
+const ck = cp.toFixed(4);
+if (ck !== copyKey) {
+copyKey = ck;
+const tt = cp, nc = copy.length;
+for (let i = 0; i < nc; i++) {
+const ti = clamp(0, (tt - (0.6 * i) / Math.max(1, nc - 1)) / 0.4, 1), oi = 1 - (1 - ti) * (1 - ti) * (1 - ti);
+const el = copy[i];
+if (isBlk[i]) { el.style.opacity = oi >= 1 ? '' : oi.toFixed(3); el.style.transform = oi >= 1 ? '' : 'translateY(' + ((1 - oi) * 22).toFixed(2) + 'px)'; }
+else el.style.transform = oi >= 1 ? '' : 'translateY(' + ((1 - oi) * 115).toFixed(2) + '%)';
+}
+}
+if (!shown && p > 0.5) { shown = true; sec.setAttribute('data-in', '1'); }
+else if (shown && p < 0.06) { shown = false; sec.removeAttribute('data-in'); }
+const play = onScreen && !reduce && b.top < vh && b.bottom > 0;
+for (let i = 0; i < vids.length; i++) {
+const v = vids[i];
+if (!v || v._bad) continue;
+const want = play && cur[i] >= 999;
+if (want && v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; }); }
+else if (!want && !v.paused) v.pause();
+}
+if (onScreen && (p !== target || (playAt && cp < 1) || look.sx !== look.x || look.sy !== look.y)) raf = requestAnimationFrame(tick);
+} catch (err) {}
+};
+const wake = () => { if (!raf && this._alive()) { then = performance.now(); raf = requestAnimationFrame(tick); } };
+const onMove = (e) => {
+if (!onScreen || e.pointerType === 'touch') return;
+look.x = (e.clientX / (window.innerWidth || 1)) * 2 - 1;
+look.y = (e.clientY / (window.innerHeight || 1)) * 2 - 1;
+wake();
+};
+let io = null;
+if (typeof IntersectionObserver !== 'undefined') {
+io = new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecting); wake(); }, { rootMargin: '25% 0px 25% 0px' });
+io.observe(sec);
+} else onScreen = true;
+window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('resize', wake);
+window.addEventListener('pointermove', onMove, { passive: true });
+document.documentElement.classList.add('cl-js');
+raf = requestAnimationFrame(tick);
+this._prOff = () => {
+cancelAnimationFrame(raf); raf = 0;
+if (io) io.disconnect();
+window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('resize', wake);
+window.removeEventListener('pointermove', onMove);
+vids.forEach((v) => { try { if (v) v.pause(); } catch (err) {} });
+};
+}
+_drawer(which) {
+/* the product sidebars: OS opens from the left, Media from the right. Each hands focus to its close button,
+ * and closing returns it to the link that opened it. Scrolling over the dimmed page is held still while one
+ * is open (the page itself is never locked, so the viewer's frame is left alone). */
+const cur = (this.state && this.state.drawer) || '';
+if (cur === which) return;
+this.setState({ drawer: which, menu: false });
+const sc = document.querySelector('.cl-osd-scrim');
+if (sc && !sc._wl) { sc._wl = true; const stop = (e) => { e.preventDefault(); }; sc.addEventListener('wheel', stop, { passive: false }); sc.addEventListener('touchmove', stop, { passive: false }); }
+if (which) {
+requestAnimationFrame(() => { const x = document.querySelector((which === 'md' ? '#cl-mdd' : '#cl-osd') + ' .cl-osd-x'); if (x) { try { x.focus({ preventScroll: true }); } catch (err) {} } });
+} else {
+const t = document.querySelector(cur === 'md' ? '.cl-pr-r' : '.cl-pr-l');
+if (t) { try { t.focus({ preventScroll: true }); } catch (err) {} }
+}
+}
+_txInit() {
+/* The sections below the products: every headline, label and paragraph rises in word by word out of its own
+ * masks, and numbers, pills, links and the channel picture rise and fade in as one piece. The how-it-works cards
+ * instead slide in whole from their own side of the screen (left column from the left, right from the right),
+ * coming into focus as they arrive. Each waits until it
+ * is on screen, then plays after a short pause; pieces that arrive together follow one another. A piece resets
+ * once you scroll back above it, ready to play again. */
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (reduce || (window.innerHeight || 0) > 2600) return;
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+const units = [];
+/* which way a card should arrive from, by where it sits in its row: left of centre from the left, right of centre
+ * from the right, the middle card of three from below; stacked cards alternate sides */
+const sideOf = (el) => {
+const g = el.parentElement;
+if (!g) return -1;
+const gr = g.getBoundingClientRect(), r = el.getBoundingClientRect();
+if (r.width > gr.width * 0.8) return Array.prototype.indexOf.call(g.children, el) % 2 ? 1 : -1;
+const d = (r.left + r.width / 2) - (gr.left + gr.width / 2);
+return Math.abs(d) < gr.width * 0.1 ? 0.0001 : (d < 0 ? -1 : 1);
+};
+document.querySelectorAll('[data-cl-tx]').forEach((s) => {
+s.querySelectorAll('h2, h3, p, .cl-rb, .cl-sl').forEach((el) => {
+if (el.parentElement && el.parentElement.closest('.cl-rb, .cl-sl')) return;
+if (el.classList.contains('cl-sl')) { const u = { el, words: null, n: 1, at: 0, key: -1, dur: 900, auto: el.classList.contains('cl-sl-auto') }; u.side = u.auto ? sideOf(el) : (el.classList.contains('cl-sl-r') ? 1 : -1); units.push(u); return; }
+const blk = el.classList.contains('cl-rb');
+const words = blk ? null : Array.prototype.slice.call(el.querySelectorAll('.cl-wr > span'));
+if (!blk && !words.length) return;
+const n = blk ? 1 : words.length;
+units.push({ el, words, n, at: 0, key: -1, dur: blk ? 700 : Math.min(1400, 560 + n * 38) });
+});
+});
+if (!units.length) return;
+const apply = (u, t) => {
+if (u.side) {
+const o = 1 - Math.pow(1 - t, 3);
+u.el.style.opacity = o >= 1 ? '' : o.toFixed(3);
+u.el.style.transform = o >= 1 ? '' : (Math.abs(u.side) < 0.5 ? 'translate3d(0,' + ((1 - o) * 60).toFixed(1) + 'px,0)' : 'translate3d(' + (u.side * (1 - o) * 100).toFixed(1) + 'px,0,0)');
+u.el.style.filter = o >= 1 ? '' : 'blur(' + ((1 - o) * 10).toFixed(2) + 'px)';
+return;
+}
+if (!u.words) {
+const o = 1 - Math.pow(1 - t, 3);
+u.el.style.opacity = o >= 1 ? '' : o.toFixed(3);
+u.el.style.transform = o >= 1 ? '' : 'translateY(' + ((1 - o) * 22).toFixed(2) + 'px)';
+return;
+}
+const n = u.n;
+for (let k = 0; k < n; k++) {
+const ti = clamp(0, (t - (0.55 * k) / Math.max(1, n - 1)) / 0.45, 1), o = 1 - Math.pow(1 - ti, 3);
+u.words[k].style.transform = o >= 1 ? '' : 'translateY(' + ((1 - o) * 115).toFixed(2) + '%)';
+}
+};
+let raf = 0;
+const tick = (now) => {
+raf = 0;
+if (!this._alive()) return;
+const vh = window.innerHeight || 1;
+const rs = units.map((u) => u.el.getBoundingClientRect());
+let batch = 0, busy = false;
+for (let i = 0; i < units.length; i++) {
+const u = units[i], r = rs[i];
+if (!u.at && (r.top < vh * 0.88 || r.bottom <= vh - 2) && r.bottom > 0) { u.at = now + 140 + Math.min(batch * 100, 700); batch++; if (u.auto) { u.side = sideOf(u.el); u.key = -1; } }
+else if (u.at && r.top > vh + 30) u.at = 0;
+const t = u.at ? clamp(0, (now - u.at) / u.dur, 1) : 0;
+const k = Math.round(t * 1000);
+if (k !== u.key) { u.key = k; apply(u, t); }
+if (u.at && t < 1) busy = true;
+}
+if (busy) raf = requestAnimationFrame(tick);
+};
+const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
+window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('resize', wake);
+raf = requestAnimationFrame(tick);
+this._txOff = () => {
+cancelAnimationFrame(raf); raf = 0;
+window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('resize', wake);
+};
+}
+_flInit() {
+/* How Corner League brings it together: the headline sits still at the centre of the dark panel. When the panel comes
+ * into view it opens out to full width and a ring of pictures and clips forms around the headline, then keeps
+ * turning, a little faster while you scroll. It forms again after you scroll back above the section. */
+const sec = document.getElementById('cl-flow');
+if (!sec) return;
+const mark = (im) => { const bx = im.parentElement; if (bx) bx.classList.add('ld'); };
+sec.querySelectorAll('.cl-fl-t img').forEach((im) => {
+if (im.complete && im.naturalWidth) mark(im);
+else { im.addEventListener('load', () => mark(im), { once: true }); im.addEventListener('error', () => mark(im), { once: true }); }
+});
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const stat = reduce || (window.innerHeight || 0) > 2600;
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+const panel = sec.querySelector('.cl-fl-panel'), stage = sec.querySelector('.cl-fl-stage'), hl = sec.querySelector('.cl-fl-h');
+if (!panel || !stage || !hl) return;
+const tiles = Array.prototype.slice.call(sec.querySelectorAll('.cl-fl-t')).map((el) => ({ el, v: el.querySelector('video'), a: parseFloat(el.getAttribute('data-a')) || 1.333, w: 1, h: 1, tr: '', op: '', zi: '' }));
+const N = tiles.length;
+if (!N) return;
+const S0 = 1.4; /* tiles are drawn a little larger and scaled down, so they stay sharp */
+const back = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+let W = 1, H = 1, vw = 0, vh = 1, rx = 1, ry = 1;
+const layout = () => {
+vw = window.innerWidth || 0; vh = window.innerHeight || 1;
+if (!stat) sec.style.setProperty('--flV', Math.round(clamp(600, vh, 1100)) + 'px');
+W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+const hw = hl.offsetWidth || 300, hh = hl.offsetHeight || 120;
+const ts = clamp(64, Math.min(W, H) * (vw < 700 ? 0.2 : 0.17), 170);
+tiles.forEach((t) => {
+const m = ts * (t.v ? 1.12 : 1) * S0;
+t.w = t.a >= 1 ? m : m * t.a; t.h = t.a >= 1 ? m / t.a : m;
+t.el.style.width = t.w.toFixed(1) + 'px'; t.el.style.height = t.h.toFixed(1) + 'px';
+t.tr = '';
+});
+rx = Math.min(W * (vw < 700 ? 0.52 : 0.44), hw / 2 + ts * 0.6 + 24);
+ry = Math.min(H * 0.42, Math.max(hh / 2 + ts * 0.5 + 48, rx * 0.7));
+};
+let ringA = 0;
+/* T is seconds since the ring began forming (below 0: not started) */
+const draw = (T) => {
+const cx = W / 2, cy = H / 2;
+for (let i = 0; i < N; i++) {
+const t = tiles[i];
+const a = ringA + (i * 2 * Math.PI) / N - Math.PI / 2;
+const ap = clamp(0, (T - (0.1 + i * 0.09)) / 0.8, 1);
+const X = cx + Math.cos(a) * rx, Y = cy + Math.sin(a) * ry;
+const sc = T < 0 ? 0.001 : Math.max(0.001, back(ap));
+const tr = 'translate3d(' + (X - t.w / 2).toFixed(1) + 'px,' + (Y - t.h / 2).toFixed(1) + 'px,0) scale(' + (sc / S0).toFixed(4) + ')';
+if (tr !== t.tr) { t.tr = tr; t.el.style.transform = tr; }
+const o = (T < 0 ? 0 : clamp(0, ap * 1.8, 1)).toFixed(3);
+if (o !== t.op) { t.op = o; t.el.style.opacity = o; }
+const zi = String(10 + Math.round((Math.sin(a) + 1) * 10));
+if (zi !== t.zi) { t.zi = zi; t.el.style.zIndex = zi; }
+t.vis = parseFloat(o) > 0.3;
+}
+};
+if (stat) {
+tiles.forEach((t) => t.el.classList.add('ld'));
+layout(); draw(99);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); draw(99); } });
+return;
+}
+tiles.forEach((t) => {
+if (!t.v) return;
+t.v.muted = true; t.v.loop = true; t.v.playsInline = true;
+t.v.addEventListener('playing', () => t.v.classList.add('pl'));
+t.v.addEventListener('error', () => { t.v._bad = true; });
+});
+const play = (v, on) => {
+if (!v || v._bad) return;
+if (on && !v._w) { v._w = true; const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { v._w = false; if (er && er.name === 'NotSupportedError') v._bad = true; }); }
+else if (!on && v._w) { v._w = false; try { v.pause(); } catch (er) {} }
+};
+let t0 = 0, last = 0, raf = 0, keyI = '', prevTop = null, boost = 0;
+const tick = (now) => {
+raf = 0;
+if (!this._alive()) return;
+const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+last = now;
+/* the panel opens out from the middle as its top comes up the screen */
+const pr = panel.getBoundingClientRect();
+const e = clamp(0, (vh - pr.top) / (vh * 0.75), 1), ki = String(Math.round(Math.pow(1 - e, 3) * Math.min(vw * 0.06, 72)));
+if (ki !== keyI) { keyI = ki; panel.style.setProperty('--fli', '0px ' + ki + 'px'); }
+const r = stage.getBoundingClientRect();
+const onScreen = r.bottom > 0 && r.top < vh;
+if (!t0) {
+const seen = (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.max(1, Math.min(r.height, vh));
+if (seen >= 0.4) t0 = now;
+} else if (r.top > vh + 30) { t0 = 0; }
+const T = t0 ? (now - t0) / 1000 : -1;
+if (onScreen) {
+/* scrolling gives the ring a little extra turn, which eases off again */
+if (prevTop !== null && Math.abs(prevTop - r.top) < vh) boost = Math.min(2.4, boost + Math.abs(prevTop - r.top) * 0.004);
+boost *= Math.pow(0.94, dt * 60);
+if (T >= 0) ringA += dt * (0.3 + boost);
+draw(T);
+}
+prevTop = r.top;
+tiles.forEach((t) => play(t.v, onScreen && t.vis));
+if (onScreen && t0) raf = requestAnimationFrame(tick); else last = 0;
+};
+const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
+const onResize = () => { layout(); wake(); };
+layout(); draw(-1);
+sec.classList.add('js');
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
+window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('resize', onResize);
+raf = requestAnimationFrame(tick);
+this._flOff = () => {
+cancelAnimationFrame(raf); raf = 0;
+window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('resize', onResize);
+tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
+};
+}
+_stInit() {
+/* Step by step: the stage holds still while you scroll through the four steps. While you rest on a step, its clip
+ * plays and loops by itself. Scrolling on to the next step runs the video through the transition between the two
+ * clips, following your scroll but never faster than about twice normal speed, so it always reads calmly; the list
+ * moves up with the video. Scrolling back runs it in reverse. Jumps (a loop starting over, leaving a clip part way)
+ * get a short crossfade. */
+const sec = document.getElementById('cl-st');
+if (!sec) return;
+const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
+const box = sec.querySelector('.cl-st-box'), view = sec.querySelector('.cl-st-view');
+const list = sec.querySelector('.cl-st-list'), v = sec.querySelector('video'), fade = sec.querySelector('.cl-st-fade');
+const steps = Array.prototype.slice.call(sec.querySelectorAll('.cl-st-step'));
+if (!box || !view || !list || !steps.length) return;
+/* where each clip and each transition sits in the video, in seconds (each clip ends where it began, so loops are seamless) */
+const S = [[0, 11.2], [20.4, 40.3], [50.2, 70.5], [80.4, 100.55]];
+const TR = [[11.2, 20.4], [40.3, 50.2], [70.5, 80.4]];
+const NS = steps.length, CAP = 2.2;
+const stat = (window.innerHeight || 0) > 2600;
+const mq = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+let vh = 1, seg = 1, tops = [], anchor = 0, key = '';
+const layout = () => {
+vh = window.innerHeight || 1;
+if (!stat) {
+sec.classList.add('pin');
+const sv = Math.round(clamp(560, vh, 1200));
+sec.style.setProperty('--stV', sv + 'px');
+seg = Math.round(vh * 1.15);
+sec.style.setProperty('--stT', (sv + Math.round(seg * (NS - 0.5))) + 'px');
+}
+tops = steps.map((el) => el.offsetTop);
+anchor = mq && mq.matches ? Math.round(view.clientHeight * 0.12) : 4;
+key = '';
+};
+/* p runs 0 to 3: whole numbers sit on a step, fractions are part way through moving to the next */
+const drawText = (p) => {
+const k = p.toFixed(4);
+if (k === key) return;
+key = k;
+const i = Math.min(NS - 1, Math.floor(p)), f = p - i;
+const top = i >= NS - 1 ? tops[NS - 1] : tops[i] + (tops[i + 1] - tops[i]) * f;
+list.style.transform = 'translate3d(0,' + (anchor - top).toFixed(1) + 'px,0)';
+/* nothing follows the last step, so the fade at the foot of the list lifts as it arrives */
+view.style.setProperty('--mk', (74 + 26 * clamp(0, (p - 2.3) / 0.7, 1)).toFixed(1) + '%');
+steps.forEach((el, n) => {
+const d = p - n;
+const o = d > 0 ? clamp(0, 1 - d * 1.4, 1) : (-d <= 1 ? 1 + 0.5 * d : Math.max(0.12, 0.5 - 0.22 * (-d - 1)));
+el.style.opacity = o.toFixed(3);
+});
+};
+/* the list moves through the middle of each transition, while the montage plays */
+const textAt = (g) => { const k = Math.min(NS - 1, Math.floor(g)), f = g - k; return k >= NS - 1 ? NS - 1 : k + ease(clamp(0, (f - 0.2) / 0.6, 1)); };
+if (stat) { layout(); drawText(0); return; }
+/* hold the steps back while the sphere is still on screen; they arrive once it has mostly scrolled away */
+const flStage = document.querySelector('.cl-fl-stage');
+const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+let shown = true;
+if (flStage && !still) { shown = false; sec.classList.add('wait'); }
+const fctx = fade && fade.getContext ? fade.getContext('2d') : null;
+let fadeOn = false, fadeT = 0;
+const snap = () => {
+if (!fctx || !v.videoWidth) return;
+try { fade.width = 960; fade.height = 540; fctx.drawImage(v, 0, 0, 960, 540); } catch (er) { return; }
+fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT = performance.now();
+};
+const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
+let ready = false, near = false, mode = '', pk = -1, G = 0, last = 0, raf = 0;
+if (v) {
+v.muted = true; v.playsInline = true; v.loop = false;
+v.addEventListener('loadedmetadata', () => { ready = true; mode = ''; wake(); });
+v.addEventListener('seeked', unsnap);
+v.addEventListener('error', () => { v._bad = true; });
+}
+const jump = (t, soft) => { if (!ready) return; if (soft) snap(); try { v.currentTime = t; } catch (er) {} };
+const play = (rate) => { if (v._bad || !ready) return; const r = clamp(0.1, rate, 2.5); if (Math.abs(v.playbackRate - r) > 0.02) v.playbackRate = r; if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+const pause = () => { if (v && !v.paused) { try { v.pause(); } catch (er) {} } };
+/* the video time for a point on the timeline (dir says which way it is heading when it sits on a step) */
+const timeAt = (g, dir) => {
+const k = Math.floor(g + 1e-6), f = g - k;
+if (f < 1e-6) return dir < 0 ? (k > 0 ? TR[k - 1][1] : S[0][0]) : (k < NS - 1 ? TR[k][0] : S[NS - 1][0]);
+return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
+};
+const tick = (now) => {
+raf = 0;
+if (!this._alive()) return;
+const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+last = now;
+const r = box.getBoundingClientRect();
+const onScreen = r.bottom > 0 && r.top < vh;
+if (flStage && !still) {
+const fb = flStage.getBoundingClientRect().bottom;
+if (!shown && fb < vh * 0.55) { shown = true; sec.classList.remove('wait'); sec.classList.add('in'); }
+else if (shown && fb > vh * 0.82) { shown = false; sec.classList.add('wait'); sec.classList.remove('in'); }
+}
+if (!near && r.top < vh * 2.5 && r.bottom > -vh) { near = true; if (v) { v.preload = 'auto'; if (v.readyState >= 1) ready = true; } }
+/* where the scroll says the timeline should be: the first 30% of each stretch rests on the step */
+const u = clamp(0, -r.top / seg, NS - 0.5);
+const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
+const Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
+/* follow it, never crossing a step in one frame, and never faster than CAP times normal speed */
+const prevG = G;
+const d = Gt - G;
+if (Math.abs(d) < 1e-4) G = Gt;
+else {
+const dir = d > 0 ? 1 : -1;
+const k = dir > 0 ? Math.floor(G + 1e-6) : Math.ceil(G - 1e-6) - 1;
+const span = k >= 0 && k < NS - 1 ? TR[k][1] - TR[k][0] : 1;
+let st = d * Math.min(1, dt * 4);
+const mx = (CAP * dt) / span;
+st = clamp(-mx, st, mx);
+const edge = dir > 0 ? Math.floor(G + 1e-6) + 1 : Math.ceil(G - 1e-6) - 1;
+G += st;
+if ((dir > 0 && G > edge) || (dir < 0 && G < edge)) G = edge;
+if (Math.abs(Gt - G) < 1e-4) G = Gt;
+}
+const moving = G !== prevG;
+drawText(textAt(G));
+if (v && ready && !v._bad) {
+if (!onScreen) pause();
+else {
+const atStep = Math.abs(G - Math.round(G)) < 1e-6 && G === Gt;
+if (atStep) {
+const k = Math.round(G);
+if (mode !== 'play' || pk !== k) {
+const ct = v.currentTime;
+const inClip = ct >= S[k][0] - 0.05 && ct < S[k][1] - 0.05;
+mode = 'play'; pk = k;
+if (!inClip) jump(S[k][0], Math.abs(ct - S[k][0]) > 0.1);
+}
+if (!v.seeking && v.currentTime >= S[pk][1] - 0.04) jump(S[pk][0], true);
+play(1);
+} else {
+const dir = Gt > G ? 1 : -1;
+const tv = timeAt(G, dir);
+if (mode !== 'scrub') { mode = 'scrub'; pk = -1; if (Math.abs(v.currentTime - tv) > 0.12) jump(tv, true); }
+const ct = v.currentTime;
+const speed = moving ? ((G - prevG) / Math.max(dt, 1e-3)) * (TR[Math.min(NS - 2, Math.max(0, Math.floor(Math.min(G, prevG) + 1e-6)))][1] - TR[Math.min(NS - 2, Math.max(0, Math.floor(Math.min(G, prevG) + 1e-6)))][0]) : 0;
+if (speed > 0.08) {
+/* heading forward: play at the matching speed, nudged back in line if it drifts */
+if (!v.seeking && Math.abs(ct - tv) > 0.35) jump(tv, Math.abs(ct - tv) > 1);
+play(speed + (tv - ct) * 1.5);
+} else {
+pause();
+if (!v.seeking && Math.abs(ct - tv) > 1 / 40) jump(tv, Math.abs(ct - tv) > 1);
+}
+}
+}
+}
+if (fadeOn && now - fadeT > 400) unsnap();
+const busy = onScreen || G !== Gt;
+if (busy) raf = requestAnimationFrame(tick); else last = 0;
+};
+const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(tick); };
+const onResize = () => { layout(); wake(); };
+layout(); drawText(0);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
+window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('resize', onResize);
+raf = requestAnimationFrame(tick);
+this._stOff = () => {
+cancelAnimationFrame(raf); raf = 0;
+window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('resize', onResize);
+pause();
+};
+}
+_chInit() {
+/* The league channel card: the game stream plays by itself while the card is on screen, the Night Owls' run comes
+ * in on the score bar as the runner crosses home in the clip (and goes back when the clip starts over), and the
+ * options show as picked when tapped (one at a time; tapping the picked one again unpicks it). */
+const card = document.querySelector('.cl-ch');
+if (!card) return;
+const v = card.querySelector('video'), owl = card.querySelector('.cl-ch-owl'), board = card.querySelector('.cl-ch-score');
+const tiles = Array.prototype.slice.call(card.querySelectorAll('.cl-ch-tile'));
+const onTile = (e) => {
+const t = e.currentTarget, was = t.classList.contains('on');
+tiles.forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
+if (!was) { t.classList.add('on'); t.setAttribute('aria-pressed', 'true'); }
+};
+tiles.forEach((t) => t.addEventListener('click', onTile));
+const RUN = 16.5; /* seconds into the clip when the runner from third scores */
+let score = 3;
+const onTime = () => {
+if (!v || !owl) return;
+const s = v.currentTime >= RUN ? 4 : 3;
+if (s === score) return;
+score = s;
+owl.textContent = String(s);
+if (board) board.setAttribute('aria-label', 'Live score: Raptors 4, Night Owls ' + s + ', bottom of the 7th, ' + (s === 4 ? 'tied' : 'runner on third') + ', one out');
+owl.classList.remove('pop');
+if (s === 4) { void owl.offsetWidth; owl.classList.add('pop'); }
+};
+if (v) { v.muted = true; v.loop = true; v.playsInline = true; v.addEventListener('timeupdate', onTime); }
+const set = (on) => {
+if (!v) return;
+if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else { try { v.pause(); } catch (er) {} }
+};
+let io = null;
+if ('IntersectionObserver' in window) { io = new IntersectionObserver((en) => { en.forEach((x) => set(x.isIntersecting)); }, { threshold: 0.15 }); io.observe(card); }
+else set(true);
+this._chOff = () => {
+tiles.forEach((t) => t.removeEventListener('click', onTile));
+if (io) io.disconnect();
+if (v) { v.removeEventListener('timeupdate', onTime); try { v.pause(); } catch (er) {} }
+};
+}
+_pcInit() {
+/* Pricing: the headline comes up the screen and holds at the centre on its own for a moment. As you keep scrolling it
+ * moves up and settles near the top while the line beneath it and the free-trial pill fade in, and the plan cards
+ * slide in below it (in _txInit). Once the cards have arrived, the headline scrolls on with the page. */
+const sec = document.getElementById('pricing');
+if (!sec) return;
+const hold = sec.querySelector('.cl-pc-hold'), head = sec.querySelector('.cl-pc-head'), h2 = head ? head.querySelector('h2') : null;
+if (!hold || !head || !h2) return;
+/* phone only: View more / View less on each plan and on the table. Closing keeps the button where the finger is. */
+const togs = Array.from(sec.querySelectorAll('.cl-pc-tog'));
+const onTog = (ev) => {
+const b = ev.currentTarget, m = document.getElementById(b.getAttribute('aria-controls') || '');
+if (!m) return;
+const open = b.getAttribute('aria-expanded') !== 'true';
+const lab = b.querySelector('span');
+const isCard = m.classList.contains('cl-pc-card');
+if (open && isCard) {
+/* the card grows to fit what it now shows */
+const h0 = m.offsetHeight;
+m.classList.add('open');
+const h1 = m.offsetHeight;
+const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (!calm && h1 > h0 && m.animate) {
+m.style.overflow = 'hidden';
+const an = m.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' });
+const done = () => { m.style.overflow = ''; };
+an.onfinish = done; an.oncancel = done;
+}
+}
+else if (open) { m.classList.add('open'); }
+else {
+const t0 = b.getBoundingClientRect().top;
+if (!isCard) m.classList.add('snap');
+m.classList.remove('open');
+const t1 = b.getBoundingClientRect().top;
+if (t1 < t0 && t0 < (window.innerHeight || 0)) window.scrollBy(0, t1 - t0);
+if (!isCard) requestAnimationFrame(() => requestAnimationFrame(() => m.classList.remove('snap')));
+}
+b.setAttribute('aria-expanded', open ? 'true' : 'false');
+if (lab) lab.textContent = open ? 'View less' : 'View more';
+};
+togs.forEach((b) => b.addEventListener('click', onTog));
+this._pcOff = () => togs.forEach((b) => b.removeEventListener('click', onTog));
+const pin = hold.querySelector('.cl-pc-pin');
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (!pin || reduce || (window.innerHeight || 0) > 2600) return;
+/* Pinned by the browser itself (two nested sticky layers), so it moves in step with the scroll and never shakes:
+ *   1. the headline sticks at the centre for a stretch (A),
+ *   2. its outer layer then carries it up, one for one with the scroll, to near the top,
+ *   3. it sticks there while the plans arrive (C), then scrolls on with the page.
+ * The script only measures, on load and resize, and flips one class for the line and pill to fade in. */
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+let vh = 0, vw = 0, vc = 0, topF = 0, A = 0;
+const layout = (force) => {
+const nh = window.innerHeight || 1, nw = window.innerWidth || 1;
+/* a phone's toolbar sliding away changes the height a little: ignore that, so nothing jumps */
+if (!force && nw === vw && Math.abs(nh - vh) < 120) return;
+vh = nh; vw = nw;
+hold.classList.add('pin');
+const h2h = h2.offsetHeight, hh = head.offsetHeight;
+topF = clamp(80, vh * 0.11, 130);
+vc = Math.max(topF, vh / 2 - h2h / 2);
+A = vh * 0.22;
+const C = Math.max(vh * 0.4, 260);
+pin.style.height = Math.round(hh + A) + 'px';
+hold.style.height = Math.round(hh + A + C) + 'px';
+hold.style.setProperty('--pcHead', vc.toFixed(1) + 'px');
+hold.style.setProperty('--pcPin', (topF - A).toFixed(1) + 'px');
+check();
+};
+let on = false;
+const check = () => {
+const T = hold.getBoundingClientRect().top;
+const want = on ? T < vc - A + 60 : T < vc - A + 2;
+if (want !== on) { on = want; hold.classList.toggle('on', on); }
+};
+let raf = 0;
+const wake = () => { if (!raf && this._alive()) raf = requestAnimationFrame(() => { raf = 0; if (this._alive()) check(); }); };
+const onResize = () => layout(false);
+layout(true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) layout(true); });
+window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('resize', onResize);
+const offTog = this._pcOff;
+this._pcOff = () => {
+offTog();
+cancelAnimationFrame(raf); raf = 0;
+window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('resize', onResize);
+};
+}
+_endInit(tries) {
+/* Endless gallery. Every photo and clip sits on its own line of flight out of the distance toward the viewer,
+ * spread around the headline, square to the screen. Far away it is small and soft; it comes sharp as it
+ * nears the headline, then flies on past it, growing, blurring and splitting into coloured edges as it leaves.
+ * The headline sits above every picture and inverts over it, like the hero, so it always reads. Scrolling speeds the flight up for a moment, and on a desktop the gallery leans with the mouse. */
+const sec = document.getElementById('demo');
+const stage = sec && sec.querySelector('.cl-end-stage');
+const world = stage && stage.querySelector('.cl-end-world');
+if (!world) return;
+const all = Array.from(world.querySelectorAll('.cl-end-p'));
+if (!all.length) {
+if ((tries || 0) < 60) this._enT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._endInit((tries || 0) + 1); } catch (err) {} } });
+return;
+}
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const still = reduce || (window.innerHeight || 0) > 2600;
+const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const P = 1000, ZF = -1900, ZN = 720, RANGE = ZN - ZF, CYCLE = 22;
+const pl = all.map((el, i) => ({
+el, vid: el.querySelector('video'),
+a: i * 2.39996 + (rnd(i, 1) - 0.5) * 0.6,
+r: 0.86 + rnd(i, 2) * 0.42,
+off: 0, on: true, k: '', zi: -1, op: -1
+}));
+let W = 1, H = 1, rx = 1, ry = 1, live = pl;
+const layout = () => {
+W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+const m = W < 700;
+const pw = m ? clamp(118, W * 0.34, 170) : clamp(170, W * 0.165, 290);
+stage.style.setProperty('--pw', pw.toFixed(1) + 'px');
+stage.style.setProperty('--ph', (pw * 0.76).toFixed(1) + 'px');
+rx = m ? W * 0.52 : W * 0.42; ry = m ? H * 0.36 : H * 0.38;
+const n = Math.min(m ? 12 : 16, pl.length);
+live = pl.slice(0, n);
+pl.forEach((p, i) => { p.on = i < n; p.off = i / n; p.el.style.display = p.on ? '' : 'none'; p.k = ''; p.zi = -1; p.op = -1; });
+};
+let T = 0.18, cx = 0, cy = 0, tx = 0, ty = 0, boost = 0;
+const draw = () => {
+for (let i = 0; i < live.length; i++) {
+const p = live[i];
+const f = ((T + p.off) % 1) * (still ? 0.7 : 1);
+const z = ZF + f * RANGE;
+const x = Math.cos(p.a) * rx * p.r, y = Math.sin(p.a) * ry * p.r;
+p.el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
+const op = f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1);
+const o2 = Math.round(op * 50) / 50;
+if (o2 !== p.op) { p.op = o2; p.el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2); }
+/* soft far away, sharp around the headline, blurred and split into colour as it flies past */
+const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
+const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
+const k = bl + '|' + ch;
+if (k !== p.k) {
+p.k = k;
+p.el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
+}
+const zi = 10 + Math.round(f * 80);
+if (zi !== p.zi) { p.zi = zi; p.el.style.zIndex = String(zi); }
+}
+};
+layout(); draw();
+if (still) { this._endOff = () => {}; return; }
+let raf = 0, last = 0, seen = false, sy = window.scrollY || 0;
+const frame = (now) => {
+raf = 0;
+if (!this._alive() || !seen) return;
+const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+last = now;
+boost *= Math.pow(0.05, dt);
+T = (T + dt * (1 + boost) / CYCLE) % 1;
+cx += (tx - cx) * Math.min(1, dt * 3); cy += (ty - cy) * Math.min(1, dt * 3);
+draw();
+raf = requestAnimationFrame(frame);
+};
+const go = () => { if (!raf && seen) { last = 0; raf = requestAnimationFrame(frame); } };
+const playAll = (on) => pl.forEach((p) => {
+if (!p.vid) return;
+if (on && p.on) { p.vid.preload = 'auto'; const pr = p.vid.play(); if (pr && pr.catch) pr.catch(() => {}); }
+else { try { p.vid.pause(); } catch (err) {} }
+});
+const io = new IntersectionObserver((es) => {
+es.forEach((e) => { seen = e.isIntersecting; });
+playAll(seen);
+if (seen) go(); else { cancelAnimationFrame(raf); raf = 0; }
+}, { rootMargin: '200px 0px' });
+io.observe(stage);
+const onScroll = () => {
+const y = window.scrollY || 0, d = Math.abs(y - sy); sy = y;
+if (seen && d) boost = Math.min(3, boost + Math.min(d, 140) * 0.012);
+};
+const fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+const onMove = (e) => {
+if (!fine) return;
+const r = stage.getBoundingClientRect();
+const mx = clamp(-1, (e.clientX - r.left) / r.width * 2 - 1, 1), my = clamp(-1, (e.clientY - r.top) / r.height * 2 - 1, 1);
+tx = -mx * W * 0.05; ty = -my * H * 0.05;
+};
+const onLeave = () => { tx = 0; ty = 0; };
+const onResize = () => { layout(); draw(); };
+window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+window.addEventListener('resize', onResize);
+stage.addEventListener('pointermove', onMove);
+stage.addEventListener('pointerleave', onLeave);
+this._endOff = () => {
+cancelAnimationFrame(raf); raf = 0; io.disconnect(); playAll(false);
+window.removeEventListener('scroll', onScroll, { capture: true });
+window.removeEventListener('resize', onResize);
+stage.removeEventListener('pointermove', onMove);
+stage.removeEventListener('pointerleave', onLeave);
+};
+}
+componentWillUnmount() {
+this._teardown();
+}
+renderVals() {
+const a = (this.state && this.state.nav) || 'home';
+const cls = (k) => (a === k ? 'nl on' : 'nl');
+const pick = (k) => () => this.setState({ nav: k, menu: false });
+const open = !!(this.state && this.state.menu);
+const hide = !!(this.state && this.state.navHide) && !open;
+const dr = (this.state && this.state.drawer) || '';
+return { osCls: dr === 'os' ? 'cl-osd open' : 'cl-osd', mdCls: dr === 'md' ? 'cl-osd cl-mdd open' : 'cl-osd cl-mdd', osScrim: dr ? 'cl-osd-scrim open' : 'cl-osd-scrim', osHidden: dr === 'os' ? 'false' : 'true', mdHidden: dr === 'md' ? 'false' : 'true', openOs: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('os'); }, navOsOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'os' }); this._drawer('os'); }, openMd: () => this._drawer('md'), openMdLink: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('md'); }, navMdOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'media' }); this._drawer('md'); }, closeOs: () => this._drawer(''), prTiles: this._prTiles(), heroTiles: (this.state && this.state.heroTiles) || [], endTiles: this._endT || (this._endT = this._heroMedia()), hdrCls: hide ? 'cl-hdr hide' : 'cl-hdr', navEnter: () => { this._hover = true; }, navLeave: () => { this._hover = false; if (this._arm) this._arm(); }, navCls: open ? 'cl-nav open' : 'cl-nav', menuExpanded: open ? 'true' : 'false', menuLabel: open ? 'Close' : 'Menu', toggleMenu: () => this.setState({ menu: !open }), navHome: cls('home'), navPrice: cls('price'), pickHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'home', menu: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }, pickPrice: pick('price'), navOs: cls('os'), navChannel: cls('channel'), navMedia: cls('media'), navHow: cls('how'), pickOs: pick('os'), pickChannel: pick('channel'), pickMedia: pick('media'), pickHow: pick('how') };
+}
+}
+mountPage(Component, document.getElementById('cl-tpl'), document.getElementById('app'));
+</script>
+</body>
+</html>
