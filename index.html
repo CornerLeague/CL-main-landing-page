@@ -490,6 +490,12 @@ radial-gradient(circle at 100% 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba
  * photo showing along the bottom edge when the wall sits on a part-pixel */
 .cl-pr-art{clip-path:inset(0 0 2px)}
 .cl-pr-art::after{content:"";position:absolute;inset:-1px;z-index:5;pointer-events:none;background:linear-gradient(to bottom,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 17%,rgba(245,245,247,0) 80%,#f5f5f7 96%,#f5f5f7 100%),linear-gradient(to left,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 17%)}
+@keyframes clSdL{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--sdX),0,0)}}
+@keyframes clSdR{from{transform:translate3d(0,var(--sdY),0)}to{transform:translate3d(var(--sdX),var(--sdY),0)}}
+@keyframes clSdP{from{transform:translate3d(0,var(--sdY),0) scale(1)}to{transform:translate3d(var(--sdX),var(--sdY2),0) scale(var(--sdS))}}
+.cl-sd-l{animation:clSdL linear both;animation-timeline:scroll(root block)}
+.cl-sd-r{animation:clSdR linear both;animation-timeline:scroll(root block)}
+.cl-sd-p{animation:clSdP cubic-bezier(.3333,0,.6667,1) both;animation-timeline:scroll(root block)}
 @media (max-width:860px){.cl-pr-art::after{background:linear-gradient(to bottom,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 15%,rgba(245,245,247,0) 78%,#f5f5f7 96%,#f5f5f7 100%)}}
 /* the closing scene fades down into a full-width footer: one layer for the fade and the dark fill, one for the mesh,
  * which eases in so the dots do not start on a line */
@@ -1088,9 +1094,9 @@ const W = fr.width, H = fr.height;
  * the foot of the hero. Positions are measured at rest, with those moves taken off. */
 const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
 const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
-if (lS) lS.style.transform = '';
-if (rS) rS.style.transform = '';
-if (para) { para.style.transform = ''; para.style.transformOrigin = '50% 50%'; }
+if (lS) { lS.classList.remove('cl-sd-l'); lS.style.transform = ''; }
+if (rS) { rS.classList.remove('cl-sd-r'); rS.style.transform = ''; }
+if (para) { para.classList.remove('cl-sd-p'); para.style.transform = ''; para.style.transformOrigin = '50% 50%'; }
 moveKey = '';
 const sec = host.getBoundingClientRect(), vwN = window.innerWidth || W;
 /* how far each half of the headline has to travel to leave its side of the screen, and where the small text
@@ -1108,6 +1114,22 @@ if (para) { const q = para.getBoundingClientRect(); dyP = Math.max(q.top, sec.bo
 const m = W < 700;
 const pw = m ? clamp(118, W * 0.34, 170) : clamp(170, W * 0.165, 290);
 return { ln: m ? LINES.phone : LINES.desk, pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para, lS, lx, rxo, pdx, ps, sh: sec.height };
+};
+/* Where the browser can tie an animation to the scroll itself (Safari 26 and later, Chrome), the headline halves and
+ * the small text are handed to it: the moves below are described once in CSS, with the distances measured here, and
+ * the browser runs them in step with the finger without waiting on this script, which on a busy phone fell behind
+ * the scroll. Elsewhere, and with reduced motion, the script moves them on each frame as before. */
+const sd = !reduce && !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()') && CSS.supports('animation-range: 0px 1px'));
+const sdOn = () => {
+if (!sd || !lay) return;
+const put = (el, cls, vars, end) => {
+for (const k in vars) el.style.setProperty(k, vars[k]);
+el.style.animationRange = '0px ' + end.toFixed(1) + 'px';
+el.classList.add(cls);
+};
+if (lay.lS && lay.lS !== lay.rS) put(lay.lS, 'cl-sd-l', { '--sdX': (-lay.lx).toFixed(1) + 'px' }, lay.sh * 0.38);
+if (lay.rS) put(lay.rS, 'cl-sd-r', { '--sdX': lay.rxo.toFixed(1) + 'px', '--sdY': (-lay.off).toFixed(2) + 'px' }, lay.sh * 0.38);
+if (lay.para) put(lay.para, 'cl-sd-p', { '--sdX': lay.pdx.toFixed(1) + 'px', '--sdY': lay.dyP.toFixed(2) + 'px', '--sdY2': (lay.dyP - lay.sh * 0.1).toFixed(2) + 'px', '--sdS': lay.ps.toFixed(4) }, lay.sh * 0.6);
 };
 let fitOn = false, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
 const relayout = (force) => {
@@ -1127,6 +1149,7 @@ if (r.width < 10 || r.height < 10) return;
 if (!force && lay && Math.abs(r.width - lastW) < 1 && Math.abs(r.height - lastH) < 1) return;
 lastW = r.width; lastH = r.height;
 lay = layout(r);
+sdOn();
 field.style.setProperty('--cw', lay.pw.toFixed(1) + 'px');
 field.style.setProperty('--ch', lay.ph.toFixed(1) + 'px');
 field.setAttribute('data-on', '1');
@@ -1146,11 +1169,11 @@ const z = ZF + f * RANGE;
 /* with reduced motion the hero holds one moment of the flight, without the pictures that would be flying past */
 const op = (reduce && f > 0.76 ? 0 : (f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1))) * clamp(0, keep - i, 1);
 const o2 = Math.round(op * 50) / 50;
-/* A picture that can't be seen is taken out of the scene and left alone until it shows again, so the browser has
- * nothing to move or re-blur for it. Once the hero has scrolled far enough for the pictures to be gone, that is all
- * of them, which leaves the phone free for the small text rising and the next section coming in. */
-if (!o2) { if (!el._hid) { el._hid = true; el.style.visibility = 'hidden'; } el._ok = false; continue; }
-if (el._hid) { el._hid = false; el.style.visibility = ''; }
+/* A picture that can't be seen is left where it is until it shows again: nothing is moved or re-blurred for it.
+ * Once the hero has scrolled far enough for the pictures to be gone, that is all of them, which leaves the phone
+ * free for the small text rising and the next section coming in. */
+if (!o2) { if (el._op !== 0) { el._op = 0; el.style.opacity = '0'; } el._off = true; el._ok = false; continue; }
+el._off = false;
 const ln = lay.ln[i % lay.ln.length];
 const x = Math.cos(ln[0]) * lay.rx * ln[1], y = Math.sin(ln[0]) * lay.ry * ln[1];
 el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
@@ -1158,12 +1181,15 @@ if (o2 !== el._op) { el._op = o2; el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(
 /* soft far away, sharp in the middle of its flight, blurred and split into colour as it flies past */
 const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
 const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
-/* The colour split is drawn as a red edge and a blue edge (box shadows), and the filter is only the blur. It looks
- * the same as two drop-shadow filters plus the blur, but Safari can hand a lone blur to the graphics chip, while
- * that filter chain made it redraw the picture on the processor every time the split changed. */
-if (ch !== el._ch) { el._ch = ch; el.style.boxShadow = ch ? ch + 'px 0 0 rgba(255,72,72,.5),' + (-ch) + 'px 0 0 rgba(40,168,255,.5)' : ''; }
-if (bl !== el._bl) { el._bl = bl; el.style.filter = bl ? 'blur(' + bl + 'px)' : 'none'; }
-const zi = 10 + Math.round(f * 80);
+const k = bl + '|' + ch;
+if (k !== el._k) {
+el._k = k;
+el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
+}
+/* nearer pictures are drawn over farther ones. A picture's place in that order only changes when it wraps round
+ * from the front to the back, so that is the only time its stacking is touched: re-stacking every picture many
+ * times a second made the phone rebuild its layers over and over */
+const zi = 10 + n + Math.round((f - T) * n);
 if (zi !== el._zi) { el._zi = zi; el.style.zIndex = String(zi); }
 /* a picture can be looked at closer while it is sharp and fully there */
 el._ok = !bl && o2 >= 0.8;
@@ -1213,7 +1239,7 @@ sOut = clamp(0, sY / (lay.sh * 0.4), 1);
 /* everything is measured before anything is moved, so the browser works the page out once per frame, not twice */
 const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
 const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2) + '|' + Math.round(sY);
-if (mk !== moveKey) {
+if (!sd && mk !== moveKey) {
 moveKey = mk;
 if (lay.lS && lay.lS !== lay.rS) lay.lS.style.transform = s1 ? 'translate3d(' + (-s1 * lay.lx).toFixed(1) + 'px,0,0)' : '';
 if (lay.rS) lay.rS.style.transform = s1 ? 'translate3d(' + (s1 * lay.rxo).toFixed(1) + 'px,' + (-lay.off).toFixed(2) + 'px,0)' : (lay.off ? 'translateY(' + (-lay.off).toFixed(2) + 'px)' : '');
@@ -1233,7 +1259,7 @@ for (let i = 0; i < N; i++) {
 const el = els[i];
 if (!el._v || el._bad) continue;
 /* the clips in flight play; the rest stay paused */
-const want = !reduce && i < lay.n && i < (1 - sOut) * lay.n && !el._hid;
+const want = !reduce && i < lay.n && i < (1 - sOut) * lay.n && !el._off;
 if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
 else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
@@ -1570,8 +1596,19 @@ const look = { x: 0, y: 0, sx: 0, sy: 0 };
  * That is worked out from where the card is on each update, which phones get right for cards on the tilted wall. A
  * phone may also turn a clip down, or stop it again, while the page is still scrolling; then it is asked again a
  * little later for as long as it should be playing, instead of waiting for the next scroll. */
-let seen = [], retryT = 0;
-const retry = () => { if (!retryT && this._alive()) retryT = setTimeout(() => { retryT = 0; wake(true); }, 700); };
+let seen = [], retryT = 0, retryAt = 0;
+const retry = (ms) => {
+if (!this._alive()) return;
+const at = performance.now() + (typeof ms === 'number' ? ms : 700);
+if (retryT && retryAt <= at) return;
+clearTimeout(retryT); retryAt = at;
+retryT = setTimeout(() => { retryT = 0; retryAt = 0; wake(true); }, Math.max(0, at - performance.now()));
+};
+/* Starting a clip is a heavy moment for a phone (it fetches and opens the video), so clips start only once the page
+ * has been still for a moment, and one at a time, a quarter second apart. While the page is scrolling, the wall and
+ * the copy have the phone to themselves; stopping a clip still happens straight away. */
+let movedAt = 0, startedAt = 0;
+const onScrollPr = () => { movedAt = performance.now(); wake(); };
 const measure = () => {
 const r = art.getBoundingClientRect();
 const key = Math.round(r.width) + 'x' + Math.round(r.height);
@@ -1663,17 +1700,21 @@ else el.style.transform = oi >= 1 ? '' : 'translateY(' + ((1 - oi) * 115).toFixe
 }
 if (!shown && p > 0.5) { shown = true; sec.setAttribute('data-in', '1'); }
 else if (shown && p < 0.06) { shown = false; sec.removeAttribute('data-in'); }
-let ask = false;
+let ask = false, one = false;
+const tNow = performance.now(), calm = tNow - movedAt > 160 && tNow - startedAt > 240;
 for (let i = 0; i < vids.length; i++) {
 const v = vids[i];
 if (!v || v._bad) continue;
 /* a clip plays once its card has as good as landed (on a phone the wall can rest with a card a hair short of its
  * place, which used to keep that clip still) */
 const want = play && cur[i] >= 900 && seen[i];
-if (want && v.paused) { ask = true; const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; else retry(); }); }
+if (want && v.paused) {
+ask = true;
+if (calm && !one) { one = true; startedAt = tNow; const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; else retry(); }); }
+}
 else if (!want && !v.paused) v.pause();
 }
-if (ask) retry();
+if (ask) retry(one ? 700 : 260);
 if (onScreen && (p !== target || (playAt && cp < 1) || look.sx !== look.x || look.sy !== look.y)) raf = requestAnimationFrame(tick);
 } catch (err) {}
 };
@@ -1691,7 +1732,7 @@ io = new IntersectionObserver((en) => { onScreen = en.some((x) => x.isIntersecti
 io.observe(sec);
 } else onScreen = true;
 zone = this._watch(sec, () => { art.classList.toggle('cl-away', !zone.near); wake(true); });
-window.addEventListener('scroll', wake, { passive: true, capture: true });
+window.addEventListener('scroll', onScrollPr, { passive: true, capture: true });
 window.addEventListener('resize', wake);
 window.addEventListener('pointermove', onMove, { passive: true });
 document.documentElement.classList.add('cl-js');
@@ -1701,7 +1742,7 @@ cancelAnimationFrame(raf); raf = 0;
 zone.off();
 clearTimeout(retryT); retryT = 0;
 if (io) io.disconnect();
-window.removeEventListener('scroll', wake, { capture: true });
+window.removeEventListener('scroll', onScrollPr, { capture: true });
 window.removeEventListener('resize', wake);
 window.removeEventListener('pointermove', onMove);
 vids.forEach((v) => { try { if (v) v.pause(); } catch (err) {} });
@@ -2355,7 +2396,7 @@ const pl = all.map((el, i) => ({
 el, vid: el.querySelector('video'),
 a: i * 2.39996 + (rnd(i, 1) - 0.5) * 0.6,
 r: 0.86 + rnd(i, 2) * 0.42,
-off: 0, on: true, ch: -1, bl: -1, zi: -1, op: -1
+off: 0, on: true, k: '', zi: -1, op: -1
 }));
 let W = 1, H = 1, rx = 1, ry = 1, live = pl;
 const layout = () => {
@@ -2367,7 +2408,7 @@ stage.style.setProperty('--ph', (pw * 0.76).toFixed(1) + 'px');
 rx = m ? W * 0.52 : W * 0.42; ry = m ? H * 0.36 : H * 0.38;
 const n = Math.min(m ? 12 : 16, pl.length);
 live = pl.slice(0, n);
-pl.forEach((p, i) => { p.on = i < n; p.off = i / n; p.el.style.display = p.on ? '' : 'none'; p.ch = -1; p.bl = -1; p.zi = -1; p.op = -1; });
+pl.forEach((p, i) => { p.on = i < n; p.off = i / n; p.el.style.display = p.on ? '' : 'none'; p.k = ''; p.zi = -1; p.op = -1; });
 };
 let T = 0.18, cx = 0, cy = 0, tx = 0, ty = 0, boost = 0;
 const draw = () => {
@@ -2383,12 +2424,15 @@ if (o2 !== p.op) { p.op = o2; p.el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2)
 /* soft far away, sharp around the headline, blurred and split into colour as it flies past */
 const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
 const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
-/* The colour split is drawn as a red edge and a blue edge (box shadows), and the filter is only the blur. It looks
- * the same as two drop-shadow filters plus the blur, but Safari can hand a lone blur to the graphics chip, while
- * that filter chain made it redraw the picture on the processor every time the split changed. */
-if (ch !== p.ch) { p.ch = ch; p.el.style.boxShadow = ch ? ch + 'px 0 0 rgba(255,72,72,.5),' + (-ch) + 'px 0 0 rgba(40,168,255,.5)' : ''; }
-if (bl !== p.bl) { p.bl = bl; p.el.style.filter = bl ? 'blur(' + bl + 'px)' : 'none'; }
-const zi = 10 + Math.round(f * 80);
+const k = bl + '|' + ch;
+if (k !== p.k) {
+p.k = k;
+p.el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
+}
+/* nearer pictures are drawn over farther ones. A picture's place in that order only changes when it wraps round
+ * from the front to the back, so that is the only time its stacking is touched: re-stacking every picture many
+ * times a second made the phone rebuild its layers over and over */
+const zi = 10 + live.length + Math.round((((T + p.off) % 1) - T) * live.length);
 if (zi !== p.zi) { p.zi = zi; p.el.style.zIndex = String(zi); }
 }
 };
