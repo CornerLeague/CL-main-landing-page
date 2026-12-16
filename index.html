@@ -201,6 +201,8 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-st-media{position:relative;min-height:0;background:#18181a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cl-st-frame{position:relative;width:90%;aspect-ratio:16/9;border-radius:clamp(10px,1.1vw,16px);overflow:hidden;background:#232326;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .cl-st-frame img,.cl-st-frame video,.cl-st-fade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cl-st-v{opacity:0;transition:opacity .45s ease}
+.cl-st-v.on{opacity:1}
 .cl-st-stills{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;pointer-events:none}
 .cl-st-stills.on{opacity:1}
 .cl-st-stills img{opacity:0;transition:opacity 0s linear .45s}
@@ -662,7 +664,7 @@ radial-gradient(circle at 100% 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba
 <div id="cl-st" class="cl-st" role="region" aria-label="How it works, step by step">
 <div class="cl-st-box">
 <div class="cl-st-stage">
-<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/steps-3s.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><div class="cl-st-stills" aria-hidden="true"><img data-src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><img data-src="assets/cf200bbe01b7ca5e239ad6aae842c693.jpg" alt="" draggable="false"><img data-src="assets/bd5971ad9c8e3a759240e102e3855576.jpg" alt="" draggable="false"><img data-src="assets/06a55f44e5f3e4f221f315cb5cda2de7.jpg" alt="" draggable="false"></div><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
+<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video class="cl-st-v" muted="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true"></video><video class="cl-st-v" muted="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true"></video><div class="cl-st-stills" aria-hidden="true"><img data-src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><img data-src="assets/cf200bbe01b7ca5e239ad6aae842c693.jpg" alt="" draggable="false"><img data-src="assets/bd5971ad9c8e3a759240e102e3855576.jpg" alt="" draggable="false"><img data-src="assets/06a55f44e5f3e4f221f315cb5cda2de7.jpg" alt="" draggable="false"></div><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
 <div class="cl-st-side">
 <div class="cl-st-view"><div class="cl-st-list"><div class="cl-st-step"><span class="cl-st-pill">01</span><h3>Set up your league</h3><ul><li>Create your organization, season and divisions in OS.</li><li>Open registration, collect fees and waivers, and invite your coaches, officials and staff.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">02</span><h3>Build teams and schedule games</h3><ul><li>Run live drafts and fill rosters.</li><li>Build the schedule and brackets, assign officials to every game.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">03</span><h3>Run game day</h3><ul><li>Sell branded tickets with QR passes.</li><li>Enter scores and stats from the game, and they post as soon as you save.</li><li>Send results, standings, stats and athlete profiles from OS to your League Channel.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">04</span><h3>Broadcast it</h3><ul><li>Add game streams, highlights and podcasts. Your logo, colors and name are on all of it.</li><li>Choose to take your league public and your channel goes live across the web.</li><li>Turn your audience into sponsors.</li></ul></div></div></div>
 </div>
@@ -1063,12 +1065,17 @@ if (window.__clHeroStop) { try { window.__clHeroStop(); } catch (err) {} }
 window.__clHeroTok = tok;
 const alive = () => window.__clHeroTok === tok && (!this._alive || this._alive());
 const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
-const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const P = 1000, ZF = -1900, ZN = 720, RANGE = ZN - ZF, CYCLE = 22;
 const N = media.length;
-/* each picture's own line of flight: its angle round the middle and how far out it sits */
-const ANG = media.map((m, i) => i * 2.39996 + (rnd(i, 1) - 0.5) * 0.6);
-const OUT = media.map((m, i) => 0.86 + rnd(i, 2) * 0.42);
+/* each picture's own line of flight: its angle round the middle and how far out it sits. The lines are chosen so
+ * that no two pictures touch while they are in view (including the large blurred ones flying past), they fill the
+ * hero evenly over a cycle instead of bunching up in one place, and sharp pictures keep off the headline and the
+ * small text. They were checked at common window sizes, from 1024 to 2560 wide on a desktop and 320 to 430 on a
+ * phone: one set for the 16 pictures on a desktop, one for the 12 on a phone */
+const LINES = {
+desk: [[3.215, 1.509], [4.459, 1.486], [2.607, 1.502], [2.140, 1.234], [0.037, 1.505], [4.859, 1.364], [0.635, 1.467], [1.078, 1.070], [3.020, 1.194], [4.522, 1.424], [2.398, 1.392], [0.727, 1.603], [4.847, 1.507], [0.039, 1.120], [0.433, 1.620], [2.884, 1.127]],
+phone: [[0.789, 1.407], [5.120, 1.620], [2.056, 0.720], [2.625, 1.202], [0.044, 1.108], [2.399, 1.525], [4.878, 1.605], [0.944, 1.034], [3.390, 0.816], [3.161, 1.468], [0.479, 1.223], [3.733, 1.362]]
+};
 this.setState({ heroTiles: media });
 const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 let lay = null, els = [], miss = 0, moveKey = '';
@@ -1097,7 +1104,7 @@ if (para) { const q = para.getBoundingClientRect(); dyP = Math.max(q.top, sec.bo
  * of the field that runs up behind the header */
 const m = W < 700;
 const pw = m ? clamp(118, W * 0.34, 170) : clamp(170, W * 0.165, 290);
-return { pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para, lS, lx, rxo, pdx, ps, sh: sec.height };
+return { ln: m ? LINES.phone : LINES.desk, pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para, lS, lx, rxo, pdx, ps, sh: sec.height };
 };
 let fitOn = false, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
 const relayout = (force) => {
@@ -1131,11 +1138,13 @@ const draw = () => {
 const n = lay.n, keep = (1 - sOut) * n;
 for (let i = 0; i < n; i++) {
 const el = els[i];
-const f = ((T + i / n) % 1) * (reduce ? 0.7 : 1);
+const f = (T + i / n) % 1;
 const z = ZF + f * RANGE;
-const x = Math.cos(ANG[i]) * lay.rx * OUT[i], y = Math.sin(ANG[i]) * lay.ry * OUT[i];
+const ln = lay.ln[i % lay.ln.length];
+const x = Math.cos(ln[0]) * lay.rx * ln[1], y = Math.sin(ln[0]) * lay.ry * ln[1];
 el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
-const op = (f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1)) * clamp(0, keep - i, 1);
+/* with reduced motion the hero holds one moment of the flight, without the pictures that would be flying past */
+const op = (reduce && f > 0.76 ? 0 : (f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1))) * clamp(0, keep - i, 1);
 const o2 = Math.round(op * 50) / 50;
 if (o2 !== el._op) { el._op = o2; el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2); }
 /* soft far away, sharp in the middle of its flight, blurred and split into colour as it flies past */
@@ -1901,17 +1910,20 @@ _stInit() {
 /* Step by step: the stage holds still while you scroll through the four steps, at the page's normal scroll speed.
  * The video always plays at normal speed and is never stepped frame by frame, which is what made it stutter. Each
  * step's clip loops while you are on it. Scrolling on to the next step plays the 3-second transition into it, then that
- * step's clip. Scrolling back, or past several steps at once, crossfades straight to the clip. The list follows the scroll. */
+ * step's clip. Scrolling back, or past several steps at once, crossfades straight to the clip. The list follows the scroll.
+ * Each step has its own small video file (files 2 to 4 open with the transition into their step), played in two stacked
+ * players that take turns. On a phone one long file made every step change wait on the network, and restarted the
+ * picture when the download finished. */
 const sec = document.getElementById('cl-st');
 if (!sec) return;
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
 const box = sec.querySelector('.cl-st-box'), view = sec.querySelector('.cl-st-view');
-const list = sec.querySelector('.cl-st-list'), v = sec.querySelector('video'), fade = sec.querySelector('.cl-st-fade');
+const list = sec.querySelector('.cl-st-list'), fade = sec.querySelector('.cl-st-fade');
 const steps = Array.prototype.slice.call(sec.querySelectorAll('.cl-st-step'));
 if (!box || !view || !list || !steps.length) return;
-/* where each clip and each transition sits in the video, in seconds. A transition runs straight into the next clip. */
-const S = [[0, 11.2], [14.2, 34.1], [37.1, 57.4], [60.4, 80.55]];
-const TR = [[11.2, 14.2], [34.1, 37.1], [57.4, 60.4]];
+/* one file per step. HEAD is where the step's own clip starts in its file (after the 3-second transition), END where it stops. */
+const SRC = ['assets/steps-1.mp4', 'assets/steps-2.mp4', 'assets/steps-3.mp4', 'assets/steps-4.mp4'];
+const HEAD = [0, 3, 3, 3], END = [11.2, 22.9, 23.3, 23.15];
 const NS = steps.length;
 /* how far the stage stays held: it lets go just as the last step lands, so the next scroll moves the page on as normal */
 const UMAX = NS - 1 + 0.03;
@@ -1919,8 +1931,11 @@ const stat = (window.innerHeight || 0) > 2600;
 const mq = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 let vh = 1, seg = 1, tops = [], anchor = 0, key = '';
+const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+let lw = 0, lh = 0;
 const layout = () => {
 vh = window.innerHeight || 1;
+lw = window.innerWidth || 0; lh = vh;
 if (!stat) {
 sec.classList.add('pin');
 const sv = Math.round(clamp(560, vh, 1200));
@@ -1958,15 +1973,15 @@ let shown = true;
 if (flStage && !still) { shown = false; sec.classList.add('wait'); }
 const fctx = fade && fade.getContext ? fade.getContext('2d') : null;
 let fadeOn = false, fadeT = 0;
-const snap = () => {
-if (!fctx || !v.videoWidth) return;
-try { fade.width = 960; fade.height = 540; fctx.drawImage(v, 0, 0, 960, 540); } catch (er) { return; }
+const snap = (el) => {
+if (!fctx || !el || !el.videoWidth) return;
+try { fade.width = 960; fade.height = 540; fctx.drawImage(el, 0, 0, 960, 540); } catch (er) { return; }
 fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT = performance.now();
 };
 const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
-let ready = false, near = false, pk = -1, vt = 0, lo = 0, G = 0, last = 0, raf = 0, blobUrl = '';
-/* until the video has a frame to show, or if it cannot load, each step shows a still of its own clip instead */
-let vidOk = false, stillsOn = false, stillK = -1, stillZ = 1;
+let near = false, pk = -1, vt = 0, G = 0, last = 0, raf = 0;
+/* until a clip has a frame to show, or if it cannot load, each step shows a still of its own clip instead */
+let stillsOn = false, stillK = -1, stillZ = 1;
 const stillBox = sec.querySelector('.cl-st-stills');
 const stills = stillBox ? Array.prototype.slice.call(stillBox.querySelectorAll('img')) : [];
 const showStill = (n) => {
@@ -1977,43 +1992,53 @@ el.style.zIndex = String(++stillZ);
 el.classList.add('on');
 stills.forEach((s, i) => { if (i !== n) s.classList.remove('on'); });
 };
-const drawStills = () => {
+/* the two players: cur is the one on show, pend the one being got ready to take over, old the one fading out */
+const vids = Array.prototype.slice.call(sec.querySelectorAll('video'));
+const two = vids.length === 2;
+let cur = 0, pend = null, pendT = 0, old = null, oldT = 0;
+const blobs = [], asked = [];
+const drawStills = (now) => {
 if (!stillBox) return;
-const need = !v || !vidOk || !!v._bad;
+const c = vids[cur];
+const need = !two || !c._shown || !!c._bad || (!!pend && now - pendT > 350);
 if (need !== stillsOn && (near || !need)) {
 stillsOn = need;
 if (need) stills.forEach((s) => { const d = s.getAttribute('data-src'); if (d && !s.getAttribute('src')) s.setAttribute('src', d); });
 stillBox.classList.toggle('on', need);
 }
-if (stillsOn) { const n = clamp(0, Math.round(textAt(G)), NS - 1); if (n !== stillK) showStill(n); }
+if (stillsOn) { const n = pend ? pend._k : clamp(0, Math.round(textAt(G)), NS - 1); if (n !== stillK) showStill(n); }
 };
-if (v) {
-v.muted = true; v.playsInline = true; v.loop = false;
-v.addEventListener('loadedmetadata', () => { ready = true; pk = -1; wake(); });
-v.addEventListener('loadeddata', () => { vidOk = true; wake(); });
-v.addEventListener('seeked', () => { unsnap(); wake(); });
-v.addEventListener('error', () => { v._bad = true; vidOk = false; wake(); });
-if (v.readyState >= 1) ready = true;
-if (v.readyState >= 2) vidOk = true;
-}
-/* the whole video is fetched once and played from memory, so a jump to another clip never waits on the network.
- * If that fails it streams as before. */
-const fetchAll = () => {
-const src = v.currentSrc || v.getAttribute('src') || '';
-const stream = () => { if (v) v.preload = 'auto'; };
-if (!src || !window.fetch || !window.URL || !URL.createObjectURL) { stream(); return; }
-/* low priority: this is a large download and must not hold up what the visitor is looking at first */
-fetch(src, { priority: 'low' }).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status))))).then((b) => {
+/* a step's file is fetched whole, ahead of time, and played from memory; if that has not finished when the step is
+ * reached, the file plays straight from the network instead and is left alone from then on */
+const fetchClip = (k) => {
+if (!two || k < 0 || k >= NS || asked[k] || !window.fetch || !window.URL || !URL.createObjectURL) return;
+asked[k] = true;
+fetch(SRC[k], { priority: 'low' }).then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status))))).then((b) => {
 if (!this._alive()) return;
-blobUrl = URL.createObjectURL(b);
-if (ready) snap();
-ready = false; pk = -1; v._bad = false;
-v.src = blobUrl;
-}).catch(stream);
+blobs[k] = URL.createObjectURL(b); wake();
+}).catch(() => {});
 };
-const jump = (t, soft) => { if (!ready) return; if (soft) snap(); try { v.currentTime = t; } catch (er) {} };
-const play = (rate, onFail) => { if (v._bad || !ready) return; const r = rate || 1; if (Math.abs(v.playbackRate - r) > 0.01) { try { v.playbackRate = r; } catch (er) { if (onFail) onFail(); return; } } if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (onFail) onFail(); }); } };
-const pause = () => { if (v && !v.paused) { try { v.pause(); } catch (er) {} } };
+/* put file k in a player, to start t seconds in */
+const load = (el, k, t) => {
+el._k = k; el._t0 = t; el._sk = !t; el._bad = false; el._fresh = true; el._shown = false; el._net = !blobs[k];
+el.src = blobs[k] || SRC[k];
+try { el.load(); } catch (er) {}
+};
+const okEl = (el) => el._k >= 0 && !el._bad && el._sk && el.readyState >= 2 && !el.seeking;
+const playEl = (el) => { if (el._bad || el._k < 0 || !el.paused) return; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); };
+const pauseEl = (el) => { if (!el.paused) { try { el.pause(); } catch (er) {} } };
+vids.forEach((el) => {
+el._k = -1; el.muted = true; el.playsInline = true; el.loop = false;
+el.addEventListener('loadedmetadata', () => { if (el._t0 && !el._sk) { try { el.currentTime = el._t0; } catch (er) {} el._sk = true; } wake(); });
+['loadeddata', 'canplay', 'playing', 'ended'].forEach((n) => el.addEventListener(n, () => wake()));
+el.addEventListener('seeked', () => { if (el === vids[cur]) unsnap(); wake(); });
+el.addEventListener('error', () => {
+if (el._k < 0) return;
+/* a file that will not play from memory gets one more try straight from the network */
+if (!el._net) { el._net = true; el._sk = !el._t0; el.src = SRC[el._k]; try { el.load(); } catch (er) {} } else el._bad = true;
+wake();
+});
+});
 const tick = (now) => {
 raf = 0;
 if (!this._alive()) return;
@@ -2026,7 +2051,7 @@ const fb = flStage.getBoundingClientRect().bottom;
 if (!shown && fb < vh * 0.55) { shown = true; sec.classList.remove('wait'); sec.classList.add('in'); }
 else if (shown && fb > vh * 0.82) { shown = false; sec.classList.add('wait'); sec.classList.remove('in'); }
 }
-if (!near && r.top < vh * 4 && r.bottom > -vh) { near = true; if (v) fetchAll(); }
+if (!near && r.top < vh * 4 && r.bottom > -vh) { near = true; fetchClip(0); }
 /* where the scroll says the timeline should be: the first 30% of each stretch rests on the step */
 const u = clamp(0, -r.top / seg, UMAX);
 const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
@@ -2037,21 +2062,45 @@ if (Math.abs(Gt - Math.round(Gt)) < 0.012) Gt = Math.round(Gt);
 G += (Gt - G) * (1 - Math.exp(-dt * 14));
 if (Math.abs(Gt - G) < 5e-4) G = Gt;
 drawText(textAt(G));
-drawStills();
-if (v && ready && !v._bad) {
-if (!onScreen) pause();
+drawStills(now);
+if (two) {
+if (!onScreen) vids.forEach(pauseEl);
 else {
 /* which step the video belongs to: it moves on once the scroll is clearly heading to another step */
 if (Gt > vt + 0.35) vt = Math.ceil(Gt - 0.35); else if (Gt < vt - 0.75) vt = Math.floor(Gt + 0.75);
 vt = clamp(0, vt, NS - 1);
-const ct = v.currentTime;
 if (vt !== pk) {
 /* one step forward plays the transition into it; anything else goes straight to the step's clip */
 const fwd = pk >= 0 && vt === pk + 1;
-pk = vt; lo = fwd ? TR[vt - 1][0] : S[vt][0];
-if (Math.abs(ct - lo) > 0.1) jump(lo, true);
-} else if (!v.seeking && (ct >= S[pk][1] - 0.04 || ct < lo - 0.05)) { lo = S[pk][0]; jump(lo, true); }
-play();
+pk = vt;
+if (vids[cur]._k === vt && vids[cur]._shown) pend = null;
+else {
+const t = fwd ? 0 : HEAD[vt], sb = vids[1 - cur];
+if (!(sb._k === vt && sb._fresh && sb._t0 === t)) load(sb, vt, t);
+/* asked to play at once, still hidden: a phone does not fetch a video until it is told to play it */
+pend = sb; pendT = now; playEl(sb);
+}
+}
+/* the waiting player takes over the moment it has a picture; the other fades out under it, then stops */
+if (pend && okEl(pend)) {
+old = vids[cur]; oldT = now; cur = vids.indexOf(pend); pend = null;
+vids[cur]._fresh = false; vids[cur]._shown = true;
+vids[cur].classList.add('on'); old.classList.remove('on');
+}
+if (old && now - oldT > 500) { pauseEl(old); old = null; }
+const c = vids[cur];
+if (c._shown && !c._bad) {
+/* the step's clip starts over when it runs out */
+const k = c._k, end = Math.min(END[k], c.duration > 0 ? c.duration : END[k]) - 0.05;
+if (!c.seeking && (c.currentTime >= end || c.ended)) { snap(c); try { c.currentTime = HEAD[k]; } catch (er) {} }
+playEl(c);
+}
+/* meanwhile the idle player gets the next step's file ready, so the transition into it starts without a wait */
+if (!pend && !old && pk >= 0 && pk + 1 < NS) {
+fetchClip(pk + 1);
+const sb = vids[1 - cur];
+if (blobs[pk + 1] && !(sb._k === pk + 1 && sb._fresh && sb._t0 === 0)) load(sb, pk + 1, 0);
+}
 }
 }
 if (fadeOn && now - fadeT > 600) unsnap();
@@ -2060,13 +2109,15 @@ if (busy) raf = requestAnimationFrame(tick); else last = 0;
 };
 let zone = { near: true, off: () => {} };
 const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(tick); };
-const onResize = () => { layout(); wake(); };
+/* on a phone the browser's bar sliding in and out changes the height by a little on every change of direction;
+ * rebuilding the stage for that makes the page jump under the finger, so only a real change of size counts */
+const onResize = () => { if (coarse && (window.innerWidth || 0) === lw && Math.abs((window.innerHeight || 0) - lh) < 160) { wake(); return; } layout(); wake(); };
 const onScroll = () => wake();
 layout(); drawText(0);
 const media = sec.querySelector('.cl-st-media');
 zone = this._watch(sec, () => { if (media) media.classList.toggle('cl-away', !zone.near); wake(true); });
 /* the video still starts downloading while the section is several screens away */
-const ahead = this._watch(box, () => { if (ahead.near && !near) { near = true; if (v) fetchAll(); } }, '100% 0px 400% 0px');
+const ahead = this._watch(box, () => { if (ahead.near && !near) { near = true; fetchClip(0); } }, '100% 0px 400% 0px');
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
 window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 window.addEventListener('resize', onResize);
@@ -2076,8 +2127,8 @@ cancelAnimationFrame(raf); raf = 0;
 zone.off(); ahead.off();
 window.removeEventListener('scroll', onScroll, { capture: true });
 window.removeEventListener('resize', onResize);
-pause();
-if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (er) {} }
+vids.forEach(pauseEl);
+blobs.forEach((u) => { if (u) { try { URL.revokeObjectURL(u); } catch (er) {} } });
 };
 }
 _chInit() {
