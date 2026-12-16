@@ -111,8 +111,8 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
 .cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 .cl-osd-scrim.open{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
-.cl-osd{position:fixed;top:0;left:0;bottom:0;z-index:90;width:min(660px,88vw);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:clamp(26px,3.2vw,44px) clamp(22px,3.2vw,48px) 72px;background:#1d1d1f;color:#f5f5f7;border-radius:0 28px 28px 0;box-shadow:24px 0 80px rgba(0,0,0,.22);transform:translate3d(-104%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.16,1,.3,1),visibility 0s linear .6s}
-.cl-osd.open{transform:none;visibility:visible;transition:transform .6s cubic-bezier(.16,1,.3,1),visibility 0s}
+.cl-osd{position:fixed;top:0;left:0;bottom:0;z-index:91;width:min(660px,88vw);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:clamp(26px,3.2vw,44px) clamp(22px,3.2vw,48px) 72px;background:#1d1d1f;color:#f5f5f7;border-radius:0 28px 28px 0;box-shadow:24px 0 80px rgba(0,0,0,.22);transform:translate3d(-104%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.65,.01,.05,.99),visibility 0s linear .6s}
+.cl-osd.open{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99) .24s,visibility 0s}
 .cl-osd-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,3vw,40px)}
 .cl-osd-k{margin:0;font-size:15px;font-weight:600;color:#a1a1a6}
 .cl-osd-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -10px -8px 0;padding:0;border:0;border-radius:12px;background:none;color:#f5f5f7;cursor:pointer;transition:background .2s ease}
@@ -129,22 +129,38 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-osd-cta a:hover svg{transform:translateX(3px)}
 .cl-osd-cta a:focus-visible{outline:2px solid #f5f5f7;outline-offset:3px}
 .cl-osd .cl-osd-cta{opacity:0;transform:translate3d(0,12px,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.cl-osd.open .cl-osd-cta{opacity:1;transform:none;transition-delay:320ms}
+.cl-osd.open .cl-osd-cta{opacity:1;transform:none;transition-delay:760ms}
 .cl-osd-list{list-style:none;margin:0;padding:0}
 .cl-osd-i{display:grid;grid-template-columns:clamp(46px,5.4vw,72px) minmax(0,1fr);gap:12px 8px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.16)}
 .cl-osd-i:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
 .cl-osd-n{font-size:15px;font-weight:600;color:#a1a1a6}
 .cl-osd-i h3{margin:0;font-size:clamp(24px,2.3vw,32px);line-height:1.08;font-weight:500;letter-spacing:-.025em;color:#f5f5f7}
 .cl-osd-i p{grid-column:1 / -1;margin:0;font-size:17px;line-height:1.42;font-weight:500;color:#a1a1a6;max-width:520px}
-.cl-osd .cl-osd-i{opacity:0;transform:translate3d(-22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.cl-osd.open .cl-osd-i{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
-@media (prefers-reduced-motion:reduce){.cl-osd,.cl-osd-scrim,.cl-osd .cl-osd-i{transition:none !important}}
+/* panel text enters the way the page's text does: heading words rise out of a mask one after another, smaller text lifts and fades in */
+.cl-osd .cl-osd-i{opacity:0;transition:opacity .5s ease}
+.cl-osd .cl-osd-i p,.cl-osd .cl-osd-n,.cl-mdd-lead,.cl-mdd-k2{opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
+.cl-osd .cl-wr > span{transform:translateY(115%);transition:transform .6s cubic-bezier(.215,.61,.355,1)}
+.cl-osd-h{--b:480ms}
+.cl-osd-i{--b:calc(var(--i) * 50ms + 640ms)}
+.cl-osd.open .cl-osd-i{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
+.cl-osd.open .cl-wr > span{transform:none;transition-delay:calc(var(--b) + var(--w) * 45ms)}
+.cl-osd.open .cl-osd-i p,.cl-osd.open .cl-osd-n{opacity:1;transform:none;transition-delay:calc(var(--b) + 120ms)}
+.cl-osd.open .cl-mdd-lead{opacity:1;transform:none;transition-delay:540ms}
+.cl-osd.open .cl-mdd-k2{opacity:1;transform:none;transition-delay:590ms}
+/* opening a side panel: two coloured sheets slide in ahead of it, then the text rises into place */
+.cl-osd-ly{position:fixed;top:0;bottom:0;left:0;z-index:90;width:min(660px,88vw);border-radius:0 28px 28px 0;background:#6268b8;pointer-events:none;transform:translate3d(-101%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.65,.01,.05,.99),visibility 0s linear .6s}
+.cl-osd-ly + .cl-osd-ly{background:#f5f5f7}
+.cl-mdd-ly{left:auto;right:0;border-radius:28px 0 0 28px;background:#1d1d1f;transform:translate3d(101%,0,0)}
+.cl-mdd-ly + .cl-mdd-ly{background:#f5f5f7}
+.cl-osd.open + .cl-osd-ly{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99),visibility 0s}
+.cl-osd.open + .cl-osd-ly + .cl-osd-ly{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99) .12s,visibility 0s}
+@media (prefers-reduced-motion:reduce){.cl-osd,.cl-osd-ly,.cl-osd-scrim,.cl-osd .cl-osd-i,.cl-osd .cl-osd-i p,.cl-osd .cl-osd-n,.cl-osd .cl-wr > span,.cl-mdd-lead,.cl-mdd-k2,.cl-mdd-note,.cl-mdd-sports,.cl-osd .cl-osd-cta{transition:none !important}}
 /* Media details sidebar: from the right, in the brand's periwinkle (the colour of "(game)" in the hero) */
 .cl-osd.cl-mdd{left:auto;right:0;background:#4f55a6;border-radius:28px 0 0 28px;box-shadow:-24px 0 80px rgba(23,20,29,.22);transform:translate3d(104%,0,0)}
 .cl-osd.cl-mdd.open{transform:none}
 .cl-mdd .cl-osd-k,.cl-mdd .cl-osd-n{color:rgba(255,255,255,.72)}
 .cl-mdd .cl-osd-i p,.cl-mdd-lead{color:rgba(255,255,255,.78)}
-.cl-mdd .cl-osd-i{border-top-color:rgba(255,255,255,.22);transform:translate3d(22px,0,0)}
+.cl-mdd .cl-osd-i{border-top-color:rgba(255,255,255,.22)}
 .cl-mdd .cl-osd-i:last-child{border-bottom-color:rgba(255,255,255,.22)}
 .cl-mdd.open .cl-osd-i{transform:none}
 .cl-mdd .cl-osd-x:hover{background:rgba(255,255,255,.12)}
@@ -153,10 +169,10 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-mdd .cl-osd-h{margin-bottom:20px}
 .cl-mdd-lead{margin:0 0 clamp(30px,3.4vw,44px);max-width:520px;font-size:19px;line-height:1.38;font-weight:500}
 .cl-mdd-k2{margin:0 0 14px;font-size:15px;font-weight:600;color:rgba(255,255,255,.72)}
-.cl-mdd-note{margin:28px 0 0;max-width:520px;font-size:19px;line-height:1.38;font-weight:500;color:#fff;opacity:0;transform:translate3d(22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.cl-mdd.open .cl-mdd-note{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
-.cl-mdd-sports{list-style:none;margin:0;padding:32px 0 0;display:flex;flex-wrap:wrap;gap:8px;opacity:0;transform:translate3d(22px,0,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.cl-mdd.open .cl-mdd-sports{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 160ms)}
+.cl-mdd-note{margin:28px 0 0;max-width:520px;font-size:19px;line-height:1.38;font-weight:500;color:#fff;opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
+.cl-mdd.open .cl-mdd-note{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
+.cl-mdd-sports{list-style:none;margin:0;padding:32px 0 0;display:flex;flex-wrap:wrap;gap:8px;opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
+.cl-mdd.open .cl-mdd-sports{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
 .cl-mdd-sports li{display:flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.32);font-size:15px;font-weight:600;color:#fff;box-sizing:border-box}
 .cl-wr{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em;margin:0 -.02em -.12em}
 .cl-wr > span{display:inline-block}
@@ -832,39 +848,41 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 <div class="{{ osScrim }}" onClick="{{ closeOs }}" aria-hidden="true"></div>
 <aside id="cl-osd" class="{{ osCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-osd-h" aria-hidden="{{ osHidden }}">
 <div class="cl-osd-top"><p class="cl-osd-k">Corner League OS · For organizers</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
-<h2 id="cl-osd-h" class="cl-osd-h">What you can do with Corner League (OS)</h2>
+<h2 id="cl-osd-h" class="cl-osd-h"><span class="cl-wr"><span style="--w: 0">What</span></span> <span class="cl-wr"><span style="--w: 1">you</span></span> <span class="cl-wr"><span style="--w: 2">can</span></span> <span class="cl-wr"><span style="--w: 3">do</span></span> <span class="cl-wr"><span style="--w: 4">with</span></span> <span class="cl-wr"><span style="--w: 5">Corner</span></span> <span class="cl-wr"><span style="--w: 6">League</span></span> <span class="cl-wr"><span style="--w: 7">(OS)</span></span></h2>
 <ol class="cl-osd-list">
-<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Manage Your Organization</h3><p>Run your organization, events and vendors from one system.</p></li>
-<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Build Your Competition</h3><p>Set up leagues, seasons, divisions, tournaments and brackets. Schedule games and assign officials.</p></li>
-<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Run Your Draft</h3><p>Host live snake drafts, build balanced teams and set rosters.</p></li>
-<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Register Players and Teams Online</h3><p>Collect sign-ups, payments, waivers and documents.</p></li>
-<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Post Scores and Stats</h3><p>Record live scores and player stats. Publish standings, awards and player profiles.</p></li>
-<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Track Your Business</h3><p>Track revenue, manage sponsors, keep contacts for players, parents and teams, and see your growth.</p></li>
-<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Message Your League</h3><p>Send league updates and custom SMS and email. Manage your league website.</p></li>
-<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Sell Game-Day Tickets</h3><p>Create tickets in your league colors and scan QR passes at the gate.</p></li>
-<li class="cl-osd-i" style="--i: 8"><span class="cl-osd-n">09</span><h3>Publish Your League to Fans</h3><p>Brand your league, profile your athletes and post to your League Channel.</p></li>
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3><span class="cl-wr"><span style="--w: 0">Manage</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Organization</span></span></h3><p>Run your organization, events and vendors from one system.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3><span class="cl-wr"><span style="--w: 0">Build</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Competition</span></span></h3><p>Set up leagues, seasons, divisions, tournaments and brackets. Schedule games and assign officials.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3><span class="cl-wr"><span style="--w: 0">Run</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Draft</span></span></h3><p>Host live snake drafts, build balanced teams and set rosters.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3><span class="cl-wr"><span style="--w: 0">Register</span></span> <span class="cl-wr"><span style="--w: 1">Players</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">Teams</span></span> <span class="cl-wr"><span style="--w: 4">Online</span></span></h3><p>Collect sign-ups, payments, waivers and documents.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3><span class="cl-wr"><span style="--w: 0">Post</span></span> <span class="cl-wr"><span style="--w: 1">Scores</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">Stats</span></span></h3><p>Record live scores and player stats. Publish standings, awards and player profiles.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3><span class="cl-wr"><span style="--w: 0">Track</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Business</span></span></h3><p>Track revenue, manage sponsors, keep contacts for players, parents and teams, and see your growth.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3><span class="cl-wr"><span style="--w: 0">Message</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span></h3><p>Send league updates and custom SMS and email. Manage your league website.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3><span class="cl-wr"><span style="--w: 0">Sell</span></span> <span class="cl-wr"><span style="--w: 1">Game-Day</span></span> <span class="cl-wr"><span style="--w: 2">Tickets</span></span></h3><p>Create tickets in your league colors and scan QR passes at the gate.</p></li>
+<li class="cl-osd-i" style="--i: 8"><span class="cl-osd-n">09</span><h3><span class="cl-wr"><span style="--w: 0">Publish</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span> <span class="cl-wr"><span style="--w: 3">to</span></span> <span class="cl-wr"><span style="--w: 4">Fans</span></span></h3><p>Brand your league, profile your athletes and post to your League Channel.</p></li>
 </ol>
 <div class="cl-osd-cta"><a href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener">Get Started <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
 </aside>
+<div class="cl-osd-ly" aria-hidden="true"></div><div class="cl-osd-ly" aria-hidden="true"></div>
 <aside id="cl-mdd" class="{{ mdCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-mdd-h" aria-hidden="{{ mdHidden }}">
 <div class="cl-osd-top"><p class="cl-osd-k">Corner League Media · For fans</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
-<h2 id="cl-mdd-h" class="cl-osd-h">All sports.<br>One (community)</h2>
+<h2 id="cl-mdd-h" class="cl-osd-h"><span class="cl-wr"><span style="--w: 0">All</span></span> <span class="cl-wr"><span style="--w: 1">sports.</span></span><br><span class="cl-wr"><span style="--w: 2">One</span></span> <span class="cl-wr"><span style="--w: 3">(community)</span></span></h2>
 <p class="cl-mdd-lead">Discover players, follow leagues, find events, and see stories across multiple sports near you and around the world.</p>
 <p class="cl-mdd-k2">What your league can post</p>
 <ol class="cl-osd-list">
-<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Your own League Channel</h3><p>A branded home on Corner League Media with your league's name, logo and colors.</p></li>
-<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Athlete profiles</h3><p>Stats, awards, accolades and records that fans, families and recruiters can find.</p></li>
-<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Scores, standings and results</h3><p>Live scores, standings, brackets and champions, with tournament results revealed on your channel.</p></li>
-<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Highlights</h3><p>Short clips of the best plays from every game, ready for social media and recruiting reels.</p></li>
-<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Events and tickets</h3><p>Publish games and events so fans can find them, and sell branded passes with QR codes.</p></li>
-<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Live game streams</h3><p>Stream your games to fans and families who can't be in the stands.</p></li>
-<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Podcasts</h3><p>Your league's own shows: recaps, previews and interviews.</p></li>
-<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Stories and updates</h3><p>Articles and league news that show up in Media's latest stories.</p></li>
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3><span class="cl-wr"><span style="--w: 0">Your</span></span> <span class="cl-wr"><span style="--w: 1">own</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span> <span class="cl-wr"><span style="--w: 3">Channel</span></span></h3><p>A branded home on Corner League Media with your league's name, logo and colors.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3><span class="cl-wr"><span style="--w: 0">Athlete</span></span> <span class="cl-wr"><span style="--w: 1">profiles</span></span></h3><p>Stats, awards, accolades and records that fans, families and recruiters can find.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3><span class="cl-wr"><span style="--w: 0">Scores,</span></span> <span class="cl-wr"><span style="--w: 1">standings</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">results</span></span></h3><p>Live scores, standings, brackets and champions, with tournament results revealed on your channel.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3><span class="cl-wr"><span style="--w: 0">Highlights</span></span></h3><p>Short clips of the best plays from every game, ready for social media and recruiting reels.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3><span class="cl-wr"><span style="--w: 0">Events</span></span> <span class="cl-wr"><span style="--w: 1">and</span></span> <span class="cl-wr"><span style="--w: 2">tickets</span></span></h3><p>Publish games and events so fans can find them, and sell branded passes with QR codes.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3><span class="cl-wr"><span style="--w: 0">Live</span></span> <span class="cl-wr"><span style="--w: 1">game</span></span> <span class="cl-wr"><span style="--w: 2">streams</span></span></h3><p>Stream your games to fans and families who can't be in the stands.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3><span class="cl-wr"><span style="--w: 0">Podcasts</span></span></h3><p>Your league's own shows: recaps, previews and interviews.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3><span class="cl-wr"><span style="--w: 0">Stories</span></span> <span class="cl-wr"><span style="--w: 1">and</span></span> <span class="cl-wr"><span style="--w: 2">updates</span></span></h3><p>Articles and league news that show up in Media's latest stories.</p></li>
 </ol>
 <p class="cl-mdd-note" style="--i: 8">Everything you post reaches fans across Corner League, the web, search and social media.</p>
 <ul class="cl-mdd-sports" aria-label="Sports on Corner League Media" style="--i: 9"><li>Basketball</li><li>Football</li><li>Flag football</li><li>Soccer</li><li>Baseball</li><li>Softball</li><li>Volleyball</li><li>Hockey</li><li>Tennis</li><li>Pickleball</li><li>Golf</li><li>Track and running</li><li>Marathon</li><li>Jet ski</li><li>Motocross</li><li>Boat racing</li></ul>
 <div class="cl-osd-cta"><a href="https://qa.media.cornerleague.com/" target="_blank" rel="noopener">See Media <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
 </aside>
+<div class="cl-osd-ly cl-mdd-ly" aria-hidden="true"></div><div class="cl-osd-ly cl-mdd-ly" aria-hidden="true"></div>
 
 </div>
 </template>
