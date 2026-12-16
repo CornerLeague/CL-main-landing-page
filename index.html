@@ -1143,21 +1143,26 @@ for (let i = 0; i < n; i++) {
 const el = els[i];
 const f = (T + i / n) % 1;
 const z = ZF + f * RANGE;
-const ln = lay.ln[i % lay.ln.length];
-const x = Math.cos(ln[0]) * lay.rx * ln[1], y = Math.sin(ln[0]) * lay.ry * ln[1];
-el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
 /* with reduced motion the hero holds one moment of the flight, without the pictures that would be flying past */
 const op = (reduce && f > 0.76 ? 0 : (f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1))) * clamp(0, keep - i, 1);
 const o2 = Math.round(op * 50) / 50;
+/* A picture that can't be seen is taken out of the scene and left alone until it shows again, so the browser has
+ * nothing to move or re-blur for it. Once the hero has scrolled far enough for the pictures to be gone, that is all
+ * of them, which leaves the phone free for the small text rising and the next section coming in. */
+if (!o2) { if (!el._hid) { el._hid = true; el.style.visibility = 'hidden'; } el._ok = false; continue; }
+if (el._hid) { el._hid = false; el.style.visibility = ''; }
+const ln = lay.ln[i % lay.ln.length];
+const x = Math.cos(ln[0]) * lay.rx * ln[1], y = Math.sin(ln[0]) * lay.ry * ln[1];
+el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
 if (o2 !== el._op) { el._op = o2; el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2); }
 /* soft far away, sharp in the middle of its flight, blurred and split into colour as it flies past */
 const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
 const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
-const k = bl + '|' + ch;
-if (k !== el._k) {
-el._k = k;
-el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
-}
+/* The colour split is drawn as a red edge and a blue edge (box shadows), and the filter is only the blur. It looks
+ * the same as two drop-shadow filters plus the blur, but Safari can hand a lone blur to the graphics chip, while
+ * that filter chain made it redraw the picture on the processor every time the split changed. */
+if (ch !== el._ch) { el._ch = ch; el.style.boxShadow = ch ? ch + 'px 0 0 rgba(255,72,72,.5),' + (-ch) + 'px 0 0 rgba(40,168,255,.5)' : ''; }
+if (bl !== el._bl) { el._bl = bl; el.style.filter = bl ? 'blur(' + bl + 'px)' : 'none'; }
 const zi = 10 + Math.round(f * 80);
 if (zi !== el._zi) { el._zi = zi; el.style.zIndex = String(zi); }
 /* a picture can be looked at closer while it is sharp and fully there */
@@ -1205,6 +1210,8 @@ const sY = reduce ? 0 : Math.min(Math.max(0, window.scrollY || 0), lay.sh);
 const s1 = clamp(0, sY / (lay.sh * 0.38), 1), s2l = clamp(0, sY / (lay.sh * 0.6), 1), s2 = s2l * s2l * (3 - 2 * s2l);
 /* the pictures are all gone by the time the small text reaches the middle of the screen, so it has the stage to itself */
 sOut = clamp(0, sY / (lay.sh * 0.4), 1);
+/* everything is measured before anything is moved, so the browser works the page out once per frame, not twice */
+const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
 const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2) + '|' + Math.round(sY);
 if (mk !== moveKey) {
 moveKey = mk;
@@ -1212,7 +1219,6 @@ if (lay.lS && lay.lS !== lay.rS) lay.lS.style.transform = s1 ? 'translate3d(' + 
 if (lay.rS) lay.rS.style.transform = s1 ? 'translate3d(' + (s1 * lay.rxo).toFixed(1) + 'px,' + (-lay.off).toFixed(2) + 'px,0)' : (lay.off ? 'translateY(' + (-lay.off).toFixed(2) + 'px)' : '');
 if (lay.para) lay.para.style.transform = s2 ? 'translate3d(' + (s2 * lay.pdx).toFixed(1) + 'px,' + (lay.dyP - s2 * lay.sh * 0.1).toFixed(2) + 'px,0) scale(' + (1 + s2 * (lay.ps - 1)).toFixed(4) + ')' : (lay.dyP ? 'translateY(' + lay.dyP.toFixed(2) + 'px)' : '');
 }
-const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
 const gone = hr.bottom < -40 || hr.top > vhN + 40;
 /* off screen: the loop may stop until the hero is near the screen again */
 rest = gone;
@@ -1227,7 +1233,7 @@ for (let i = 0; i < N; i++) {
 const el = els[i];
 if (!el._v || el._bad) continue;
 /* the clips in flight play; the rest stay paused */
-const want = !reduce && i < lay.n && i < (1 - sOut) * lay.n;
+const want = !reduce && i < lay.n && i < (1 - sOut) * lay.n && !el._hid;
 if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
 else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
@@ -1560,8 +1566,12 @@ const copyEl = sec.querySelector('.cl-pr-copy');
 let cards = [], rank = [], vids = [], cur = [], sized = '', pw = 1000;
 let p = -1, raf = 0, onScreen = false, then = performance.now(), shown = false;
 const look = { x: 0, y: 0, sx: 0, sy: 0 };
-/* a clip only plays while its own card is on screen or about to be, not whenever any part of the section is */
-const vio = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((en) => { en.forEach((x) => { x.target._in = x.isIntersecting; }); wake(true); }, { rootMargin: '25% 0px 25% 0px' }) : null;
+/* A clip only plays while its own card shows inside the panel, not whenever any part of the section is on screen.
+ * That is worked out from where the card is on each update, which phones get right for cards on the tilted wall. A
+ * phone may also turn a clip down, or stop it again, while the page is still scrolling; then it is asked again a
+ * little later for as long as it should be playing, instead of waiting for the next scroll. */
+let seen = [], retryT = 0;
+const retry = () => { if (!retryT && this._alive()) retryT = setTimeout(() => { retryT = 0; wake(true); }, 700); };
 const measure = () => {
 const r = art.getBoundingClientRect();
 const key = Math.round(r.width) + 'x' + Math.round(r.height);
@@ -1581,8 +1591,9 @@ const mn = Math.min.apply(null, d), mx = Math.max.apply(null, d);
 rank = d.map((v) => (v - mn) / Math.max(1, mx - mn));
 plane.style.transform = keep;
 vids = cards.map((c) => c.querySelector('video'));
-vids.forEach((v, i) => { if (v && !v._w) { v._w = true; v.muted = true; v.loop = true; v.playsInline = true; if (vio) vio.observe(cards[i]); } });
+vids.forEach((v) => { if (v && !v._w) { v._w = true; v.muted = true; v.loop = true; v.playsInline = true; v.addEventListener('pause', retry); v.addEventListener('error', () => { v._bad = true; }); } });
 cur = cards.map(() => -1);
+seen = cards.map(() => false);
 p = -1;
 };
 const tick = (now) => {
@@ -1594,6 +1605,19 @@ then = now;
 measure();
 const vh = window.innerHeight || 1, b = sec.getBoundingClientRect();
 const big = vh > 2600;
+/* everything is measured before anything moves, so the browser works the page out once per update: where the copy
+ * is, and which clips' cards show inside the panel (it crops the wall), give or take a quarter screen */
+const cr = copyEl ? copyEl.getBoundingClientRect() : b;
+const play = onScreen && !reduce && b.top < vh && b.bottom > 0;
+if (play) {
+const ar = art.getBoundingClientRect(), vw = window.innerWidth || 1;
+const t0 = Math.max(ar.top, -vh * 0.25), b0 = Math.min(ar.bottom, vh * 1.25), l0 = Math.max(ar.left, 0), r0 = Math.min(ar.right, vw);
+for (let i = 0; i < vids.length; i++) {
+if (!vids[i]) continue;
+const q = cards[i].getBoundingClientRect();
+seen[i] = q.bottom > t0 && q.top < b0 && q.right > l0 && q.left < r0;
+}
+}
 const span = vh * 0.82;
 const target = reduce || big ? 1 : clamp(0, (vh * 0.9 - b.top) / span, 1);
 p = p < 0 || reduce || Math.abs(target - p) > 0.6 || Math.abs(target - p) < 0.0005 ? target : p + (target - p) * (1 - Math.exp(-dt * 6));
@@ -1622,7 +1646,6 @@ plane.style.transform = 'translate(-50%,-50%) rotateY(' + (look.sx * 3).toFixed(
  * scroll back above the section, ready to play again. */
 if (reduce || big) cp = 1;
 else {
-const cr = copyEl ? copyEl.getBoundingClientRect() : b;
 if (!playAt && p > 0.55 && cr.top < vh * 0.72 && cr.bottom > vh * 0.15) playAt = now + 180;
 else if (playAt && b.top > vh * 0.92) playAt = 0;
 cp = playAt ? clamp(0, (now - playAt) / 1400, 1) : 0;
@@ -1640,14 +1663,17 @@ else el.style.transform = oi >= 1 ? '' : 'translateY(' + ((1 - oi) * 115).toFixe
 }
 if (!shown && p > 0.5) { shown = true; sec.setAttribute('data-in', '1'); }
 else if (shown && p < 0.06) { shown = false; sec.removeAttribute('data-in'); }
-const play = onScreen && !reduce && b.top < vh && b.bottom > 0;
+let ask = false;
 for (let i = 0; i < vids.length; i++) {
 const v = vids[i];
 if (!v || v._bad) continue;
-const want = play && cur[i] >= 999 && cards[i]._in !== false;
-if (want && v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; }); }
+/* a clip plays once its card has as good as landed (on a phone the wall can rest with a card a hair short of its
+ * place, which used to keep that clip still) */
+const want = play && cur[i] >= 900 && seen[i];
+if (want && v.paused) { ask = true; const pr = v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') v._bad = true; else retry(); }); }
 else if (!want && !v.paused) v.pause();
 }
+if (ask) retry();
 if (onScreen && (p !== target || (playAt && cp < 1) || look.sx !== look.x || look.sy !== look.y)) raf = requestAnimationFrame(tick);
 } catch (err) {}
 };
@@ -1673,7 +1699,7 @@ raf = requestAnimationFrame(tick);
 this._prOff = () => {
 cancelAnimationFrame(raf); raf = 0;
 zone.off();
-if (vio) vio.disconnect();
+clearTimeout(retryT); retryT = 0;
 if (io) io.disconnect();
 window.removeEventListener('scroll', wake, { capture: true });
 window.removeEventListener('resize', wake);
@@ -2329,7 +2355,7 @@ const pl = all.map((el, i) => ({
 el, vid: el.querySelector('video'),
 a: i * 2.39996 + (rnd(i, 1) - 0.5) * 0.6,
 r: 0.86 + rnd(i, 2) * 0.42,
-off: 0, on: true, k: '', zi: -1, op: -1
+off: 0, on: true, ch: -1, bl: -1, zi: -1, op: -1
 }));
 let W = 1, H = 1, rx = 1, ry = 1, live = pl;
 const layout = () => {
@@ -2341,7 +2367,7 @@ stage.style.setProperty('--ph', (pw * 0.76).toFixed(1) + 'px');
 rx = m ? W * 0.52 : W * 0.42; ry = m ? H * 0.36 : H * 0.38;
 const n = Math.min(m ? 12 : 16, pl.length);
 live = pl.slice(0, n);
-pl.forEach((p, i) => { p.on = i < n; p.off = i / n; p.el.style.display = p.on ? '' : 'none'; p.k = ''; p.zi = -1; p.op = -1; });
+pl.forEach((p, i) => { p.on = i < n; p.off = i / n; p.el.style.display = p.on ? '' : 'none'; p.ch = -1; p.bl = -1; p.zi = -1; p.op = -1; });
 };
 let T = 0.18, cx = 0, cy = 0, tx = 0, ty = 0, boost = 0;
 const draw = () => {
@@ -2357,11 +2383,11 @@ if (o2 !== p.op) { p.op = o2; p.el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2)
 /* soft far away, sharp around the headline, blurred and split into colour as it flies past */
 const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
 const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
-const k = bl + '|' + ch;
-if (k !== p.k) {
-p.k = k;
-p.el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
-}
+/* The colour split is drawn as a red edge and a blue edge (box shadows), and the filter is only the blur. It looks
+ * the same as two drop-shadow filters plus the blur, but Safari can hand a lone blur to the graphics chip, while
+ * that filter chain made it redraw the picture on the processor every time the split changed. */
+if (ch !== p.ch) { p.ch = ch; p.el.style.boxShadow = ch ? ch + 'px 0 0 rgba(255,72,72,.5),' + (-ch) + 'px 0 0 rgba(40,168,255,.5)' : ''; }
+if (bl !== p.bl) { p.bl = bl; p.el.style.filter = bl ? 'blur(' + bl + 'px)' : 'none'; }
 const zi = 10 + Math.round(f * 80);
 if (zi !== p.zi) { p.zi = zi; p.el.style.zIndex = String(zi); }
 }
