@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<link rel="preload" as="image" href="assets/cl-loader.webp" fetchpriority="high">
 <style>
 body{margin:0}
 /* Decorative picture and video areas (all aria-hidden, no text or links) are not drawn while their section is far from
@@ -211,7 +212,7 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-st-stills img.on{opacity:1;transition:opacity .45s ease}
 .cl-st-fade{opacity:0;pointer-events:none}
 .cl-st-side{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
-.cl-st-view{position:relative;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%)}
+.cl-st-view{position:relative;min-height:0;overflow:hidden;padding-left:8px;margin-left:-8px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%)}
 .cl-st-list{position:relative;will-change:transform}
 .cl-st-step{color:#ededeb;padding-bottom:clamp(40px,6vh,72px)}
 .cl-st-pill{display:inline-flex;align-items:center;justify-content:center;height:clamp(36px,3vw,46px);padding:0 clamp(16px,1.3vw,22px);border:2px solid currentColor;border-radius:999px;font-size:clamp(18px,1.6vw,26px);font-weight:500;letter-spacing:-.01em;box-sizing:border-box}
@@ -575,9 +576,571 @@ radial-gradient(circle at 100% 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba
 .cl-sh.go .cl-sh-g{animation:cl-sh-g 1.1s ease-out calc(var(--i) * 40ms) both}
 @media (prefers-reduced-motion:reduce){.cl-sh.go .cl-sh-c::before,.cl-sh.go .cl-sh-m::before,.cl-sh.go .cl-sh-c::after,.cl-sh.go .cl-sh-g{animation:none}}
 </style>
+<style>
+/* Loading screen: the Corner League mark (a glass animation where WebGL2 runs, otherwise the still logo) over the
+ * page's own background. The page sits hidden underneath until it is ready. A page that is ready within the first
+ * second shows straight away and the mark never appears; otherwise the mark fades in, and the screen fades away once
+ * the page is ready. If the loading script never runs, the screen lifts itself after 14 s. */
+#cl-ldr{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f5f5f7;touch-action:none;transition:opacity .6s cubic-bezier(.4,0,.2,1);animation:clLdrLift 0s linear 14s forwards}
+#cl-ldr.out{opacity:0;pointer-events:none}
+@keyframes clLdrLift{to{opacity:0;visibility:hidden}}
+.cl-ldr-art{position:relative;width:clamp(110px,30vmin,180px);aspect-ratio:1 / 1;opacity:0;transition:opacity .35s ease}
+#cl-ldr.on .cl-ldr-art{opacity:1}
+.cl-ldr-art img,.cl-ldr-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cl-ldr-art canvas{opacity:0;transition:opacity .3s ease}
+.cl-ldr-art.gl canvas{opacity:1}
+.cl-ldr-art.gl img{opacity:0;transition:opacity .3s ease}
+.cl-ldg #app{visibility:hidden;animation:clLdrShow 0s linear 14s forwards}
+@keyframes clLdrShow{to{visibility:visible}}
+@media (prefers-reduced-motion:reduce){#cl-ldr{transition-duration:.2s}}
+</style>
+<noscript><style>#cl-ldr{display:none}</style></noscript>
 </head>
 <body>
+<div id="cl-ldr">
+<div class="cl-ldr-art" role="progressbar" aria-label="Loading Corner League" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/cl-loader.webp" alt="" width="1080" height="1080" fetchpriority="high"></div>
+</div>
 <div id="app"></div>
+<script>
+(() => {
+/* ---- Loading screen ----
+ * Covers the page while it loads and lifts once the page is ready to use. It is only seen when loading is slow: a
+ * page that is ready within the first second (a quick connection, or a return visit with everything already in the
+ * browser) shows straight away, and the mark only appears after that first second. Ready means: the text's fonts, every picture the page
+ * asks for up front (the hero's pictures decoded, so they draw at once), the first frame of each hero clip and the
+ * browser's own load event. It stays up for at least the mark's first leap (the logo turning into a basketball and
+ * landing, played at 1.5x speed), and never longer than 8 s from the start of the visit: after that the page shows anyway, still loading.
+ * Screen readers hear that real progress. With reduced motion the still logo stands in for the animation, and where
+ * WebGL2 is missing or fails the still logo is shown too. The page's own entrance (the hero easing in) waits for the
+ * screen to lift: the page script hands it over through window.__clLdrThen. */
+const ldr = document.getElementById('cl-ldr'), app = document.getElementById('app'), root = document.documentElement;
+if (!ldr) return;
+/* SPEED plays the mark faster than it was drawn; MIN_ANIM is in the mark's own time (its first leap lands at 1.92 s) */
+const SPEED = 1.5, GRACE = 1000, MIN_ANIM = 2000, MIN_STILL = 1500, MIN_CALM = 600, MAX = 8000, CLIP_GRACE = 2500;
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const box = ldr.querySelector('.cl-ldr-art'), still = box && box.querySelector('img');
+const waiting = [];
+let lifted = false, finishing = false, raf = 0, onAt = 0;
+window.__clLdrThen = (fn) => { if (lifted) fn(); else waiting.push(fn); };
+
+/* the page underneath can't be scrolled, focused or read out until it shows */
+const scrollKeys = { ' ': 1, PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 };
+const hold = (e) => { if (e.type !== 'keydown' || scrollKeys[e.key]) e.preventDefault(); };
+const holdOpt = { passive: false, capture: true };
+['wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, hold, holdOpt));
+root.classList.add('cl-ldg');
+if (app) { app.inert = true; app.setAttribute('aria-busy', 'true'); }
+
+/* ---- what "ready" waits on ---- */
+let domOk = document.readyState !== 'loading', loadOk = document.readyState === 'complete', fontsOk = !document.fonts, fontsAsked = false;
+document.addEventListener('DOMContentLoaded', () => { domOk = true; }, { once: true });
+window.addEventListener('load', () => { loadOk = true; }, { once: true });
+const askFonts = () => {
+/* the page's text face in every weight it uses; a weight that can't be had counts as done */
+fontsAsked = true;
+if (!document.fonts || !document.fonts.load) { fontsOk = true; return; }
+Promise.all(['400', '500', '600', '700'].map((w) => document.fonts.load(w + ' 16px "Inter Tight"').catch(() => null))).then(() => { fontsOk = true; }, () => { fontsOk = true; });
+};
+const decoded = new WeakSet(), asked = new WeakSet();
+let coreAt = 0, shown = 0;
+const progress = (now) => {
+if (domOk && !fontsAsked) askFonts();
+let total = 0, ok = 0, heroIn = false;
+if (app) {
+app.querySelectorAll('img').forEach((im) => {
+if (im.loading === 'lazy' || !im.getAttribute('src')) return;
+total++;
+if (!im.complete) return;
+if (!im.naturalWidth || !im.closest('#cl-fly')) { ok++; return; }
+heroIn = true;
+/* a hero picture counts once it is decoded, so it draws the moment the page shows */
+if (!asked.has(im)) { asked.add(im); if (im.decode) im.decode().then(() => decoded.add(im), () => decoded.add(im)); else decoded.add(im); }
+if (decoded.has(im)) ok++;
+});
+}
+heroIn = heroIn || !!(app && app.querySelector('#cl-fly img'));
+let clips = 0, clipsOk = 0;
+if (app) {
+app.querySelectorAll('#cl-fly video').forEach((v) => {
+clips++;
+/* the hero's clips are fetched now rather than when each first comes round, so none starts late */
+if (!asked.has(v)) { asked.add(v); if (v.preload !== 'auto') { v.preload = 'auto'; if (!v.readyState && v.paused) { try { v.load(); } catch (err) {} } } }
+if (v.readyState >= 2 || v.error) clipsOk++;
+});
+}
+/* the page itself has arrived (5%), then: parsed, fonts, pictures, clips, the browser's load event */
+let p = 0.05 + (domOk ? 0.08 : 0) + (fontsOk ? 0.07 : 0) + (loadOk ? 0.1 : 0) + (heroIn && total ? 0.5 * ok / total : 0) + (clips ? 0.2 * clipsOk / clips : (loadOk ? 0.2 : 0));
+const core = domOk && fontsOk && loadOk && heroIn && ok >= total;
+if (core && !coreAt) coreAt = now;
+/* some phones won't fetch a clip ahead of playing it: the clips get a short grace once everything else is in */
+const ready = core && (clipsOk >= clips || now - coreAt > CLIP_GRACE);
+if (ready) p = 1;
+return { p, ready };
+};
+const setProgress = (p) => {
+const v = Math.round(Math.min(1, Math.max(shown, p)) * 100);
+if (v <= Math.round(shown * 100)) return;
+shown = v / 100;
+if (box) box.setAttribute('aria-valuenow', String(v));
+};
+
+/* ---- the glass mark (WebGL2, no dependencies) ---- */
+const CL_VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv=p; gl_Position=vec4(p,0.,1.); }`;
+/* shape ids: 0 logo 1 basketball 2 baseball 3 football 4 soccer 5 tennis 6 puck 7 volleyball */
+const CL_SDF = `#version 300 es
+precision highp float; precision highp int;
+const float BR=.72;
+float smax(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return max(a,b)+h*h*k*.25; }
+float sdLogo(vec3 p){
+  float u=(p.x-p.y)*.70711;
+  vec2 q=p.xy-vec2(-.25,-.0026); float r=length(q);
+  float hole=min(r-.2717, max(max(-q.x,q.x-.4), max(q.y,-(p.y+.2774))));
+  float c=smax(r-.7495,-hole,.02);
+  c=smax(c, min(p.x+.0900, u+.1435), .05);
+  float l=max(.0248-p.x, -.7409-p.y);
+  l=smax(l, -.0342-u, .03);
+  l=smax(l, min(p.x-.3804, p.y+.2783), .05);
+  l=smax(l, u-.9249, .06);
+  float d=min(c,l);
+  vec2 w=vec2(d,abs(p.z)-.15)+.085;
+  return min(max(w.x,w.y),0.)+length(max(w,0.))-.085;
+}
+float sdFoot(vec3 p){
+  vec2 q=vec2(abs(p.x),length(p.yz));
+  const float w=.545, h=.93; float d=.5*(h*h-w*w)/w;
+  vec3 c=(h*q.y<d*(q.x-h))?vec3(h,0.,0.):vec3(0.,-d,d+w);
+  return length(q-c.xy)-c.z-.03;
+}
+float sdPuck(vec3 p){
+  vec2 w=vec2(length(p.xz)-.84,abs(p.y)-.27)+.075;
+  return min(max(w.x,w.y),0.)+length(max(w,0.))-.075;
+}
+float shape(int s,vec3 p){
+  if(s==0) return sdLogo(p);
+  if(s==3) return sdFoot(p);
+  if(s==6) return sdPuck(p);
+  return length(p)-BR;
+}`;
+/* Panel lines, laces and stitches are computed once into a cube map per object. */
+const CL_BAKE = CL_SDF + `
+in vec2 uv; out vec4 o; uniform int face; uniform int sport;
+const float PI=3.14159265;
+float gro(float d,float w){ d/=w; return exp(-d*d); }
+vec3 seamPt(float t,float a){ float b=1.-a; return vec3(a*cos(t)+b*cos(3.*t), a*sin(t)-b*sin(3.*t), 2.*sqrt(a*b)*sin(2.*t)); }
+vec2 detail(vec3 n){
+  if(sport==1){
+    float d=min(abs(n.x),abs(n.y));
+    d=min(d, abs(abs(n.x)-sqrt(.27+.42*n.y*n.y))*.86);
+    float g=gro(d,.026); return vec2(-.020*g, g);
+  }
+  if(sport==2||sport==5){
+    float a=sport==2?.74:.72; float best=9., bs=0., side=0., s=0.; vec3 pr=seamPt(0.,a);
+    const int N=80;
+    for(int i=1;i<=N;i++){
+      vec3 q=seamPt(float(i)/float(N)*2.*PI,a); vec3 e=q-pr; float L=length(e);
+      float h=clamp(dot(n-pr,e)/(L*L),0.,1.); vec3 c=pr+e*h; float d=length(n-c);
+      if(d<best){ best=d; bs=s+L*h; side=dot(cross(e/L,n),c-n); }
+      s+=L; pr=q;
+    }
+    if(sport==5){ float g=smoothstep(.052,.030,best); return vec2(-.020*g, g*.85); }
+    float g=gro(best,.015);
+    float q=best; float cnt=54.;
+    float f=abs(fract((bs/s)*cnt*2. + q*5.2)-.5)/(cnt*2.)*s;
+    float st=smoothstep(.0155,.008,f)*smoothstep(.024,.034,q)*smoothstep(.125,.112,q);
+    return vec2(-.013*g+.011*st, max(g*.8,st));
+  }
+  if(sport==3){
+    float lo=0.,hi=1.1; for(int i=0;i<22;i++){ float m=.5*(lo+hi); if(sdFoot(n*m)<0.) lo=m; else hi=m; }
+    vec3 p=n*lo; float r=length(p.yz)+1e-4;
+    float d=min(abs(p.y),abs(p.z));
+    float g=gro(d,.014);
+    float ax=abs(p.x);
+    float band=smoothstep(.012,.0,abs(ax-.60)-.045);
+    float bg=gro(abs(abs(ax-.60)-.051),.010);
+    float front=step(0.,p.z);
+    float sp=smoothstep(.026,.014,abs(p.y))*smoothstep(.31,.295,ax)*front;
+    float cx=abs(fract(p.x/.083+.5)-.5)*.083;
+    float bar=smoothstep(.0185,.010,cx)*smoothstep(.118,.104,abs(p.y))*smoothstep(.305,.29,ax)*front;
+    float lace=max(sp,bar);
+    float gg=max(g*(1.-lace),bg);
+    return vec2(-.014*gg+.020*lace, max(max(gg*.9,band*.42),lace*.9));
+  }
+  if(sport==4){
+    const float F=1.618034; float f1=-9.,f2=-9.; vec3 c1=vec3(0),c2=vec3(0); float pent=0.;
+    for(int k=0;k<32;k++){
+      vec3 c; float h;
+      if(k<12){ int j=k/4; float a=(k&1)==0?1.:-1., b=(k&2)==0?1.:-1.; c=vec3(0.,a,b*F);
+        if(j==1) c=c.zxy; if(j==2) c=c.yzx; h=.9393; }
+      else if(k<24){ int m=k-12,j=m/4; float a=(m&1)==0?1.:-1., b=(m&2)==0?1.:-1.; c=vec3(0.,b*F,a/F);
+        if(j==1) c=c.zxy; if(j==2) c=c.yzx; h=.9149; }
+      else { int m=k-24; c=vec3((m&1)==0?1.:-1.,(m&2)==0?1.:-1.,(m&4)==0?1.:-1.); h=.9149; }
+      c=normalize(c)/h; float f=dot(n,c);
+      if(f>f1){ f2=f1;c2=c1; f1=f;c1=c; pent=k<12?1.:0.; } else if(f>f2){ f2=f;c2=c; }
+    }
+    float d=(f1-f2)/length(c1-c2);
+    float g=gro(d,.020);
+    float fill=pent*smoothstep(.012,.035,d);
+    return vec2(-.018*g-.004*fill, max(g*.85,fill*.80));
+  }
+  if(sport==6){
+    vec3 a=abs(n); float t=min(.84/max(length(n.xz),1e-4), .27/max(a.y,1e-4)); vec3 p=n*t;
+    float r=length(p.xz); bool side=r>.838;
+    if(side){
+      float an=atan(p.z,p.x)/(2.*PI)*60., y=p.y/.088;
+      float k1=abs(fract(an+y*.5)-.5), k2=abs(fract(an-y*.5)-.5);
+      float m=smoothstep(.165,.145,abs(p.y));
+      float kn=smoothstep(.40,.47,max(k1,k2))*m;
+      float ed=gro(abs(p.y)-.175,.010);
+      return vec2(-.010*kn-.010*ed, max(kn*.62,ed*.8));
+    }
+    float g=gro(r-.66,.013); float g2=gro(r-.60,.007);
+    return vec2(-.013*g-.006*g2, max(g*.9,g2*.5));
+  }
+  if(sport==7){
+    vec3 a=abs(n); vec2 q; if(a.x>=a.y&&a.x>=a.z) q=n.yz/a.x; else if(a.y>=a.z) q=n.zx/a.y; else q=n.xy/a.z;
+    vec2 u=atan(q)/(PI*.25);
+    float edge=min(1.-abs(u.x),1.-abs(u.y));
+    float bow=1./3.*(1.+.34*(1.-u.x*u.x));
+    float d=min(edge*.95, abs(abs(u.y)-bow)*.80);
+    float g=gro(d*.785,.021); return vec2(-.018*g, g*.9);
+  }
+  return vec2(0.);
+}
+void main(){
+  vec2 q=uv; vec3 d;
+  if(face==0) d=vec3(1.,-q.y,-q.x); else if(face==1) d=vec3(-1.,-q.y,q.x);
+  else if(face==2) d=vec3(q.x,1.,q.y); else if(face==3) d=vec3(q.x,-1.,-q.y);
+  else if(face==4) d=vec3(q.x,-q.y,1.); else d=vec3(-q.x,-q.y,-1.);
+  d=normalize(d);
+  vec3 t=normalize(abs(d.y)<.9?cross(d,vec3(0,1,0)):cross(d,vec3(1,0,0))), b=cross(d,t);
+  const float e=.004; vec2 c=detail(d);
+  float gx=detail(normalize(d+t*e)).x-c.x, gy=detail(normalize(d+b*e)).x-c.x;
+  vec3 g=(t*gx+b*gy)/e;
+  o=vec4(clamp((g*127.+128.)/255.,0.,1.), clamp(c.y,0.,1.));
+}`;
+/* The logo's own artwork is the still picture of the mark, drawn at the canvas's framing (half-width 1.36), so it
+ * is sampled across 2 x 1.36 = 2.72 units of the scene. */
+const CL_FS = CL_SDF + `
+in vec2 uv; out vec4 o;
+uniform int A,B; uniform float K,RP,wA,wB,px,HALF,art,sweep,shOp,shW,tint;
+uniform mat3 RA,RB; uniform vec3 S,C;
+uniform samplerCube dA,dB; uniform sampler2D logo;
+const float FLOOR=-1.12, ART=2.72;
+float map(vec3 p){
+  if(K<=0.) return shape(A,RA*p);
+  if(K>=1.) return shape(B,RB*p);
+  return mix(shape(A,RA*p),shape(B,RB*p),K)+RP*sin(length(p-vec3(0.,-.85,0.))*10.-K*9.);
+}
+vec4 det(samplerCube s,mat3 R,vec3 p,float w,float tw){
+  float an=tw*(p.y+.25), c=cos(an), z=sin(an); mat3 T=mat3(c,0.,z, 0.,1.,0., -z,0.,c);
+  vec4 x=texture(s,R*(T*p)); return vec4((((x.xyz*255.-128.)/127.)*R)*T*w, x.w*w);
+}
+vec3 nrm(vec3 p){ const vec2 e=vec2(1,-1)*.0016;
+  return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
+float box(vec2 q,vec2 b,float s){ vec2 a=smoothstep(b+s,b-s,abs(q)); return a.x*a.y; }
+vec3 env(vec3 d){
+  float y=d.y;
+  vec3 c=mix(vec3(.13,.14,.21),vec3(.46,.48,.58),smoothstep(-1.,-.22,y));
+  c=mix(c,vec3(.86,.87,.92),smoothstep(-.16,.22,y));
+  c=mix(c,vec3(.99,.985,1.),smoothstep(.22,.70,y));
+  c=mix(c,vec3(.60,.62,.71),smoothstep(.74,.98,y)*.8);
+  c*=1.-.66*exp(-pow((y+.12+.10*d.x)/.10,2.));
+  c=mix(c,c*vec3(.84,.89,1.10),smoothstep(-.1,1.,d.x-.5*d.y));
+  c=mix(c,c*vec3(1.03,.985,1.03),smoothstep(0.,1.,-d.x));
+  vec3 L=normalize(vec3(-.52,.66,.54)), U=normalize(cross(vec3(0,1,0),L)), V=cross(L,U);
+  float f=dot(d,L); vec2 q=vec2(dot(d,U),dot(d,V))/max(f,.05);
+  float k=step(.05,f)*box(q,vec2(.40,.27),.035); k*=.82+.18*smoothstep(-.3,.3,q.y);
+  c+=vec3(1.75,1.74,1.80)*k;
+  L=normalize(vec3(.93,.16,.34)); U=normalize(cross(vec3(0,1,0),L)); V=cross(L,U);
+  f=dot(d,L); q=vec2(dot(d,U),dot(d,V))/max(f,.05);
+  c+=vec3(1.25,1.30,1.50)*step(.05,f)*box(q,vec2(.085,.62),.04);
+  L=normalize(vec3(-.55,-.70,.42)); f=max(dot(d,L),0.); c+=vec3(.62,.62,.78)*pow(f,22.);
+  return c;
+}
+vec3 body(vec2 q){
+  float t=clamp(.42+.40*q.x-.48*q.y,0.,1.);
+  vec3 c=mix(vec3(.985,.98,.995),vec3(.89,.885,.94),smoothstep(.0,.45,t));
+  c=mix(c,vec3(.69,.73,.87),smoothstep(.40,.82,t)); return mix(c,vec3(.45,.50,.71),smoothstep(.80,1.10,t));
+}
+float lum(vec2 t){ return dot(texture(logo,t).rgb,vec3(.3,.5,.2)); }
+void main(){
+  vec2 w=uv*HALF; o=vec4(0.);
+  vec2 sq=(w-vec2(C.x,FLOOR-.015))/vec2(shW,.055); float sh=shOp*exp(-dot(sq,sq)*1.6);
+  vec4 bg=vec4(vec3(.20,.23,.42)*sh,sh);
+  o=bg;
+  vec3 ro=(vec3(w,3.)-C)/S; if(length(ro.xy)>1.32) return;
+  vec3 rd=normalize(vec3(0,0,-1)/S);
+  float t=max(ro.z-1.1,0.), dmin=9., tm=t, d; bool hit=false;
+  for(int i=0;i<72;i++){
+    d=map(ro+rd*t); if(d<dmin){dmin=d;tm=t;}
+    if(d<.0007){hit=true;break;} t+=d*(RP>0.?.80:.93); if(t>ro.z+1.1) break;
+  }
+  float pxl=px/min(S.x,S.y), cov=1.;
+  if(!hit){ cov=clamp(.5-dmin/pxl*.9+.45,0.,1.); if(cov<=0.||dmin>pxl) return; t=tm; }
+  vec3 p=ro+rd*t, n=nrm(p), gn=n;
+  float f0=max(dot(n,-rd),0.);
+  vec4 a=vec4(0.),b=vec4(0.); vec3 ga=vec3(0.),gb=vec3(0.); float ink=0.;
+  if(wA>0.){ a=det(dA,RA,p,wA,2.6*K*K); ga=a.xyz; ink+=a.w; }
+  if(wB>0.){ b=det(dB,RB,p,wB,-2.6*(1.-K)*(1.-K)); gb=b.xyz; ink+=b.w; }
+  vec3 g=(ga+gb)*1.35; float facing=smoothstep(.04,.48,f0);
+  n=normalize(n-(g-dot(g,n)*n)*facing);
+  vec2 tc=vec2(.5+p.x/ART,.5-p.y/ART); vec3 art3=vec3(0.);
+  if(art>0.){
+    art3=texture(logo,tc).rgb; float e=.00124;
+    vec2 lg=vec2(lum(tc+vec2(e,0))-lum(tc-vec2(e,0)), -(lum(tc+vec2(0,e))-lum(tc-vec2(0,e))));
+    n=normalize(n-vec3(lg*1.5,0.)*art*smoothstep(.3,.9,gn.z));
+  }
+  vec3 N=normalize(n/S), V=vec3(0,0,1); float nv=clamp(dot(N,V),0.,1.);
+  vec3 rf=env(reflect(-V,N));
+  float fr=.25+.75*pow(1.-nv,3.3);
+  vec3 ri=refract(rd,n,1./1.32); float ti=.03; vec3 q=p-gn*.004;
+  for(int i=0;i<26;i++){ float h=-map(q+ri*ti); if(h<.002) break; ti+=h*.96; }
+  vec3 p2=q+ri*ti, n2=nrm(p2); float ink2=0.; vec3 g2=vec3(0.);
+  if(wA>0.){ vec4 c=det(dA,RA,p2,wA,2.6*K*K); g2+=c.xyz; ink2+=c.w; }
+  if(wB>0.){ vec4 c=det(dB,RB,p2,wB,-2.6*(1.-K)*(1.-K)); g2+=c.xyz; ink2+=c.w; }
+  n2=normalize(n2-(g2-dot(g2,n2)*n2));
+  vec3 ex=refract(ri,-n2,1.18); vec3 back=env(reflect(ri,-n2));
+  vec3 tr=dot(ex,ex)>.01?vec3(env(normalize(ex-ri*.03)).r,env(ex).g,env(normalize(ex+ri*.03)).b):back;
+  vec3 base=body(p.xy);
+  vec3 mid=mix(p,p2,.55); float st=length(mid.xy-vec2(-.95,1.05)+.10*sin(mid.yx*3.+mid.z*2.));
+  float str=.5+.5*sin(st*46.+3.*sin(st*9.)); str=pow(str,5.)*.5+.25*pow(.5+.5*sin(st*21.+1.),3.);
+  vec3 ab=exp(-ti*(vec3(.34,.31,.235)));
+  vec3 glass=(tr*.88+back*.34)*mix(vec3(1.),base,.70)*ab*1.22;
+  glass=mix(glass,base*(.60+.52*smoothstep(-.7,.9,N.y-.35*N.x)),.30);
+  glass+=str*(.05+.07*base)*(1.-ink)*(1.-art);
+  glass*=1.-.26*clamp(ink2,0.,1.)*(1.-ink);
+  vec3 smoke=mix(vec3(.13,.145,.22),base*.40,.45);
+  glass=mix(glass,smoke,clamp(ink,0.,1.)*.72*facing);
+  if(art>0.){ vec3 lg=art3*(1.+.06*smoothstep(-.2,.9,N.y))+glass*.04; glass=mix(glass,lg,art*.84); fr*=mix(1.,.72,art); }
+  vec3 col=glass*(1.-fr)+rf*fr*mix(vec3(1.),base,.18);
+  float sw=(p.x-.45*p.y-sweep)/.15; col+=vec3(1.,.98,1.)*exp(-sw*sw)*art*(.16+.30*clamp(rf.g-.6,0.,1.));
+  float rim=1.-nv; col*=1.-.46*smoothstep(.50,.80,rim)*(1.-smoothstep(.80,.97,rim));
+  col+=vec3(.92,.94,1.)*smoothstep(.86,1.,rim)*.34*(.4+.6*smoothstep(-.6,.6,N.y-.3*N.x));
+  col=clamp(col/(1.+max(col-1.,0.)*.55),0.,1.); col=mix(col,col*col*(3.-2.*col),.46);
+  float lu=dot(col,vec3(.3,.5,.2)); col=mix(vec3(lu)*vec3(.992,.997,1.018),col,mix(tint,.84,art));
+  float al=mix(.66,.97,smoothstep(.15,.92,rim)); al=mix(al,1.,max(ink*.6,smoothstep(.75,1.,lu))); al=mix(al,.95,art);
+  al*=cov; o=vec4(col*al,al)+bg*(1.-al);
+}`;
+const clRot = (ax, an) => { /* column-major, world -> object (so it is the inverse rotation) */
+const l = Math.hypot(ax[0], ax[1], ax[2]), x = ax[0] / l, y = ax[1] / l, z = ax[2] / l, c = Math.cos(an), s = Math.sin(an), t = 1 - c;
+return [[t*x*x+c, t*x*y-s*z, t*x*z+s*y], [t*x*y+s*z, t*y*y+c, t*y*z-s*x], [t*x*z-s*y, t*y*z+s*x, t*z*z+c]];
+};
+const clMul = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0]*b[0][j] + r[1]*b[1][j] + r[2]*b[2][j]));
+const clI = [[1,0,0],[0,1,0],[0,0,1]];
+/* choreography: 9.6 s loop; the logo leaps and lands as a basketball at 1.92 s, then one ball per 1.12 s beat */
+const CL_T = 9.6, CL_HIT = 1.92, CL_BEAT = 1.12, CL_FLOOR = -1.12, CL_CONTACT = 0.14;
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp01(x); return x*x*x*(x*(6*x-15)+10); };
+const ramp = (x) => { x = clamp01(x); return x*x*(3-2*x); };
+const CL_OBJ = [
+{ ext: .741, rest: clI },
+{ ext: .72, apex: .36, rest: clMul(clRot([0,0,1], -.32), clMul(clRot([1,0,0], .30), clRot([0,1,0], -.38))), axis: [1, .12, 0], dir: -1 },
+{ ext: .72, apex: .36, rest: clMul(clRot([0,0,1], .50), clMul(clRot([0,1,0], .62), clRot([1,0,0], .25))), axis: [1, .35, 0], dir: -1 },
+{ ext: .66, apex: .34, rest: clMul(clRot([0,0,1], .40), clMul(clRot([0,1,0], .34), clRot([1,0,0], -.42))), own: [1,0,0], dir: 1 },
+{ ext: .72, apex: .36, rest: clMul(clRot([1,0,0], .20), clRot([0,1,0], .22)), axis: [.45, 1, 0], dir: 1 },
+{ ext: .72, apex: .40, rest: clMul(clRot([0,0,1], -.62), clMul(clRot([0,1,0], .80), clRot([1,0,0], .50))), axis: [1, -.25, 0], dir: 1, spring: 1 },
+{ ext: .50, apex: .02, rest: clMul(clRot([0,0,1], -.10), clRot([1,0,0], .44)), own: [0,1,0], dir: 1, heavy: 1 },
+{ ext: .72, apex: .36, rest: clMul(clRot([0,0,1], .22), clMul(clRot([1,0,0], .42), clRot([0,1,0], -.55))), axis: [1, .55, .15], dir: -1 }
+];
+const clPose = (id, spin) => {
+const o = CL_OBJ[id]; if (!id) return clI;
+const an = spin * 2 * Math.PI * o.dir;
+return o.own ? clMul(o.rest, clRot(o.own, an)) : clMul(clRot(o.axis, an), o.rest);
+};
+const clSpin = (x) => { x = clamp01(x); return smooth(x) - .035 * Math.sin(Math.PI * clamp01(x / .28)) ** 2; };
+const clState = (t) => {
+t = ((t % CL_T) + CL_T) % CL_T;
+let A, B, k, sy = 1, y, spinA = 0, spinB = 0, lift = 0;
+if (t < CL_HIT) { /* logo: rest, compress, launch into the basketball */
+A = 0; B = 1;
+const press = ramp((t - .46) / .30) * (1 - ramp((t - .78) / .14));
+k = smooth((t - .78) / .46);
+const up = .80, e = .741 + (.72 - .741) * k;
+sy = 1 - .15 * press;
+const u = clamp01((t - up) / (CL_HIT - up)), o = CL_OBJ[1];
+const floorY = CL_FLOOR + o.ext, top = .40;
+const uc = .40, yy = u < uc ? top * (1 - (1 - u / uc) ** 2) * (.3 + .7 * ramp(u / uc / .6)) : top + (floorY - top) * ((u - uc) / (1 - uc)) ** 2.1;
+sy += u > 0 ? .06 * Math.sin(Math.PI * clamp01(u / .34)) + .05 * clamp01((u - uc) / (1 - uc)) ** 2 : 0;
+y = yy - e * (1 - sy);
+spinB = clSpin((t - .98) / .72);
+lift = clamp01((yy - floorY) / (top - floorY));
+} else {
+const i = Math.min(6, Math.floor((t - CL_HIT) / CL_BEAT + 1e-6)), tau = t - CL_HIT - i * CL_BEAT;
+A = i + 1; B = i === 6 ? 0 : i + 2;
+const a = CL_OBJ[A], b = CL_OBJ[B];
+k = smooth((tau + .01) / (i === 6 ? .52 : .40));
+const ext = a.ext + (b.ext - a.ext) * k;
+const amp = a.heavy ? .07 : a.spring ? .20 : .15;
+const bump = tau < .06 ? Math.sin(Math.PI / 2 * tau / .06) : tau < .23 ? .5 + .5 * Math.cos(Math.PI * (tau - .06) / .17) : 0;
+const give = (o) => o.heavy ? .02 : .05;
+if (i < 6) {
+const u = clamp01((tau - CL_CONTACT) / (CL_BEAT - CL_CONTACT));
+const h = 1 - Math.abs(2 * u - 1) ** 2.25, H = b.apex - (CL_FLOOR + b.ext);
+const str = give(a) + (give(b) - give(a)) * ramp(tau / .23);
+const ring = tau > CL_CONTACT ? Math.sin((tau - CL_CONTACT) * 19) * Math.exp(-(tau - CL_CONTACT) * 7) * ramp((tau - CL_CONTACT) / .12) * (b.spring ? .085 : b.heavy ? .012 : .035) : 0;
+sy = 1 + str * (2 * u - 1) ** 2 - (amp + .05) * bump + ring;
+y = CL_FLOOR + ext * sy + h * H; lift = h;
+spinB = clSpin((tau - .20) / .78);
+} else { /* volleyball lands and opens back into the logo */
+const s = Math.max(0, tau - CL_CONTACT * .6), from = CL_FLOOR + ext;
+const rise = 1 - Math.exp(-s * 8.2) * (Math.cos(s * 7.4) + 1.05 * Math.sin(s * 7.4));
+const settle = 1 - smooth((tau - .62) / .30);
+sy = 1 + .05 * (1 - ramp(tau / .25)) - (amp + .05) * bump + .045 * Math.sin(clamp01((tau - .14) / .5) * 2 * Math.PI) * (1 - clamp01((tau - .14) / .5));
+y = from + (0 - from) * (1 + (rise - 1) * settle) - ext * (1 - sy) * (1 - ramp(tau / .4));
+lift = clamp01(rise);
+}
+}
+const sx = 1 / Math.sqrt(sy), logoW = A === 0 ? 1 - k : B === 0 ? k : 0;
+return {
+A, B, k, y, S: [sx, sy, sx], RA: clPose(A, spinA), RB: clPose(B, spinB),
+wA: A ? 1 - ramp(k / .64) : 0, wB: B ? ramp((k - .36) / .64) : 0,
+RP: k > 0 && k < 1 ? .020 * Math.sin(Math.PI * k) ** 2 * (A && B ? 1 : .6) : 0,
+art: ramp((logoW - .25) / .70), shadow: (1 - lift) ** 1.6 * (1 - logoW) * .30 + .035 * (1 - logoW), shW: .34 + .30 * lift,
+sweep: -1.8 + 3.6 * ramp((t - 9.0) / .60)
+};
+};
+class CLLoader {
+constructor(canvas, opts) {
+this.c = canvas; this.o = Object.assign({ half: 1.36, tint: .55, shadow: true, cube: 512 }, opts);
+const gl = this.gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false, powerPreference: 'default' });
+if (!gl) throw new Error('WebGL2 unavailable');
+const hf = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+this.half = !!hf; this.cubes = [];
+for (let i = 0; i < 2; i++) this.bake(i);
+this.pg = this.prog(CL_FS);
+this.art = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.art);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([214, 212, 236, 255]));
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+}
+prog(fs) {
+const gl = this.gl, p = gl.createProgram();
+for (const [ty, src] of [[gl.VERTEX_SHADER, CL_VS], [gl.FRAGMENT_SHADER, fs]]) {
+const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+gl.attachShader(p, s);
+}
+gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n))) };
+}
+bake(s) { /* one object's panel lines -> cube map */
+const gl = this.gl, N = s ? this.o.cube : 4, pr = this.bk || (this.bk = this.prog(CL_BAKE)), fb = this.fb || (this.fb = gl.createFramebuffer());
+const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, tx); this.cubes[s] = tx;
+gl.texStorage2D(gl.TEXTURE_CUBE_MAP, Math.log2(N) + 1, this.half ? gl.RGBA16F : gl.RGBA8, N, N);
+gl.useProgram(pr.p); gl.viewport(0, 0, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+if (s) for (let f = 0; f < 6; f++) {
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, tx, 0);
+gl.uniform1i(pr.u('face'), f); gl.uniform1i(pr.u('sport'), s); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+setArt(img) {
+const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.art);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+draw(t) {
+const gl = this.gl, { p, u } = this.pg, s = clState(t), W = this.c.width, o = this.o;
+const m3 = (m) => [m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2], m[2][0], m[2][1], m[2][2]];
+gl.viewport(0, 0, W, this.c.height); gl.useProgram(p);
+gl.uniform1i(u('A'), s.A); gl.uniform1i(u('B'), s.B);
+const f = { K: s.k, RP: s.RP, wA: s.wA, wB: s.wB, px: 2 * o.half / W, HALF: o.half, art: s.art, sweep: s.sweep, shOp: o.shadow ? s.shadow : 0, shW: s.shW, tint: o.tint };
+for (const n in f) gl.uniform1f(u(n), f[n]);
+gl.uniformMatrix3fv(u('RA'), false, m3(s.RA));
+gl.uniformMatrix3fv(u('RB'), false, m3(s.RB));
+gl.uniform3fv(u('S'), s.S); gl.uniform3f(u('C'), 0, s.y, 0);
+gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.cubes[s.A]); gl.uniform1i(u('dA'), 0);
+gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_CUBE_MAP, this.cubes[s.B]); gl.uniform1i(u('dB'), 1);
+gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.art); gl.uniform1i(u('logo'), 2);
+gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+free() { try { const x = this.gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (err) {} }
+}
+
+/* ---- running it ---- */
+let gfx = null, cv = null, glState = reduce ? 'off' : 'wait', next = 0, animAt = 0, prev = 0, slow = 0, n = 0;
+const glOff = () => { glState = 'off'; if (gfx) gfx.free(); gfx = null; if (box) box.classList.remove('gl'); if (cv && cv.parentNode) cv.parentNode.removeChild(cv); cv = null; };
+const startGL = () => {
+if (glState !== 'wait' || finishing || !box || !still) return;
+glState = 'start';
+try {
+cv = document.createElement('canvas');
+const css = box.getBoundingClientRect().width || 300;
+const W = Math.max(240, Math.min(720, Math.round(css * Math.min(window.devicePixelRatio || 1, 3))));
+cv.width = W; cv.height = W;
+cv.setAttribute('aria-hidden', 'true');
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glOff(); });
+box.appendChild(cv);
+/* panel-line maps a little finer than the mark is ever drawn */
+gfx = new CLLoader(cv, { cube: W >= 800 ? 512 : 256 });
+const art = () => { if (!gfx || glState !== 'start') return; gfx.setArt(still); next = gfx.cubes.length; glState = 'bake'; };
+if (still.complete && still.naturalWidth) art();
+else (still.decode ? still.decode() : Promise.reject()).then(art, () => { if (glState === 'start') glOff(); });
+} catch (err) { glOff(); }
+};
+const finish = () => {
+if (finishing) return;
+finishing = true;
+setProgress(1);
+/* the page shows and the screen fades away */
+setTimeout(() => {
+['wheel', 'touchmove', 'keydown'].forEach((t) => window.removeEventListener(t, hold, holdOpt));
+root.classList.remove('cl-ldg');
+if (app) { app.inert = false; app.removeAttribute('aria-busy'); }
+lifted = true;
+waiting.splice(0).forEach((fn) => { try { fn(); } catch (err) {} });
+let gone = false;
+const end = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); if (gfx) gfx.free(); gfx = null; if (ldr.parentNode) ldr.parentNode.removeChild(ldr); };
+/* never seen: the blank screen simply goes, and the page's own entrance plays */
+if (!onAt) { end(); return; }
+ldr.classList.add('out');
+ldr.addEventListener('transitionend', (e) => { if (e.target === ldr) end(); });
+setTimeout(end, reduce ? 400 : 900);
+}, 0);
+};
+const tick = (now) => {
+raf = requestAnimationFrame(tick);
+try {
+if (!finishing) {
+const st = progress(now);
+setProgress(st.p);
+if (!onAt) {
+/* ready inside the first second: no loading screen at all. Still loading after it: the mark fades in */
+if (st.ready || now >= MAX) finish();
+else if (now >= GRACE) { onAt = now; ldr.classList.add('on'); if (!reduce) requestAnimationFrame(() => setTimeout(startGL, 0)); }
+} else {
+const minOk = reduce ? now - onAt >= MIN_CALM : glState === 'run' ? (now - animAt) * SPEED >= MIN_ANIM : glState === 'off' ? now - onAt >= MIN_STILL : false;
+if ((st.ready && minOk) || now >= MAX) finish();
+}
+}
+if (!gfx) return;
+if (glState === 'bake') {
+/* prepare one object per frame with the mark still on screen, then start the clock */
+gfx.draw(0);
+if (box && !box.classList.contains('gl')) box.classList.add('gl');
+if (next < 8) gfx.bake(next++); else { glState = 'run'; animAt = now; }
+return;
+}
+if (glState !== 'run') return;
+gfx.draw((now - animAt) * SPEED / 1000);
+/* keep it fluid on modest GPUs: trade resolution, never timing */
+if (prev && now - prev < 200) { n++; if (now - prev > 22) slow++; }
+prev = now;
+if (n >= 45) { if (slow > 22 && cv && cv.width > 360) { const w = Math.round(cv.width * .75); cv.width = w; cv.height = w; gfx.draw((now - animAt) * SPEED / 1000); } n = slow = 0; }
+} catch (err) { glOff(); }
+};
+raf = requestAnimationFrame(tick);
+/* a backstop: if frames stop coming (a tab in the background), the page still shows */
+setTimeout(() => finish(), Math.max(0, MAX + 1500 - performance.now()));
+})();
+</script>
 <template id="cl-tpl">
 <div style="background: #f5f5f7; color: #1d1d1f; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip">
 
@@ -1475,7 +2038,9 @@ const vh = window.innerHeight || 0;
 els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.setAttribute('data-in', '1'); });
 }, 1500);
 };
-this._rvRaf = requestAnimationFrame(this._reveal);
+/* the hero eases in as the loading screen lifts (straight away if there is none) */
+if (window.__clLdrThen) window.__clLdrThen(() => { if (this._alive()) this._reveal(); });
+else this._rvRaf = requestAnimationFrame(this._reveal);
 this._top = true;
 this._arm = () => {};
 this._show = () => { if (this._alive() && this.state && this.state.navHide) this.setState({ navHide: false }); };
