@@ -30,10 +30,7 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 .cl-fly[data-on]{opacity:1}
 /* the pictures fade out before the foot of the hero, so none is cut off on the way into the next section; the
  * court's corner arcs are drawn on top of that fade */
-.cl-fly::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(84px,14%,150px);z-index:200;pointer-events:none;background:
-radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
-radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
-linear-gradient(to bottom,rgba(245,245,247,0),#f5f5f7 92%)}
+.cl-fly::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(84px,14%,150px);z-index:200;pointer-events:none;background:linear-gradient(to bottom,rgba(245,245,247,0),#f5f5f7 92%)}
 .cl-world{position:absolute;inset:0;display:block}
 .cl-card{position:absolute;display:block;left:50%;top:50%;width:var(--cw,240px);height:var(--ch,180px);margin:calc(var(--ch,180px) / -2) 0 0 calc(var(--cw,240px) / -2);overflow:hidden;border-radius:12px;background:#e6e4f6;opacity:0;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity,filter;z-index:10}
 .cl-card img,.cl-card video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -52,8 +49,9 @@ linear-gradient(to bottom,rgba(245,245,247,0),#f5f5f7 92%)}
 @media (min-width:901px){.cl-h1{font-size:clamp(92px,6.4vw,96px) !important}}
 @media (max-width:700px){
 #top{min-height:min(172vw,780px) !important;padding-bottom:min(30vw,136px) !important}
-.cl-h1{font-size:10.8vw !important;line-height:0.94 !important;gap:0 !important}
-.cl-hero-r{margin-top:0.85em}
+/* phone width: the headline stacks, "Run the league." at the left and "Follow the (game)." below it at the right */
+.cl-h1{font-size:13.4vw !important;line-height:0.94 !important;gap:0 !important}
+.cl-hero-r{flex:1 1 100%;margin-top:0.08em}
 .cl-hero-p{margin-left:8% !important;font-size:22px !important;line-height:1.15 !important;max-width:none !important;flex:1 1 100% !important}
 .cl-hero-p{max-width:84% !important}
 }
@@ -430,7 +428,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 /* Media sidebar: a soccer penalty area */
 .cl-osd.cl-mdd{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200' fill='none' stroke='%23ffffff' stroke-opacity='.2' stroke-width='2'%3E%3Cpath d='M1 199V1h318v198'/%3E%3Cpath d='M40 199V90h240v109'/%3E%3Cpath d='M110 199v-40h100v40'/%3E%3Ccircle cx='160' cy='125' r='2.5'/%3E%3Cpath d='M124.3 90a50 50 0 0 1 71.4 0'/%3E%3Cpath d='M1 187a12 12 0 0 1 12 12M319 187a12 12 0 0 0-12 12'/%3E%3Cpath d='M110 1a50 50 0 0 0 100 0'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 22px bottom 22px;background-size:min(320px,60%) auto}
 /* products wall: a tennis court behind the text */
-.cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158'/%3E%3Cpath d='M1 20h358M1 140h358M180 1v158M90 20v120M270 20v120M90 80h180'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(270px,19%) auto}
+.cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 200' fill='none' stroke='%231d1d1f' stroke-opacity='.14' stroke-width='2'%3E%3Cpath d='M10 4V190H490V4'/%3E%3Cpath d='M56 190V150A194 142 0 0 1 444 150V190'/%3E%3Crect x='190' y='78' width='120' height='112'/%3E%3Cpath d='M190 78A60 60 0 0 1 310 78'/%3E%3Cpath d='M190 78A60 60 0 0 0 310 78' stroke-dasharray='7 7'/%3E%3Cpath d='M222 178H278'/%3E%3Ccircle cx='250' cy='167' r='9'/%3E%3Cpath d='M190 112h-8M190 134h-8M190 156h-8M310 112h8M310 134h8M310 156h8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(300px,21%) auto}
 /* league channel: a baseball diamond */
 #channel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Cpath d='M150 225 0 75a212 212 0 0 1 300 0z'/%3E%3Cpath d='M150 225l55-55-55-55-55 55z'/%3E%3Ccircle cx='150' cy='170' r='9'/%3E%3Cpath d='M80 155a99 99 0 0 1 140 0'/%3E%3Ccircle cx='150' cy='225' r='13'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left clamp(16px,6vw,96px) top clamp(390px,37vw,520px);background-size:min(300px,60%) auto}
 /* how it works: a hockey rink at the foot */
@@ -497,6 +495,41 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 @media (min-width:901px){
 .cl-ch-tiles{grid-template-columns:repeat(auto-fit,minmax(clamp(120px,(510px - 100%) * 999,50% - 5px),1fr))}
 }
+/* phone width: the bar shows the logo mark, a Sign in button and a round menu button */
+.cl-nav-si{display:none}
+@media (max-width:700px){
+.cl-nav{padding:8px 8px 8px 16px !important;gap:4px 8px !important}
+.cl-nav > a:first-child img + img{display:none}
+.cl-nav > a:first-child img{height:30px !important}
+.cl-nav-si{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-left:auto;padding:0 20px;border-radius:999px;background:#17141d;color:#f5f5f7;font-size:16px;font-weight:600;box-sizing:border-box;transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}
+.cl-nav-si:active{transform:scale(.96)}
+.cl-nav .cl-toggle{position:relative;flex:none;box-sizing:border-box;width:44px;height:44px !important;min-height:0 !important;margin-left:0 !important;padding:0 !important;border:1px solid rgba(23,20,29,.14) !important;border-radius:50%;background:rgba(255,255,255,.75) !important;font-size:0 !important}
+.cl-nav .cl-toggle::before,.cl-nav .cl-toggle::after{content:"";position:absolute;left:13px;right:13px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:#17141d;transition:transform .2s ease}
+.cl-nav .cl-toggle::before{transform:translateY(-4px)}
+.cl-nav .cl-toggle::after{transform:translateY(4px)}
+.cl-nav.open .cl-toggle::before{transform:rotate(45deg)}
+.cl-nav.open .cl-toggle::after{transform:rotate(-45deg)}
+.cl-nav.open .cl-actions > a.nl{display:none}
+}
+/* nav links: a band of colour sweeps across the text. The picture is 2.34x the link's width: end colour, the band, start colour; sliding it right to left carries the band across */
+@keyframes cl-dia{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes cl-dia-loop{0%{background-position:100% 0}58%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){
+.cl-nav a.nl{--dia-from:#6e6c75;--dia-to:#17141d}
+.cl-nav a.nl.on{--dia-from:#17141d}
+.cl-nav.open a.nl{--dia-to:var(--dia-from)}
+}
+@media (min-width:1280px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+.cl-nav a.nl:hover{background:linear-gradient(90deg,var(--dia-to) 42.74%,#c679c4 42.74%,#fa3d1d 46.37%,#ffb005 50%,#e1e1fe 53.63%,#0358f7 57.26%,var(--dia-from) 57.26%) 100% 0 / 234% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cl-dia 1.1s cubic-bezier(.65,0,.35,1) both}
+}
+@media (max-width:1279px) and (prefers-reduced-motion:no-preference){
+.cl-nav.open a.nl{background:linear-gradient(90deg,var(--dia-to) 42.74%,#c679c4 42.74%,#fa3d1d 46.37%,#ffb005 50%,#e1e1fe 53.63%,#0358f7 57.26%,var(--dia-from) 57.26%) 100% 0 / 234% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cl-dia-loop 2.6s cubic-bezier(.65,0,.35,1) infinite both}
+.cl-nav.open .cl-links a.nl:nth-child(2){animation-delay:.14s}
+.cl-nav.open .cl-links a.nl:nth-child(3){animation-delay:.28s}
+.cl-nav.open .cl-links a.nl:nth-child(4){animation-delay:.42s}
+.cl-nav.open .cl-links a.nl:nth-child(5){animation-delay:.56s}
+.cl-nav.open .cl-actions a.nl{animation-delay:.7s}
+}
 </style>
 </head>
 <body>
@@ -510,6 +543,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 <img src="assets/756760270d40f7bf8f564673eb55b8c1.png" alt="" style="height: 26px; width: auto">
 <img src="assets/987ddb4eed8e753ed705bce3729132f7.png" alt="Corner League" style="height: 34px; width: auto">
 </a>
+<a class="cl-nav-si" href="https://qa.admin.cornerleague.com/sign-in">Sign in <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
 <button type="button" class="nl cl-toggle" aria-expanded="{{menuExpanded}}" aria-controls="cl-menu" onClick="{{toggleMenu}}" style="background: none; border: 0; margin: 0; cursor: pointer">{{menuLabel}}</button>
 <div id="cl-menu" class="cl-links" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px">
 <a href="https://qa.admin.cornerleague.com/" class="nl" target="_blank" rel="noopener">Corner League OS</a>
@@ -1008,22 +1042,26 @@ const W = fr.width, H = fr.height;
  * the foot of the hero. Positions are measured at rest, with those moves taken off. */
 const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
 const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
+if (lS) lS.style.transform = '';
 if (rS) rS.style.transform = '';
-if (para) para.style.transform = '';
+if (para) { para.style.transform = ''; para.style.transformOrigin = '50% 50%'; }
 moveKey = '';
-const sec = host.getBoundingClientRect();
-let off = 0;
+const sec = host.getBoundingClientRect(), vwN = window.innerWidth || W;
+/* how far each half of the headline has to travel to leave its side of the screen, and where the small text
+ * ends up (centred, and as large as fits) as the hero scrolls away */
+let off = 0, lx = 0, rxo = 0;
 if (lS && rS && lS !== rS) {
 const a1 = lS.getBoundingClientRect(), b1 = rS.getBoundingClientRect();
 if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) off = b1.top - a1.top;
+lx = a1.right + 24; rxo = vwN - b1.left + 24;
 }
-let dyP = 0;
-if (para) { const q = para.getBoundingClientRect(); dyP = Math.max(q.top, sec.bottom - 20 - q.height) - q.top; }
+let dyP = 0, pdx = 0, ps = 1;
+if (para) { const q = para.getBoundingClientRect(); dyP = Math.max(q.top, sec.bottom - 20 - q.height) - q.top; pdx = vwN / 2 - (q.left + q.width / 2); ps = clamp(1, (vwN - 32) / Math.max(1, q.width), 1.5); }
 /* picture size and spread, as in the closing scene; the flight is centred on the hero itself, not on the strip
  * of the field that runs up behind the header */
 const m = W < 700;
 const pw = m ? clamp(118, W * 0.34, 170) : clamp(170, W * 0.165, 290);
-return { pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para };
+return { pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para, lS, lx, rxo, pdx, ps, sh: sec.height };
 };
 let fitOn = false, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
 const relayout = (force) => {
@@ -1050,16 +1088,18 @@ els.forEach((el, i) => { el.style.display = i < lay.n ? '' : 'none'; });
 if (reduce && els.length === N) draw();
 };
 let fc = 0, T = 0.18, cx = 0, cy = 0, tx = 0, ty = 0, boost = 0, last = performance.now(), down = null, on = true, away = false;
+/* how far the hero has scrolled away, 0 at the top of the page to 1: the pictures thin out with it */
+let sOut = 0;
 const hush = () => { els.forEach((el) => { if (el._v && el._p) { el._p = false; try { el._v.pause(); } catch (err) {} } }); };
 const draw = () => {
-const n = lay.n;
+const n = lay.n, keep = (1 - sOut) * n;
 for (let i = 0; i < n; i++) {
 const el = els[i];
 const f = ((T + i / n) % 1) * (reduce ? 0.7 : 1);
 const z = ZF + f * RANGE;
 const x = Math.cos(ANG[i]) * lay.rx * OUT[i], y = Math.sin(ANG[i]) * lay.ry * OUT[i];
 el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
-const op = f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1);
+const op = (f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1)) * clamp(0, keep - i, 1);
 const o2 = Math.round(op * 50) / 50;
 if (o2 !== el._op) { el._op = o2; el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2); }
 /* soft far away, sharp in the middle of its flight, blurred and split into colour as it flies past */
@@ -1110,11 +1150,19 @@ if (el._v && !el._w) { el._w = true; el._v.muted = true; el._v.loop = true; el._
 if (els.length !== N) { miss++; if (miss % 180 === 90) this.setState({ heroTiles: media }); }
 }
 /* headline row and small text moved into place (re-applied after each layout) */
-const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2);
+/* Leaving the hero, in step with the scroll: the two halves of the headline slide off their own sides of the
+ * screen, the pictures thin out until none are left, and the small text rises to the middle and grows. It all
+ * runs back as you scroll up, and stays off with reduced motion. */
+const sY = reduce ? 0 : Math.min(Math.max(0, window.scrollY || 0), lay.sh);
+const s1 = clamp(0, sY / (lay.sh * 0.38), 1), s2l = clamp(0, sY / (lay.sh * 0.6), 1), s2 = s2l * s2l * (3 - 2 * s2l);
+/* the pictures are all gone by the time the small text reaches the middle of the screen, so it has the stage to itself */
+sOut = clamp(0, sY / (lay.sh * 0.4), 1);
+const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2) + '|' + Math.round(sY);
 if (mk !== moveKey) {
 moveKey = mk;
-if (lay.rS) lay.rS.style.transform = lay.off ? 'translateY(' + (-lay.off).toFixed(2) + 'px)' : '';
-if (lay.para) lay.para.style.transform = lay.dyP ? 'translateY(' + lay.dyP.toFixed(2) + 'px)' : '';
+if (lay.lS && lay.lS !== lay.rS) lay.lS.style.transform = s1 ? 'translate3d(' + (-s1 * lay.lx).toFixed(1) + 'px,0,0)' : '';
+if (lay.rS) lay.rS.style.transform = s1 ? 'translate3d(' + (s1 * lay.rxo).toFixed(1) + 'px,' + (-lay.off).toFixed(2) + 'px,0)' : (lay.off ? 'translateY(' + (-lay.off).toFixed(2) + 'px)' : '');
+if (lay.para) lay.para.style.transform = s2 ? 'translate3d(' + (s2 * lay.pdx).toFixed(1) + 'px,' + (lay.dyP - s2 * lay.sh * 0.1).toFixed(2) + 'px,0) scale(' + (1 + s2 * (lay.ps - 1)).toFixed(4) + ')' : (lay.dyP ? 'translateY(' + lay.dyP.toFixed(2) + 'px)' : '');
 }
 const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
 const gone = hr.bottom < -40 || hr.top > vhN + 40;
@@ -1131,7 +1179,7 @@ for (let i = 0; i < N; i++) {
 const el = els[i];
 if (!el._v || el._bad) continue;
 /* the clips in flight play; the rest stay paused */
-const want = !reduce && i < lay.n;
+const want = !reduce && i < lay.n && i < (1 - sOut) * lay.n;
 if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
 else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
