@@ -32,11 +32,16 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 .cl-card{position:absolute;display:block;width:var(--cw,160px);height:var(--ch,120px);left:calc(var(--cw,160px) / -2);top:calc(var(--ch,120px) / -2);overflow:hidden;border-radius:10px;background:#e6e4f6;backface-visibility:visible;-webkit-backface-visibility:visible;will-change:transform;visibility:hidden}
 .cl-card.cl-back img,.cl-card.cl-back video{transform:scaleX(-1)}
 .cl-card img,.cl-card video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* a closer look at one globe picture: beside the globe on hover (under the header), or over the whole page after a tap */
+.cl-zoom{position:fixed;left:0;top:0;z-index:40;width:var(--zw,360px);aspect-ratio:4 / 3;border-radius:14px;overflow:hidden;background:#e6e4f6;box-shadow:0 24px 60px rgba(16,14,40,.28),0 4px 14px rgba(16,14,40,.16);pointer-events:none;transform-origin:0 0;opacity:0;visibility:hidden}
+.cl-zoom.on{opacity:1;visibility:visible}
+.cl-zoom.cl-zoom-tap{z-index:91;pointer-events:auto}
+.cl-zoom img,.cl-zoom video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.cl-zoom-bg{position:fixed;inset:0;z-index:90;background:rgba(12,11,28,.55);touch-action:none;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
+.cl-zoom-bg.on{opacity:1;visibility:visible;transition:opacity .2s ease}
 #top{isolation:isolate;background:#f5f5f7}
-#cl-stick.pinned{height:calc(var(--clHero,720px) + var(--clPin,0px) + var(--clScat,0px))}
-#cl-stick.pinned #top{position:sticky !important;top:var(--clHh,88px);height:var(--clHero,720px);min-height:0 !important}
-#cl-stick.done{height:calc(var(--clHero,720px) + var(--clScat,0px))}
-#cl-stick.done #top{position:sticky !important;top:var(--clHh,88px);height:var(--clHero,720px);min-height:0 !important}
+/* the hero fills the screen under the header (set by the script; without it the hero keeps its own minimum height) */
+#cl-stick.fit #top{height:var(--clHero,720px);min-height:0 !important}
 .cl-over{position:relative;z-index:1;pointer-events:none;mix-blend-mode:difference}
 @media (max-width:900px){.cl-hero-x{display:none !important}}
 @media (min-width:901px){.cl-h1{font-size:clamp(46px,6.4vw,96px) !important}}
@@ -105,20 +110,6 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 }
 @media (prefers-reduced-motion:reduce){.cl-pr-w > span,.cl-pr-fx{transition:none !important}}
 #cl-stick{position:relative;z-index:2}
-.cl-big{position:absolute !important;left:0;top:0;margin:0;width:10px;font-size:40px;font-weight:500;line-height:1.02;letter-spacing:-.035em;color:#f5f5f7;visibility:hidden;transition:visibility 0s linear .32s}
-.cl-txout .cl-big{visibility:visible;transition-delay:0s}
-.cl-big .cl-bs{display:block}
-.cl-bw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .14em;margin:0 -.03em -.14em}
-.cl-bw > span{display:inline-block;translate:0 115%;transition:translate .3s cubic-bezier(.45,0,.8,.3)}
-.cl-txout .cl-bw > span{translate:0 0;transition:translate .8s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
-/* the headline and small text step aside for the large text, and glide back when you scroll up */
-h1.cl-h1{transition:opacity .55s ease .1s,translate .8s cubic-bezier(.2,.7,.2,1) .1s}
-.cl-txout h1.cl-h1{opacity:0;translate:0 -24px;transition:opacity .45s ease,translate .55s ease}
-.cl-hero-p{transition:opacity .55s ease .2s,translate .8s cubic-bezier(.2,.7,.2,1) .2s}
-.cl-txout .cl-hero-p{opacity:0;translate:0 -28px;transition:opacity .4s ease,translate .5s ease}
-@media (prefers-reduced-motion:reduce){.cl-bw > span,h1.cl-h1,.cl-hero-p{transition-duration:.01s !important;transition-delay:0s !important}}
-/* once the hero script runs, the swap between headline and large text follows the scroll position frame by frame */
-.cl-hsl h1.cl-h1,.cl-hsl .cl-hero-p,.cl-hsl .cl-bw > span,.cl-hsl .cl-big{transition:none !important}
 /* OS details sidebar */
 button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
 .cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
@@ -464,7 +455,6 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 
 </div>
 </div>
-<p class="cl-over cl-big" aria-hidden="true" data-cl-safe="1"><span class="cl-bs"><span class="cl-bw"><span>Everything</span></span> <span class="cl-bw"><span>sports</span></span> <span class="cl-bw"><span>organizers</span></span> <span class="cl-bw"><span>need</span></span> <span class="cl-bw"><span>to</span></span> <span class="cl-bw"><span>run</span></span> <span class="cl-bw"><span>their</span></span> <span class="cl-bw"><span>league.</span></span></span> <span class="cl-bs"><span class="cl-bw"><span>Everything</span></span> <span class="cl-bw"><span>their</span></span> <span class="cl-bw"><span>audiences</span></span> <span class="cl-bw"><span>need</span></span> <span class="cl-bw"><span>to</span></span> <span class="cl-bw"><span>follow</span></span> <span class="cl-bw"><span>it.</span></span></span></p>
 </section>
 </div>
 
@@ -893,11 +883,11 @@ w.off = () => io.disconnect();
 return w;
 }
 _heroInit() {
-/* Hero tile field. Opening state: tiles on the inside of a slowly turning sphere,
- * adapted from the "Closing scene" of the Marquee portfolio by Andrii Boichuk.
+/* Hero tile field: the tiles sit on a slowly turning globe of rings between the headline and the small text. It can
+ * be dragged round; scrolling simply moves the page past it.
+ * Tile sizing adapted from the "Closing scene" of the Marquee portfolio by Andrii Boichuk.
  * (c) 2026 Andrii Boichuk · https://aboichuk.com · Code: MIT License, keep this notice
- * (https://aboichuk.com/privacy/#license) · ref ab-fbf82ebd
- * Scrolling flies the same tiles into a globe of rings while the hero stays pinned; once formed, the globe stays. */
+ * (https://aboichuk.com/privacy/#license) · ref ab-fbf82ebd */
 let field = document.getElementById('cl-globe');
 let pin = document.getElementById('cl-stick');
 if (!field) return;
@@ -907,11 +897,9 @@ const tok = {};
 if (window.__clHeroStop) { try { window.__clHeroStop(); } catch (err) {} }
 window.__clHeroTok = tok;
 const alive = () => window.__clHeroTok === tok && (!this._alive || this._alive());
-const RAD = Math.PI / 180, TAU = Math.PI * 2;
+const RAD = Math.PI / 180;
 const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const t = clamp(0, (v - a) / (b - a), 1); return t * t * (3 - 2 * t); };
-const wrapPi = (v) => { v = v % TAU; if (v > Math.PI) v -= TAU; if (v < -Math.PI) v += TAU; return v; };
-const ROWS = 9, FOV = 58, FILL = 0.9, GAP = 0.65, SPEED = 1.3, TILT = -10 * RAD;
+const ROWS = 9, FOV = 58, FILL = 0.9, SPEED = 1.3, TILT = -10 * RAD;
 const RINGS = [[-68, 4], [-41, 9], [-13.5, 12], [13.5, 12], [41, 9], [68, 4]];
 const G = [];
 RINGS.forEach((rg, ri) => { for (let q = 0; q < rg[1]; q++) G.push({ lat: rg[0] * RAD, lon: ((360 / rg[1]) * q + (ri % 2 ? 180 / rg[1] : 0)) * RAD, ri: ri }); });
@@ -939,10 +927,10 @@ for (let i = 0; i < N; i++) cm.push(mp[(i * 7) % N]);
 const tiles = cm.map((k) => media[k]);
 this.setState({ heroTiles: tiles });
 const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lay = null, els = [], miss = 0, moveKey = '', txKey = '';
+let lay = null, els = [], miss = 0, moveKey = '';
 const layout = (fr) => {
 const W = fr.width, H = fr.height;
-/* opening field: a chessboard of cells on a sphere around the camera */
+/* the size each tile is drawn at; it is then scaled to the globe, so its corners and pictures keep their proportions */
 const F = Math.max(W, H * 1.2, 560) / 2 / Math.tan(clamp(25, FOV, 65) * RAD);
 const span = 2 * Math.atan(Math.sqrt(W * H) / 2 / F);
 const l = clamp(0.7, Math.sqrt(W * H) / 1138, 1);
@@ -953,121 +941,33 @@ const big = F * d * c > 0.75 * pp;
 const m = big ? Math.max(d, Math.atan((pp / 2) / F)) : d;
 const h = big ? Math.min(0.6 * pp, F * m * c) : F * m * c;
 const w = (h * 4) / 3;
-/* tiles sit in rows on the inside of the sphere, every other cell filled like a chessboard, with the same
- * gutter between rows as between neighbours, so no two tiles ever touch as the sphere turns */
-const aH = h / F, aW = w / F;
-const th = Math.atan((W / 2) / F);
-const seen = (la) => F * Math.tan(Math.max(0, Math.abs(la) - aH / 2)) < H / 2 + 24;
-const grid = (gm) => {
-const gap = aH * GAP * gm, py = aH + gap, px = 2 * (aW + gap);
-const J = Math.max(1, Math.floor((Math.PI / 2 - aH) / py));
-const out = [];
-for (let a = 0; a <= J; a++) {
-const sides = a ? [1, -1] : [1];
-for (let s2 = 0; s2 < sides.length; s2++) {
-const j = a * sides[s2], la = j * py;
-const ce = Math.cos(Math.min(Math.abs(la) + aH / 2, Math.PI / 2 - 0.01));
-const fit = Math.floor((TAU * ce) / (aW + gap));
-const n = Math.max(1, Math.min(fit, Math.round((TAU * Math.cos(la)) / px)));
-const st = Math.abs(j) % 2 ? 0.5 : 0;
-const hw = Math.atan((w / 2) / (F * Math.max(0.12, ce)));
-for (let q = 0; q < n; q++) out.push({ lat: la, lon: (q + st) * (TAU / n), hw });
-}
-}
-return out;
-};
-/* Copies of the same picture must never be on screen together: around the turn they sit further apart than the
- * width of the view plus both tiles. Cells are filled in order round the sphere, each with the picture seen longest ago. */
-const place = (vs) => {
-const order = vs.map((x, k) => k).sort((p, q) => vs[p].lon - vs[q].lon);
-for (let off = 0; off < order.length; off++) {
-const used = media.map(() => []), pick = [];
-let ok = true;
-for (let r = 0; r < order.length && ok; r++) {
-const k = order[(r + off) % order.length], c = vs[k];
-let best = -1, far = -1;
-for (let mI = 0; mI < K; mI++) {
-const u = used[mI];
-if (u.length >= cnt[mI]) continue;
-let near = 1e9;
-for (let x = 0; x < u.length; x++) {
-const dd = Math.abs(wrapPi(c.lon - u[x].lon));
-if (dd < 2 * th + c.hw + u[x].hw + 5 * RAD) { near = -1; break; }
-near = Math.min(near, dd);
-}
-if (near > far) { far = near; best = mI; }
-}
-if (best < 0) ok = false; else { used[best].push(c); pick[k] = best; }
-}
-if (ok) return pick;
-}
-return null;
-};
-let slots = [], vis = [], pick = null;
-for (let gm = 1, tries = 0; tries < 16 && !pick; tries++, gm *= 1.07) {
-slots = grid(gm);
-vis = slots.filter((c) => seen(c.lat));
-if (vis.length <= N) pick = place(vis);
-}
-const pool = media.map(() => []);
-for (let i = 0; i < N; i++) pool[cm[i]].push(i);
-const take = (mI) => { if (pool[mI] && pool[mI].length) return pool[mI].pop(); let b = 0; for (let k = 1; k < K; k++) if (pool[k].length > pool[b].length) b = k; return pool[b].pop(); };
-const M = slots.length, lat = new Array(N), lon = new Array(N), hid = new Array(N);
-vis.forEach((c, k) => { const i = take(pick ? pick[k] : k % K); if (i === undefined) return; lat[i] = c.lat; lon[i] = c.lon; hid[i] = false; });
-/* the rest go to rows that never come into view, and any still without a cell wait out of sight above or below
- * the screen; they only join when the globe forms */
-const rest = [];
-pool.forEach((p) => p.forEach((i) => rest.push(i)));
-const other = slots.filter((c) => !seen(c.lat));
-rest.forEach((i, r) => {
-if (r < other.length) { lat[i] = other[r].lat; lon[i] = other[r].lon; hid[i] = false; }
-else { const k = r - other.length; lat[i] = (k % 2 ? -1 : 1) * 80 * RAD; lon[i] = (((k * 0.618034) % 1) - 0.5) * 2; hid[i] = true; }
-});
-/* globe: the reference's size (a share of the screen). As it forms, the headline closes into one row
- * ("Follow the (game)." rises level with "Run the league.") and the small text drops to the foot of the hero,
- * so the globe sits between them. Positions are measured at rest, with those moves taken off. */
+/* The headline closes into one row ("Follow the (game)." level with "Run the league.") and the small text sits at
+ * the foot of the hero, so the globe sits between them. Positions are measured at rest, with those moves taken off. */
 const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
 const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
 if (rS) rS.style.transform = '';
 if (lS && lS !== rS) lS.style.transform = '';
 if (h1) h1.style.transform = '';
 if (para) para.style.transform = '';
-moveKey = ''; txKey = '';
+moveKey = '';
 const sec = host.getBoundingClientRect();
 const cy = fr.top + H / 2;
 const vw = window.innerWidth || W, vh = window.innerHeight || H;
 const mob = vw < 640;
 let R = Math.min(vw * (mob ? 0.43 : 0.27), vh * (mob ? 0.3 : 0.36));
 const P = Math.max(900, Math.min(vw, vh) * 2.2);
-let off = 0, gx = 0, hs = 1, dxL = 0, dxR = 0, dyR = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
+let off = 0, gx = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
 if (lS && rS && lS !== rS) {
 const a1 = lS.getBoundingClientRect(), b1 = rS.getBoundingClientRect();
 if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) { off = b1.top - a1.top; hB = Math.max(a1.bottom, b1.bottom - off); }
 /* desktop: the globe sits in the middle of the space between the two headline blocks */
-if (vw > 900 && b1.left >= a1.right + 4) {
-gx = (a1.right + b1.left) / 2 - (fr.left + W / 2);
-/* before the globe forms the headline is larger (the size the CSS gives it at rest is the formed size) and
- * its two halves sit a little closer together; scrolling the globe into shape eases it to its rest place */
-hs = Math.min(112, vw * 0.076) / Math.min(96, vw * 0.064);
-const gap = b1.left - a1.right - (a1.width + b1.width) * (hs - 1);
-const inw = Math.max(0, Math.min(vw * 0.06, (gap - vw * 0.12) / 2));
-dxL = inw; dxR = inw;
-lS.style.transformOrigin = '0 0';
-rS.style.transformOrigin = '100% 0';
-} else if (vw <= 700) {
-/* phones: the headline also opens larger before the globe forms, then eases to its rest size; the right half
- * steps down by what the left half grows so the two stay clear of each other */
-hs = 1.15;
-dyR = a1.height * (hs - 1);
-lS.style.transformOrigin = '0 0';
-rS.style.transformOrigin = '100% 0';
-}
+if (vw > 900 && b1.left >= a1.right + 4) gx = (a1.right + b1.left) / 2 - (fr.left + W / 2);
 }
 let pTop = sec.bottom, dyP = 0;
 if (para) { const q = para.getBoundingClientRect(); const pe = Math.max(q.top, sec.bottom - 20 - q.height); dyP = pe - q.top; pTop = pe; }
-/* the formed globe stands about 1.03 radii above and below its centre; it keeps clear of the small text, and
- * where the screen is too short for headline, globe and text in a stack it rises behind the headline row and,
- * only if it must, gets a little smaller */
+/* the globe stands about 1.03 radii above and below its centre; it keeps clear of the small text, and where the
+ * screen is too short for headline, globe and text in a stack it rises behind the headline row and, only if it
+ * must, gets a little smaller */
 const KG = 1.04, GG = 16;
 let cyG;
 if (pTop - GG - (hB + GG) >= 2 * KG * R) cyG = (hB + pTop) / 2;
@@ -1076,73 +976,21 @@ const gb = pTop - GG, lim = sec.top + 6;
 if (gb - 2 * KG * R < lim) R = Math.max(60, (gb - lim) / (2 * KG));
 cyG = gb - KG * R;
 }
-/* the large version of the small text, shown while the globe scatters: each sentence starts its own line,
- * as large as fits in the space under the headline and never wider than the screen */
-const bigEl = host.querySelector('.cl-big');
-let bigW = [];
-if (bigEl) {
-const regTop = hB - sec.top + Math.max(20, vh * 0.04);
-const regH = Math.max(120, sec.height - Math.max(24, vh * 0.05) - regTop);
-const bw = Math.min(vw * (mob ? 0.88 : 0.86), 1280);
-bigEl.style.width = bw + 'px';
-let Fb = Math.min(mob ? 54 : 112, vw * (mob ? 0.13 : 0.075)), bh = 0, used = 0;
-const parts = Array.prototype.slice.call(bigEl.querySelectorAll('.cl-bw'));
-for (let k = 0; k < 18; k++) {
-bigEl.style.fontSize = Fb + 'px';
-const c0 = bigEl.getBoundingClientRect();
-bh = c0.height; used = 0;
-parts.forEach((x) => { const q = x.getBoundingClientRect(); used = Math.max(used, q.right - c0.left); });
-if (bh <= regH || Fb <= 20) break;
-Fb *= 0.94;
-}
-bigEl.style.left = Math.round((sec.width - used) / 2) + 'px';
-bigEl.style.top = Math.round(regTop + Math.max(0, (regH - bh) / 2)) + 'px';
-bigW = parts.map((x) => x.firstElementChild).filter(Boolean);
-bigW.forEach((x, i) => x.style.setProperty('--d', (i * 0.05).toFixed(2) + 's'));
-}
-return { F, w, h, W, H, lat, lon, hid, R, P, gx, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, lS, hs, dxL, dxR, dyR, para, big: bigEl, bigW, h1 };
+return { w, h, R, P, gx, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, para };
 };
-const visA = (o, lat, lon) => {
-if (Math.abs(lon) > 1.45) return 0;
-const F = o.F, w = o.w, h = o.h, W = o.W, H = o.H;
-const cl = Math.cos(lat), sl = Math.sin(lat), co = Math.cos(lon), so = Math.sin(lon);
-const ctr = [F * cl * so, F * sl, F * cl * co];
-const ex = [co, 0, -so], ey = [-sl * so, cl, -sl * co];
-let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-const cs = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-for (let q = 0; q < 4; q++) {
-const a = cs[q][0], b = cs[q][1];
-const z = ctr[2] + (a * w * ex[2] + b * h * ey[2]) / 2;
-if (z < 0.15 * F) return 0;
-const x = (F * (ctr[0] + (a * w * ex[0] + b * h * ey[0]) / 2)) / z;
-const y = (-F * (ctr[1] + (a * w * ex[1] + b * h * ey[1]) / 2)) / z;
-if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-}
-if (x0 > W / 2 || x1 < -W / 2 || y0 > H / 2 || y1 < -H / 2) return 0;
-const facing = cl * co - (w * Math.abs(so) + h * Math.abs(sl * co)) / 2 / F;
-return facing < 0.15 ? 0 : 1;
-};
-let canNow = false, oS = 0, pinS = 0, yPrev = null, dAcc = 0;
-let locked = false, pinOn = false, pinD = 0, hh = 88, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
+let fitOn = false, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
 const relayout = (force) => {
 if (!alive()) return;
 const vw = window.innerWidth || 0, vh = window.innerHeight || 0;
-const can = !!pin && !reduce && vh >= 560 && vh <= 2600;
-canNow = can;
-if (can && (!pinOn || vw !== lastVw || Math.abs(vh - lastVh) > 120)) {
+const can = !!pin && vh >= 560 && vh <= 2600;
+if (can && (!fitOn || vw !== lastVw || Math.abs(vh - lastVh) > 120)) {
 /* small height changes (a phone's toolbar sliding away) are ignored so the hero doesn't jump */
 lastVh = vh; lastVw = vw;
 const hd = document.querySelector('header');
-hh = hd ? hd.offsetHeight : 88;
-pinD = Math.round(Math.min(vh * 1.5, 1500));
-pin.style.setProperty('--clHh', hh + 'px');
+const hh = hd ? hd.offsetHeight : 88;
 pin.style.setProperty('--clHero', Math.max(vh - hh, 440) + 'px');
-pin.style.setProperty('--clPin', pinD + 'px');
-pinS = Math.round(Math.min(vh * 0.95, 950));
-pin.style.setProperty('--clScat', pinS + 'px');
 }
-if (pin && !locked && can !== pinOn) { pinOn = can; pin.classList.toggle('pinned', can); }
-if (locked && pin && vw !== lastVw) { lastVw = vw; pin.style.setProperty('--clHero', Math.max(vh - hh, 440) + 'px'); pinS = Math.round(Math.min(vh * 0.95, 950)); pin.style.setProperty('--clScat', pinS + 'px'); }
+if (pin && can !== fitOn) { fitOn = can; pin.classList.toggle('fit', can); }
 const r = field.getBoundingClientRect();
 if (r.width < 10 || r.height < 10) return;
 if (!force && lay && Math.abs(r.width - lastW) < 1 && Math.abs(r.height - lastH) < 1) return;
@@ -1152,31 +1000,8 @@ field.style.setProperty('--cw', lay.w + 'px');
 field.style.setProperty('--ch', lay.h + 'px');
 field.setAttribute('data-on', '1');
 };
-const Dv = [];
-for (let i = 0; i < N; i++) Dv.push(0);
-let rotA = 0, rotG = 0, tPrev = 0, dragPrev = 0, needD = true, base0 = 0;
-const lock = () => { if (!locked) { locked = true; prog = 1; } };
-/* Once the globe is locked, the pinned stretch is collapsed so scrolling back up isn't a dead zone.
- * It waits until scrolling has stopped, then removes the stretch and shifts the scroll position by the
- * same amount, so nothing on screen moves and no scroll in progress is interrupted. */
-let lastScroll = performance.now();
-const onScrollAny = () => { lastScroll = performance.now(); };
-const unpin = () => {
-if (!pin || !pinOn) return;
-const heroEl = document.getElementById('top');
-const before = heroEl ? heroEl.getBoundingClientRect().top : 0, pinTop = pin.getBoundingClientRect().top;
-const root = document.documentElement;
-const prevSB = root.style.scrollBehavior;
-try { root.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; root.style.scrollBehavior = 'auto'; } catch (err) {}
-pinOn = false;
-pin.classList.remove('pinned');
-pin.classList.add('done');
-const d = -Math.min(Math.max(0, before - pinTop), pinD);
-window.__clAdj = performance.now();
-if (Math.abs(d) > 0.5) { try { window.scrollBy({ top: d, left: 0, behavior: 'instant' }); } catch (err) { window.scrollBy(0, d); } }
-requestAnimationFrame(() => { try { root.style.scrollBehavior = prevSB; } catch (err) {} });
-};
-let fc = 0, t = 0, drag = 0, vel = 0, push = 0, rate = reduce ? 1 : 2.5, last = performance.now(), down = null, on = true, prog = 0, eNow = 0, away = false;
+let fc = 0, t = 0, drag = 0, vel = 0, push = 0, rate = reduce ? 1 : 2.5, last = performance.now(), down = null, on = true, away = false;
+let rot = 0, tPrev = 0, dragPrev = 0;
 const hush = () => { els.forEach((el) => { if (el._v && el._p) { el._p = false; try { el._v.pause(); } catch (err) {} } }); };
 const frame = (now) => {
 this._heroRaf = 0;
@@ -1195,7 +1020,7 @@ field.addEventListener('pointerdown', onDown);
 if (ro) { ro.disconnect(); ro.observe(field); }
 relayout(true);
 }
-if (pin && !pin.isConnected) { pin = document.getElementById('cl-stick'); if (pin) { pin.classList.toggle('pinned', pinOn); pin.classList.toggle('done', locked && !pinOn); } }
+if (pin && !pin.isConnected) { pin = document.getElementById('cl-stick'); if (pin) pin.classList.toggle('fit', fitOn); }
 for (let k = 0; k < all.length; k++) if (all[k] !== field && all[k].style.display !== 'none') all[k].style.display = 'none';
 }
 const dt = Math.min(0.034, (now - last) / 1000);
@@ -1210,144 +1035,51 @@ if (el._v && !el._w) { el._w = true; el._v.muted = true; el._v.loop = true; el._
 });
 if (els.length !== N) { miss++; if (miss % 180 === 90) this.setState({ heroTiles: tiles }); }
 }
-let target = locked ? 1 : 0;
-if (!locked && pinOn && pinD > 0) target = clamp(0, (hh - pin.getBoundingClientRect().top) / pinD, 1);
-if (!locked && target >= 1) lock();
-if (locked && pinOn && !down && performance.now() - lastScroll > 220) unpin();
-/* Leaving the hero: once the globe has formed, scrolling on holds it still on screen while its tiles burst
- * outward and fly past you, and the small text rises up and out faster than the page. Scrolling back
- * brings them home. */
-const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
-/* eased toward the scroll position, so the text glides back into place however fast you scroll back up */
-let oT = 0;
-if (locked && pin && pinS > 0 && !reduce && (pinOn || pin.classList.contains('done'))) {
-const u = hh - pin.getBoundingClientRect().top - (pinOn ? pinD : 0);
-oT = clamp(0, u / pinS, 1);
-}
-oS += (oT - oS) * (1 - Math.exp(-dt * 16));
-if (Math.abs(oT - oS) < 0.0008) oS = oT;
-const pev = oS > 0 ? 'none' : '';
-if (field.style.pointerEvents !== pev) field.style.pointerEvents = pev;
-{
-const ee = eNow * eNow * (3 - 2 * eNow);
-const hsOn = lay.hs > 1 && lay.lS && lay.rS && lay.lS !== lay.rS;
-const mk = (lay.off || lay.dyP || oS || hsOn) ? ee.toFixed(4) + '|' + oS.toFixed(4) : '0';
+/* headline row and small text moved to make room for the globe (re-applied after each layout) */
+const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2);
 if (mk !== moveKey) {
 moveKey = mk;
-if (hsOn) {
-/* desktop headline: larger and closer together while the tiles are loose, at rest once the globe has formed */
-const e2 = 1 - ee, s = (1 + (lay.hs - 1) * e2).toFixed(4);
-lay.lS.style.transform = e2 > 0 ? 'translateX(' + (lay.dxL * e2).toFixed(2) + 'px) scale(' + s + ')' : '';
-lay.rS.style.transform = (e2 > 0 || lay.off) ? 'translate(' + (-lay.dxR * e2).toFixed(2) + 'px,' + (lay.dyR * e2 - lay.off * ee).toFixed(2) + 'px) scale(' + s + ')' : '';
-} else if (lay.rS && lay.off) lay.rS.style.transform = ee > 0 ? 'translateY(' + (-lay.off * ee).toFixed(2) + 'px)' : '';
-if (lay.para) {
-/* only the shift that makes room for the globe is scroll-linked; the fade out and back in is a CSS transition */
-const ty = lay.dyP && ee > 0 ? lay.dyP * ee : 0;
-lay.para.style.transform = ty ? 'translateY(' + ty.toFixed(2) + 'px)' : '';
+if (lay.rS) lay.rS.style.transform = lay.off ? 'translateY(' + (-lay.off).toFixed(2) + 'px)' : '';
+if (lay.para) lay.para.style.transform = lay.dyP ? 'translateY(' + lay.dyP.toFixed(2) + 'px)' : '';
 }
-}
-}
-/* Headline, small text and large text change over in step with the scroll (through oS), so scrolling back
- * up plays the same motion in reverse, at the visitor's pace, with nothing left to catch up afterwards. */
-{
-const tk = oS.toFixed(4);
-if (tk !== txKey) {
-txKey = tk;
-if (!host.classList.contains('cl-hsl')) host.classList.add('cl-hsl');
-if (host.classList.contains('cl-txout')) host.classList.remove('cl-txout');
-const sm = (a, b, v) => { const k = clamp(0, (v - a) / (b - a), 1); return k * k * (3 - 2 * k); };
-const tH = sm(0.06, 0.38, oS), tP = sm(0.01, 0.22, oS);
-if (lay.h1) { lay.h1.style.opacity = tH ? (1 - tH).toFixed(3) : ''; lay.h1.style.translate = tH ? '0 ' + (-24 * tH).toFixed(1) + 'px' : ''; }
-if (lay.para) { lay.para.style.opacity = tP ? (1 - tP).toFixed(3) : ''; lay.para.style.translate = tP ? '0 ' + (-28 * tP).toFixed(1) + 'px' : ''; }
-if (lay.big) {
-lay.big.style.visibility = oS > 0.2 ? 'visible' : '';
-lay.bigW.forEach((x, i) => {
-const d = Math.min(0.2, i * 0.012), k = sm(0.18 + d, 0.5 + d, oS);
-x.style.translate = k ? '0 ' + ((1 - k) * 115).toFixed(1) + '%' : '';
-});
-}
-}
-}
-const gone = oS >= 1 || hr.bottom < -40 || hr.top > vhN + 40;
-/* nothing left to ease or drag: the loop may stop until the hero is near the screen again */
-rest = gone && oS === oT && !down;
+const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
+const gone = hr.bottom < -40 || hr.top > vhN + 40;
+/* off screen and not being dragged: the loop may stop until the hero is near the screen again */
+rest = gone && !down;
 if (gone !== away) {
 away = gone;
-if (gone) { hush(); els.forEach((el) => { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; }); }
+if (gone) { hideZoom(); hush(); els.forEach((el) => { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; }); }
 }
 if (els.length === N && !gone) {
-prog += (target - prog) * (1 - Math.exp(-dt * 9));
-if (Math.abs(target - prog) < 0.0005) prog = target;
-const eRaw = clamp(0, (prog - 0.02) / 0.84, 1);
-const e = eRaw * eRaw * (3 - 2 * eRaw);
-eNow = eRaw;
+/* it turns a little faster just after the page opens, then settles to its steady pace */
 rate += (1 - rate) * (1 - Math.exp(-dt / 1.17));
-if (!reduce) t += dt * SPEED * rate;
-if (!down) { vel = reduce ? 0 : (vel + push) * 0.972; push *= 0.965; drag += vel * dt * 60; }
-const dRot = 4 * RAD * (t - tPrev) + (drag - dragPrev);
+if (!reduce && !hold) t += dt * SPEED * rate;
+if (!down) { vel = reduce || hold ? 0 : (vel + push) * 0.972; push *= 0.965; drag += vel * dt * 60; }
+rot += 4 * RAD * (t - tPrev) + (drag - dragPrev);
 tPrev = t; dragPrev = drag;
-if (eRaw <= 0) { rotA += dRot; needD = true; } else { rotG += dRot; }
-if (eRaw > 0 && needD) {
-needD = false; base0 = rotG;
-for (let i = 0; i < N; i++) Dv[i] = wrapPi(G[(i * 7) % N].lon - rotG + (lay.hid[i] ? lay.lon[i] : wrapPi(lay.lon[i] + rotA)));
-}
-if (eRaw >= 0.999 && !locked) lock();
-const gOff = rotG - base0;
-const F = lay.F, R = lay.R, gx = lay.gx || 0, gy = lay.gy;
-const persp = F + (lay.P - F) * e;
-const ps = persp.toFixed(1) + 'px';
+const R = lay.R, gx = lay.gx, gy = lay.gy, P = lay.P;
+const ps = P.toFixed(1) + 'px';
 if (field.style.perspective !== ps) field.style.perspective = ps;
-const ct = Math.cos(TILT), stl = Math.sin(TILT);
+const ct = Math.cos(TILT), stl = Math.sin(TILT), sc = lay.gs.toFixed(4);
 for (let i = 0; i < N; i++) {
 const el = els[i], g = G[(i * 7) % N];
-const hidA = lay.hid[i], lonA = hidA ? lay.lon[i] : wrapPi(lay.lon[i] + rotA), latA = lay.lat[i];
-const yawA = -lonA, pitA = -latA;
-const cbA = Math.cos(pitA);
-const ax = -F * cbA * Math.sin(yawA), ay = F * Math.sin(pitA), az = F - F * cbA * Math.cos(yawA);
-let x = ax, y = ay, z = az, yaw = yawA, pit = pitA, ei = 0, show = false;
-if (eRaw <= 0) show = !hidA && visA(lay, latA, lonA) === 1;
-else {
-/* each tile sets off a moment after the last, so the globe assembles instead of snapping */
-const ev = clamp(0, eRaw * 1.3 - 0.3 * ((i * 0.618034) % 1), 1);
-ei = ev * ev * (3 - 2 * ev);
-const yawB = yawA + Dv[i] - gOff;
-const cg = Math.cos(g.lat);
-const vx = R * cg * Math.sin(yawB) + gx, vy0 = -R * Math.sin(g.lat), vz0 = R * cg * Math.cos(yawB);
-const by = vy0 * ct - vz0 * stl + gy, bz = vy0 * stl + vz0 * ct;
-x = ax + (vx - ax) * ei; y = ay + (by - ay) * ei; z = az + (bz - az) * ei;
-yaw = yawA + (yawB - yawA) * ei; pit = pitA + (g.lat - pitA) * ei;
-show = z < persp * 0.45 && (ei > 0.12 || (!hidA && visA(lay, latA, lonA) === 1));
-}
-if (oS > 0) {
-/* scattering: each tile sets off a moment after the last, out from the middle and toward the viewer */
-const kk = clamp(0, (oS - 0.38 * ((i * 0.381966) % 1)) / 0.62, 1), k2 = kk * kk;
-if (k2 > 0) {
-let ux = x - gx * e, uy = y - gy * e, ul = Math.sqrt(ux * ux + uy * uy);
-if (ul < R * 0.3) { const an = i * 2.39996; ux = Math.cos(an); uy = Math.sin(an); ul = 1; }
-const sp = (Math.max(lay.W, lay.H) * 0.95 * k2) / ul;
-x += ux * sp; y += uy * sp * 0.85; z += persp * 0.9 * k2;
-yaw += (i % 2 ? 1 : -1) * 0.9 * k2;
-}
-}
-const te = TILT * ei;
+const yaw = g.lon - rot, pit = g.lat;
+const cg = Math.cos(pit);
+const x = R * cg * Math.sin(yaw) + gx, vy0 = -R * Math.sin(pit), vz0 = R * cg * Math.cos(yaw);
+const y = vy0 * ct - vz0 * stl + gy, z = vy0 * stl + vz0 * ct;
 /* how squarely the tile faces the viewer: 1 is head-on, 0 is edge-on, below 0 is its back */
-const cp = Math.cos(pit), n0y = -Math.sin(pit), n0z = cp * Math.cos(yaw);
-const nx = cp * Math.sin(yaw), ny = n0y * Math.cos(te) - n0z * Math.sin(te), nz1 = n0y * Math.sin(te) + n0z * Math.cos(te);
-const dz = persp - z, dl = Math.sqrt(x * x + y * y + dz * dz) || 1;
+const n0y = -Math.sin(pit), n0z = cg * Math.cos(yaw);
+const nx = cg * Math.sin(yaw), ny = n0y * ct - n0z * stl, nz1 = n0y * stl + n0z * ct;
+const dz = P - z, dl = Math.sqrt(x * x + y * y + dz * dz) || 1;
 const nz = (nx * -x + ny * -y + nz1 * dz) / dl;
 /* tiles stay on the globe all the way round; a tile seen from behind has its picture flipped so it never reads mirrored */
 const back = nz < 0;
 if (back !== !!el._b) { el._b = back; el.classList.toggle('cl-back', back); }
-if (!show) {
-if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
-if (el._v && el._p) { el._p = false; el._v.pause(); }
-continue;
-}
 if (el.style.visibility !== 'visible') el.style.visibility = 'visible';
-el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateX(' + te.toFixed(4) + 'rad) rotateY(' + yaw.toFixed(4) + 'rad) rotateX(' + pit.toFixed(4) + 'rad) scale(' + (1 + (lay.gs - 1) * ei).toFixed(4) + ')';
+el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateX(' + TILT.toFixed(4) + 'rad) rotateY(' + yaw.toFixed(4) + 'rad) rotateX(' + pit.toFixed(4) + 'rad) scale(' + sc + ')';
 if (el._v && !el._bad) {
-/* clips only play once the globe is home, so nothing competes with the tiles and text on the way back */
-const want = !reduce && nz > 0.25 && oS < 0.03;
+/* a clip plays while its tile faces the viewer */
+const want = !reduce && nz > 0.25;
 if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
 else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
@@ -1355,38 +1087,120 @@ else if (!want && el._p) { el._p = false; el._v.pause(); }
 }
 }
 } catch (err) {}
-if (rest && !zone.near) { asleep = true; if (locked && pinOn && !unpinT) unpinT = setTimeout(lateUnpin, 240); return; }
+if (rest && !zone.near) { asleep = true; return; }
 this._heroRaf = requestAnimationFrame(frame);
 };
-/* While the loop sleeps, the pinned stretch is still collapsed once scrolling has stopped (as the loop would do):
- * a slow timer waits for that instead of a check on every frame. */
-let asleep = false, unpinT = 0;
-const lateUnpin = () => {
-unpinT = 0;
-if (!on || !alive() || !asleep || !(locked && pinOn)) return;
-if (!down && performance.now() - lastScroll > 220) unpin(); else unpinT = setTimeout(lateUnpin, 240);
-};
+let asleep = false;
 const start = () => { if (on && !asleep && !this._heroRaf) { last = performance.now(); this._heroRaf = requestAnimationFrame(frame); } };
 const zone = this._watch(pin || host, () => { field.classList.toggle('cl-away', !zone.near); if (zone.near && asleep) { asleep = false; start(); } }, '50% 0px 50% 0px');
-const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, id: ev.pointerId, moved: false }; vel = push = 0; };
+const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, id: ev.pointerId, moved: false, type: ev.pointerType, card: cardAt(ev) }; vel = push = 0; };
 const onMove = (ev) => {
 if (!down || ev.pointerId !== down.id || !lay) return;
 const dx = ev.clientX - down.x;
 if (!down.moved && Math.abs(dx) < 4) return;
-if (!down.moved) { down.moved = true; try { field.setPointerCapture(ev.pointerId); } catch (err) {} field.style.cursor = 'grabbing'; }
+if (!down.moved) { down.moved = true; hideZoom(); try { field.setPointerCapture(ev.pointerId); } catch (err) {} field.style.cursor = 'grabbing'; }
 down.x = ev.clientX;
-const k = eNow > 0.5 ? lay.R * 1.4 : lay.F;
+const k = lay.R * 1.4;
 drag += dx / k;
 push += ((dx / k) * 0.24 - push) * 0.36;
 };
 const onUp = (ev) => {
 if (!down || ev.pointerId !== down.id) return;
+const tap = ev.type === 'pointerup' && !down.moved && down.type !== 'mouse' && down.card;
 down = null; field.style.cursor = '';
+if (tap) showZoom(tap, true);
 try { if (field.hasPointerCapture(ev.pointerId)) field.releasePointerCapture(ev.pointerId); } catch (err) {}
 };
-const onResize = () => relayout(false);
+/* A closer look at one picture. With a mouse, resting on a tile shows it larger beside the globe, which holds still
+ * meanwhile; on a touch screen a tap opens it large over the page, and a tap anywhere (or Esc) closes it. The large
+ * view grows out of the tile itself. */
+let hold = false, zCard = null, zTap = false, zHideT = 0, zShowT = 0, zOpened = 0;
+const zoom = document.createElement('div');
+zoom.className = 'cl-zoom'; zoom.setAttribute('aria-hidden', 'true');
+const zImg = document.createElement('img'); zImg.alt = ''; zImg.decoding = 'async'; zImg.draggable = false;
+const zVid = document.createElement('video');
+zVid.muted = true; zVid.loop = true; zVid.playsInline = true; zVid.setAttribute('playsinline', ''); zVid.preload = 'auto';
+zoom.appendChild(zImg); zoom.appendChild(zVid);
+const zBg = document.createElement('div'); zBg.className = 'cl-zoom-bg'; zBg.setAttribute('aria-hidden', 'true');
+document.body.appendChild(zBg); document.body.appendChild(zoom);
+const cardAt = (ev) => {
+const c = ev.target && ev.target.closest ? ev.target.closest('.cl-card') : null;
+return c && field.contains(c) && !c._b && c.style.visibility === 'visible' ? c : null;
+};
+const showZoom = (card, tap) => {
+clearTimeout(zHideT); zHideT = 0; clearTimeout(zShowT); zShowT = 0;
+const r = card.getBoundingClientRect();
+if (r.width < 4) return;
+const vw = window.innerWidth, vh = window.innerHeight;
+const W = tap ? Math.min(vw * 0.92, 720, vh * 0.8 * 4 / 3) : Math.min(460, Math.max(260, vw * 0.3)), H = W * 0.75;
+let L, T;
+if (tap) { L = (vw - W) / 2; T = (vh - H) / 2; }
+else {
+const hd = document.querySelector('header'), top = (hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + 8;
+L = clamp(8, r.left + r.width / 2 - W / 2, vw - W - 8);
+T = clamp(top, r.top + r.height / 2 - H / 2, Math.max(top, vh - H - 8));
+}
+const im = card.querySelector('img'), v = card._bad ? null : card.querySelector('video');
+const pic = im ? (im.currentSrc || im.src) : '';
+if (zImg.getAttribute('src') !== pic) zImg.src = pic;
+if (v) {
+const clip = v.currentSrc || v.getAttribute('src');
+if (zVid.getAttribute('src') !== clip) { zVid.poster = pic; zVid.src = clip; }
+zVid.style.display = '';
+const pr = zVid.play(); if (pr && pr.catch) pr.catch(() => {});
+} else { zVid.pause(); zVid.style.display = 'none'; }
+zCard = card; zTap = tap; hold = true; vel = push = 0;
+if (tap) { zOpened = performance.now(); zBg.classList.add('on'); }
+zoom.classList.toggle('cl-zoom-tap', tap);
+zoom.style.setProperty('--zw', W + 'px');
+zoom.style.left = L + 'px'; zoom.style.top = T + 'px';
+if (reduce) {
+zoom.style.transform = '';
+zoom.style.transition = 'opacity .15s ease';
+zoom.classList.add('on');
+return;
+}
+/* start exactly over the tile, then grow to the large size */
+zoom.style.transition = 'none';
+zoom.style.transform = 'translate(' + (r.left - L).toFixed(1) + 'px,' + (r.top - T).toFixed(1) + 'px) scale(' + (r.width / W).toFixed(4) + ')';
+zoom.classList.add('on');
+void zoom.offsetWidth;
+zoom.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)';
+zoom.style.transform = '';
+};
+const hideZoom = () => {
+clearTimeout(zHideT); zHideT = 0; clearTimeout(zShowT); zShowT = 0;
+if (!zCard) return;
+zCard = null; zTap = false; hold = false;
+zoom.style.transition = 'opacity .16s ease,visibility 0s linear .16s';
+zoom.classList.remove('on'); zBg.classList.remove('on');
+setTimeout(() => { if (!zCard) zVid.pause(); }, 200);
+};
+const onHover = (ev) => {
+if (ev.pointerType !== 'mouse' || zTap) return;
+if (down) { if (down.moved) hideZoom(); return; }
+const c = cardAt(ev);
+if (c) {
+clearTimeout(zHideT); zHideT = 0;
+if (c === zCard) return;
+/* a short pause before the first one opens, so sweeping the mouse across the globe doesn't stop it */
+if (zCard) showZoom(c, false);
+else { clearTimeout(zShowT); zShowT = setTimeout(() => { zShowT = 0; if (c.style.visibility === 'visible' && !c._b) showZoom(c, false); }, 90); }
+} else {
+clearTimeout(zShowT); zShowT = 0;
+if (zCard && !zHideT) zHideT = setTimeout(() => { zHideT = 0; hideZoom(); }, 90);
+}
+};
+const onTapClose = () => { if (zTap && performance.now() - zOpened > 350) hideZoom(); };
+const onZoomKey = (ev) => { if (ev.key === 'Escape' && zCard) hideZoom(); };
+const onZoomScroll = () => { if (zCard && !zTap) hideZoom(); };
+zBg.addEventListener('click', onTapClose);
+zoom.addEventListener('click', onTapClose);
+window.addEventListener('pointermove', onHover);
+window.addEventListener('keydown', onZoomKey);
+window.addEventListener('scroll', onZoomScroll, { passive: true });
+const onResize = () => { if (zCard) hideZoom(); relayout(false); };
 field.addEventListener('pointerdown', onDown);
-window.addEventListener('scroll', onScrollAny, true);
 window.addEventListener('pointermove', onMove);
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onUp);
@@ -1407,14 +1221,18 @@ if (!on) return;
 on = false; clearTimeout(settle); clearInterval(dog); document.removeEventListener('visibilitychange', onVis);
 cancelAnimationFrame(this._heroRaf); this._heroRaf = 0;
 hush();
-zone.off(); clearTimeout(unpinT);
+zone.off();
+hideZoom();
+window.removeEventListener('pointermove', onHover);
+window.removeEventListener('keydown', onZoomKey);
+window.removeEventListener('scroll', onZoomScroll);
+zoom.remove(); zBg.remove();
 if (ro) ro.disconnect();
 field.removeEventListener('pointerdown', onDown);
 window.removeEventListener('pointermove', onMove);
 window.removeEventListener('pointerup', onUp);
 window.removeEventListener('pointercancel', onUp);
 window.removeEventListener('resize', onResize);
-window.removeEventListener('scroll', onScrollAny, true);
 };
 window.__clHeroStop = this._heroOff;
 }
@@ -1464,8 +1282,6 @@ this._onScroll = (e) => {
 if (!this._alive()) { this._teardown(); return; }
 const t = e && e.target;
 const y = t && t !== document && typeof t.scrollTop === 'number' ? t.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
-/* the hero's own scroll adjustment when the globe locks is not the visitor scrolling */
-if (window.__clAdj && performance.now() - window.__clAdj < 250) { this._lastY = y; this._acc = 0; if (y < 80) this._show(); return; }
 const dy = this._lastY === null ? 0 : y - this._lastY;
 this._lastY = y;
 if (dy !== 0) this._acc = (this._acc > 0) === (dy > 0) ? this._acc + dy : dy;
