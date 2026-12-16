@@ -85,18 +85,12 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 .cl-pr-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:14px;font-weight:600;letter-spacing:-.005em;color:#86848d}
 .cl-pr-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.7}
 .cl-pr-t{margin:0;font-size:clamp(18px,1.55vw,23px);line-height:1.22;font-weight:600;letter-spacing:-.014em;color:#17141d}
-.cl-pr-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;margin-top:clamp(32px,3.4vw,52px);min-height:56px;padding:0 30px;border-radius:999px;background:#17141d;color:#f5f5f7;font-size:18px;font-weight:600;letter-spacing:-.01em;box-sizing:border-box;transition:transform .25s ease,background .25s ease}
-.cl-pr-cta:hover{background:#2a2633}
-.cl-pr-cta svg{transition:transform .25s ease}
-.cl-pr-cta:hover svg{transform:translateX(3px)}
 .cl-pr-more{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:32px;font-size:clamp(16px,1.25vw,19px);font-weight:600;letter-spacing:-.01em;color:#17141d}
 .cl-pr-more span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:rgba(23,20,29,.45);transition:text-decoration-color .2s ease}
 .cl-pr-more:hover span{text-decoration-color:#17141d}
 .cl-pr-more svg{flex:none;transition:transform .25s ease}
 .cl-pr-l:hover svg{transform:translateX(-3px)}
 .cl-pr-r:hover svg{transform:translateX(3px)}
-.cl-pr-fx{transition:opacity .9s ease,transform 1.05s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
-.cl-pr-cta.cl-pr-fx{transition:opacity .9s ease,transform 1.05s cubic-bezier(.16,1,.3,1),background .25s ease;transition-delay:var(--d,0ms),var(--d,0ms),0ms}
 @media (max-width:860px){
 .cl-pr{grid-template-columns:minmax(0,1fr);min-height:0}
 .cl-pr-art{height:min(88vw,640px)}
@@ -108,7 +102,7 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 .cl-pr-k{font-size:12.5px;gap:6px;flex-wrap:nowrap;white-space:nowrap}
 .cl-pr-p1{grid-column:1 / span 9}
 }
-@media (prefers-reduced-motion:reduce){.cl-pr-w > span,.cl-pr-fx{transition:none !important}}
+@media (prefers-reduced-motion:reduce){.cl-pr-w > span{transition:none !important}}
 #cl-stick{position:relative;z-index:2}
 /* OS details sidebar */
 button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
@@ -456,8 +450,6 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 /* snappier motion: reveals land faster, buttons react at once */
 @media (prefers-reduced-motion:no-preference){
 .cl-js .cl-rv{transform:translateY(24px);transition:opacity .45s ease-out,transform .55s cubic-bezier(.2,.9,.25,1)}
-.cl-pr-fx{transition:opacity .5s ease-out,transform .6s cubic-bezier(.2,.9,.25,1);transition-delay:var(--d,0ms)}
-.cl-pr-cta.cl-pr-fx{transition:opacity .5s ease-out,transform .3s cubic-bezier(.2,.9,.25,1),background .15s ease;transition-delay:var(--d,0ms),0ms,0ms}
 .cl-st-media{transition:opacity .5s ease-out,transform .7s cubic-bezier(.2,.9,.25,1)}
 .cl-st-frame{transition:transform .8s cubic-bezier(.2,.9,.25,1)}
 .cl-st-pill,.cl-st-step h3,.cl-st-step li{transition:opacity .4s ease-out,transform .5s cubic-bezier(.2,.9,.25,1)}
@@ -468,16 +460,16 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 .cl-st.in .cl-st-step li:nth-child(2){transition-delay:.31s}
 .cl-st.in .cl-st-step li:nth-child(3){transition-delay:.36s}
 .cl-pc-hold.pin .cl-pc-sub{transition:opacity .4s ease-out,filter .4s ease-out,transform .5s cubic-bezier(.2,.9,.25,1)}
-.cl-pr-cta,.cl-ch-cta,.cl-pc-cta,.cl-end-btn,.cl-osd-cta a,.cl-nav-cta{transition:transform .16s cubic-bezier(.2,.9,.3,1.4),background-color .15s ease}
-.cl-pr-cta svg,.cl-ch-cta svg,.cl-pc-cta svg,.cl-end-btn svg,.cl-osd-cta a svg,.cl-nav-cta svg,.cl-pr-more svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}
-.cl-pr-cta:active,.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active,.cl-pc-bto:active,.cl-ch-tile:active{transform:scale(.96)}
+.cl-ch-cta,.cl-pc-cta,.cl-end-btn,.cl-osd-cta a,.cl-nav-cta{transition:transform .16s cubic-bezier(.2,.9,.3,1.4),background-color .15s ease}
+.cl-ch-cta svg,.cl-pc-cta svg,.cl-end-btn svg,.cl-osd-cta a svg,.cl-nav-cta svg,.cl-pr-more svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}
+.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active,.cl-pc-bto:active,.cl-ch-tile:active{transform:scale(.96)}
 .cl-pc-bto{transition:background-color .14s ease,color .14s ease,transform .14s ease}
 .cl-ch-tile{transition-duration:.16s}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-.cl-pr-cta:hover,.cl-ch-cta:hover,.cl-pc-cta:hover,.cl-end-btn:hover,.cl-osd-cta a:hover,.cl-nav-cta:hover{transform:translateY(-2px)}
-.cl-pr-cta:hover svg,.cl-ch-cta:hover svg,.cl-pc-cta:hover svg,.cl-end-btn:hover svg,.cl-osd-cta a:hover svg,.cl-nav-cta:hover svg{transform:translateX(6px)}
-.cl-pr-cta:active,.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active{transform:scale(.96)}
+.cl-ch-cta:hover,.cl-pc-cta:hover,.cl-end-btn:hover,.cl-osd-cta a:hover,.cl-nav-cta:hover{transform:translateY(-2px)}
+.cl-ch-cta:hover svg,.cl-pc-cta:hover svg,.cl-end-btn:hover svg,.cl-osd-cta a:hover svg,.cl-nav-cta:hover svg{transform:translateX(6px)}
+.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active{transform:scale(.96)}
 }
 </style>
 </head>
@@ -576,7 +568,7 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 <div id="cl-st" class="cl-st" role="region" aria-label="How it works, step by step">
 <div class="cl-st-box">
 <div class="cl-st-stage">
-<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/e1b765bd6e16b1235a69e000b725f035.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><div class="cl-st-stills" aria-hidden="true"><img data-src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><img data-src="assets/cf200bbe01b7ca5e239ad6aae842c693.jpg" alt="" draggable="false"><img data-src="assets/bd5971ad9c8e3a759240e102e3855576.jpg" alt="" draggable="false"><img data-src="assets/06a55f44e5f3e4f221f315cb5cda2de7.jpg" alt="" draggable="false"></div><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
+<div class="cl-st-media"><div class="cl-st-frame"><img src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><video src="assets/steps-3s.mp4" poster="assets/7a7057a9978299ff6492cdc62d315b08.jpg" muted="{{ true }}" playsInline="{{ true }}" preload="metadata" aria-hidden="true"></video><div class="cl-st-stills" aria-hidden="true"><img data-src="assets/7a7057a9978299ff6492cdc62d315b08.jpg" alt="" draggable="false"><img data-src="assets/cf200bbe01b7ca5e239ad6aae842c693.jpg" alt="" draggable="false"><img data-src="assets/bd5971ad9c8e3a759240e102e3855576.jpg" alt="" draggable="false"><img data-src="assets/06a55f44e5f3e4f221f315cb5cda2de7.jpg" alt="" draggable="false"></div><canvas class="cl-st-fade" aria-hidden="true"></canvas></div></div>
 <div class="cl-st-side">
 <div class="cl-st-view"><div class="cl-st-list"><div class="cl-st-step"><span class="cl-st-pill">01</span><h3>Set up your league</h3><ul><li>Create your organization, season and divisions in OS.</li><li>Open registration, collect fees and waivers, and invite your coaches, officials and staff.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">02</span><h3>Build teams and schedule games</h3><ul><li>Run live drafts and fill rosters.</li><li>Build the schedule and brackets, assign officials to every game.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">03</span><h3>Run game day</h3><ul><li>Sell branded tickets with QR passes.</li><li>Enter scores and stats from the game, and they post as soon as you save.</li><li>Send results, standings, stats and athlete profiles from OS to your League Channel.</li></ul></div><div class="cl-st-step"><span class="cl-st-pill">04</span><h3>Broadcast it</h3><ul><li>Add game streams, highlights and podcasts. Your logo, colors and name are on all of it.</li><li>Choose to take your league public and your channel goes live across the web.</li><li>Turn your audience into sponsors.</li></ul></div></div></div>
 </div>
@@ -1389,8 +1381,6 @@ if (this._pcOff) { try { this._pcOff(); } catch (err) {} }
 cancelAnimationFrame(this._enT0);
 if (this._endOff) { try { this._endOff(); } catch (err) {} }
 if (this._prOff) { try { this._prOff(); } catch (err) {} }
-clearTimeout(this._t);
-clearTimeout(this._stop);
 clearTimeout(this._rvSafe);
 cancelAnimationFrame(this._rvRaf);
 if (this._io) { this._io.disconnect(); this._io = null; }
@@ -1417,7 +1407,7 @@ const isBlk = copy.map((el) => el.classList.contains('cl-pr-b'));
 let copyKey = '', cp = -1, playAt = 0;
 const copyEl = sec.querySelector('.cl-pr-copy');
 let cards = [], rank = [], vids = [], cur = [], sized = '', pw = 1000;
-let p = -1, raf = 0, onScreen = false, then = performance.now(), shown = false, vidOn = false;
+let p = -1, raf = 0, onScreen = false, then = performance.now(), shown = false;
 const look = { x: 0, y: 0, sx: 0, sy: 0 };
 /* a clip only plays while its own card is on screen or about to be, not whenever any part of the section is */
 const vio = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((en) => { en.forEach((x) => { x.target._in = x.isIntersecting; }); wake(true); }, { rootMargin: '25% 0px 25% 0px' }) : null;
@@ -1782,9 +1772,9 @@ tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
 }
 _stInit() {
 /* Step by step: the stage holds still while you scroll through the four steps, at the page's normal scroll speed.
- * While you rest on a step, its clip plays and loops by itself. Between two steps the video shows the transition frame
- * that matches the scroll, forwards or backwards, and the list moves up with it. Jumps (a loop starting over, leaving a
- * clip part way) get a short crossfade. */
+ * The video always plays at normal speed and is never stepped frame by frame, which is what made it stutter. Each
+ * step's clip loops while you are on it. Scrolling on to the next step plays the 3-second transition into it, then that
+ * step's clip. Scrolling back, or past several steps at once, crossfades straight to the clip. The list follows the scroll. */
 const sec = document.getElementById('cl-st');
 if (!sec) return;
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
@@ -1792,9 +1782,9 @@ const box = sec.querySelector('.cl-st-box'), view = sec.querySelector('.cl-st-vi
 const list = sec.querySelector('.cl-st-list'), v = sec.querySelector('video'), fade = sec.querySelector('.cl-st-fade');
 const steps = Array.prototype.slice.call(sec.querySelectorAll('.cl-st-step'));
 if (!box || !view || !list || !steps.length) return;
-/* where each clip and each transition sits in the video, in seconds (each clip ends where it began, so loops are seamless) */
-const S = [[0, 11.2], [20.4, 40.3], [50.2, 70.5], [80.4, 100.55]];
-const TR = [[11.2, 20.4], [40.3, 50.2], [70.5, 80.4]];
+/* where each clip and each transition sits in the video, in seconds. A transition runs straight into the next clip. */
+const S = [[0, 11.2], [14.2, 34.1], [37.1, 57.4], [60.4, 80.55]];
+const TR = [[11.2, 14.2], [34.1, 37.1], [57.4, 60.4]];
 const NS = steps.length;
 /* how far the stage stays held: it lets go just as the last step lands, so the next scroll moves the page on as normal */
 const UMAX = NS - 1 + 0.03;
@@ -1847,7 +1837,7 @@ try { fade.width = 960; fade.height = 540; fctx.drawImage(v, 0, 0, 960, 540); } 
 fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT = performance.now();
 };
 const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
-let ready = false, near = false, mode = '', pk = -1, G = 0, last = 0, raf = 0, blobUrl = '';
+let ready = false, near = false, pk = -1, vt = 0, lo = 0, G = 0, last = 0, raf = 0, blobUrl = '';
 /* until the video has a frame to show, or if it cannot load, each step shows a still of its own clip instead */
 let vidOk = false, stillsOn = false, stillK = -1, stillZ = 1;
 const stillBox = sec.querySelector('.cl-st-stills');
@@ -1872,15 +1862,15 @@ if (stillsOn) { const n = clamp(0, Math.round(textAt(G)), NS - 1); if (n !== sti
 };
 if (v) {
 v.muted = true; v.playsInline = true; v.loop = false;
-v.addEventListener('loadedmetadata', () => { ready = true; mode = ''; wake(); });
+v.addEventListener('loadedmetadata', () => { ready = true; pk = -1; wake(); });
 v.addEventListener('loadeddata', () => { vidOk = true; wake(); });
 v.addEventListener('seeked', () => { unsnap(); wake(); });
 v.addEventListener('error', () => { v._bad = true; vidOk = false; wake(); });
 if (v.readyState >= 1) ready = true;
 if (v.readyState >= 2) vidOk = true;
 }
-/* the whole video is fetched once and played from memory, so a seek never waits on the network (phones fetch each
- * seek separately otherwise, which is what makes a scrubbed video freeze). If that fails it streams as before. */
+/* the whole video is fetched once and played from memory, so a jump to another clip never waits on the network.
+ * If that fails it streams as before. */
 const fetchAll = () => {
 const src = v.currentSrc || v.getAttribute('src') || '';
 const stream = () => { if (v) v.preload = 'auto'; };
@@ -1890,19 +1880,13 @@ fetch(src, { priority: 'low' }).then((res) => (res.ok ? res.blob() : Promise.rej
 if (!this._alive()) return;
 blobUrl = URL.createObjectURL(b);
 if (ready) snap();
-ready = false; mode = ''; v._bad = false;
+ready = false; pk = -1; v._bad = false;
 v.src = blobUrl;
 }).catch(stream);
 };
 const jump = (t, soft) => { if (!ready) return; if (soft) snap(); try { v.currentTime = t; } catch (er) {} };
 const play = (rate, onFail) => { if (v._bad || !ready) return; const r = rate || 1; if (Math.abs(v.playbackRate - r) > 0.01) { try { v.playbackRate = r; } catch (er) { if (onFail) onFail(); return; } } if (v.paused) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => { if (onFail) onFail(); }); } };
 const pause = () => { if (v && !v.paused) { try { v.pause(); } catch (er) {} } };
-/* the video time for a point on the timeline (dir says which way it is heading when it sits on a step) */
-const timeAt = (g, dir) => {
-const k = Math.floor(g + 1e-6), f = g - k;
-if (f < 1e-6) return dir < 0 ? (k > 0 ? TR[k - 1][1] : S[0][0]) : (k < NS - 1 ? TR[k][0] : S[NS - 1][0]);
-return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
-};
 const tick = (now) => {
 raf = 0;
 if (!this._alive()) return;
@@ -1929,23 +1913,18 @@ drawText(textAt(G));
 drawStills();
 if (v && ready && !v._bad) {
 if (!onScreen) pause();
-else if (G === Gt && Math.abs(G - Math.round(G)) < 1e-6) {
-/* resting on a step: its clip plays and loops */
-const k = Math.round(G);
-if (mode !== 'play' || pk !== k) {
+else {
+/* which step the video belongs to: it moves on once the scroll is clearly heading to another step */
+if (Gt > vt + 0.35) vt = Math.ceil(Gt - 0.35); else if (Gt < vt - 0.75) vt = Math.floor(Gt + 0.75);
+vt = clamp(0, vt, NS - 1);
 const ct = v.currentTime;
-const inClip = ct >= S[k][0] - 0.05 && ct < S[k][1] - 0.05;
-mode = 'play'; pk = k;
-if (!inClip) jump(S[k][0], Math.abs(ct - S[k][0]) > 0.1);
-}
-if (!v.seeking && (v.currentTime >= S[pk][1] - 0.04 || v.currentTime < S[pk][0] - 0.05)) jump(S[pk][0], true);
+if (vt !== pk) {
+/* one step forward plays the transition into it; anything else goes straight to the step's clip */
+const fwd = pk >= 0 && vt === pk + 1;
+pk = vt; lo = fwd ? TR[vt - 1][0] : S[vt][0];
+if (Math.abs(ct - lo) > 0.1) jump(lo, true);
+} else if (!v.seeking && (ct >= S[pk][1] - 0.04 || ct < lo - 0.05)) { lo = S[pk][0]; jump(lo, true); }
 play();
-} else {
-/* between steps: the video shows the frame that matches the scroll, forwards or backwards. One seek at a time,
- * always to where the scroll is now, so a slow device skips frames instead of falling behind. */
-const tv = timeAt(G, Gt >= G ? 1 : -1);
-if (mode !== 'scrub') { mode = 'scrub'; pk = -1; pause(); if (Math.abs(v.currentTime - tv) > 0.12) jump(tv, true); }
-else if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
 }
 }
 if (fadeOn && now - fadeT > 600) unsnap();
@@ -2268,7 +2247,7 @@ rookiePrice: yr ? '$1,000' : '$99', proPrice: yr ? '$2,200' : '$199', perLabel: 
 billText: yr ? 'Free for 30 days, then billed yearly' : 'Free for 30 days, then billed monthly',
 rookieTbl: yr ? '$1,000/yr' : '$99/mo', proTbl: yr ? '$2,200/yr' : '$199/mo', billWord: yr ? 'yearly' : 'monthly'
 };
-return Object.assign({}, bill, { osCls: dr === 'os' ? 'cl-osd open' : 'cl-osd', mdCls: dr === 'md' ? 'cl-osd cl-mdd open' : 'cl-osd cl-mdd', osScrim: dr ? 'cl-osd-scrim open' : 'cl-osd-scrim', osHidden: dr === 'os' ? 'false' : 'true', mdHidden: dr === 'md' ? 'false' : 'true', openOs: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('os'); }, navOsOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'os' }); this._drawer('os'); }, openMd: () => this._drawer('md'), openMdLink: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('md'); }, navMdOpen: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'media' }); this._drawer('md'); }, closeOs: () => this._drawer(''), prTiles: this._prTiles(), heroTiles: (this.state && this.state.heroTiles) || [], endTiles: this._endT || (this._endT = this._heroMedia()), hdrCls: hide ? 'cl-hdr hide' : 'cl-hdr', navEnter: () => { this._hover = true; }, navLeave: () => { this._hover = false; if (this._arm) this._arm(); }, navCls: open ? 'cl-nav open' : 'cl-nav', menuExpanded: open ? 'true' : 'false', menuLabel: open ? 'Close' : 'Menu', toggleMenu: () => this.setState({ menu: !open }), navHome: cls('home'), navPrice: cls('price'), pickHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'home', menu: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }, pickPrice: pick('price'), navOs: cls('os'), navChannel: cls('channel'), navMedia: cls('media'), navHow: cls('how'), pickOs: pick('os'), pickChannel: pick('channel'), pickMedia: pick('media'), pickHow: pick('how') });
+return Object.assign({}, bill, { osCls: dr === 'os' ? 'cl-osd open' : 'cl-osd', mdCls: dr === 'md' ? 'cl-osd cl-mdd open' : 'cl-osd cl-mdd', osScrim: dr ? 'cl-osd-scrim open' : 'cl-osd-scrim', osHidden: dr === 'os' ? 'false' : 'true', mdHidden: dr === 'md' ? 'false' : 'true', openOs: (e) => { if (e && e.preventDefault) e.preventDefault(); this._drawer('os'); }, openMd: () => this._drawer('md'), closeOs: () => this._drawer(''), prTiles: this._prTiles(), heroTiles: (this.state && this.state.heroTiles) || [], endTiles: this._endT || (this._endT = this._heroMedia()), hdrCls: hide ? 'cl-hdr hide' : 'cl-hdr', navEnter: () => { this._hover = true; }, navLeave: () => { this._hover = false; if (this._arm) this._arm(); }, navCls: open ? 'cl-nav open' : 'cl-nav', menuExpanded: open ? 'true' : 'false', menuLabel: open ? 'Close' : 'Menu', toggleMenu: () => this.setState({ menu: !open }), navPrice: cls('price'), pickHome: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ nav: 'home', menu: false }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); } }, pickPrice: pick('price'), navHow: cls('how'), pickHow: pick('how') });
 }
 }
 mountPage(Component, document.getElementById('cl-tpl'), document.getElementById('app'));
