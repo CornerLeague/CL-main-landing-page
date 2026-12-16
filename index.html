@@ -402,6 +402,83 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-nav.open .cl-actions{display:flex !important;flex-wrap:wrap;gap:8px 24px !important;padding:4px 0 12px}
 }
 
+/* ===== Sporty layer: jersey-style numbers, court lines, mesh texture, snappier motion.
+ * Drawn with CSS only (no images, no scripts, no scroll effects), in the page's own font and colours. ===== */
+/* step numbers: a jersey-number plate. Slanted block, heavy digits, twin sleeve stripes in the accent colour */
+.cl-st-pill{position:relative;border-radius:9px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.03em;padding:0 clamp(14px,1.2vw,20px) 0 clamp(26px,2vw,32px);transform:skewX(-9deg)}
+.cl-st-pill::before{content:'';position:absolute;left:8px;top:7px;bottom:7px;width:3px;border-radius:2px;background:#6268b8;box-shadow:6px 0 0 #6268b8}
+/* the live score in the channel example reads as board digits too */
+.cl-ch-team strong{min-width:1.3em;padding:1px 6px;border-radius:5px;background:#1d1d1f;color:#f5f5f7;text-align:center;box-sizing:border-box}
+/* court lines. Steps: a centre circle, centre spot and halfway line behind the screen, corner arcs in the corners,
+ * over a fine jersey mesh */
+.cl-st-media{background-image:
+radial-gradient(circle closest-side at 50% 50%,rgba(255,255,255,.16) 0,rgba(255,255,255,.16) 3px,transparent 4px,transparent calc(62% - 2px),rgba(255,255,255,.09) calc(62% - 1px),rgba(255,255,255,.09) 62%,transparent calc(62% + 1px)),
+linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.07) calc(50% - 1px),rgba(255,255,255,.07) calc(50% + 1px),transparent calc(50% + 1px)),
+radial-gradient(circle at 0 0,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
+radial-gradient(circle at 100% 0,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
+radial-gradient(circle at 0 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
+radial-gradient(circle at 100% 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
+radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px);
+background-size:auto,auto,auto,auto,auto,auto,9px 9px}
+/* hero: corner arcs in the two bottom corners and sideline ticks along the foot */
+.cl-globe{background-image:
+radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
+radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
+repeating-linear-gradient(90deg,rgba(29,29,31,.13) 0,rgba(29,29,31,.13) 2px,transparent 2px,transparent 56px);
+background-repeat:no-repeat,no-repeat,repeat-x;background-position:0 0,0 0,28px 100%;background-size:auto,auto,56px 12px}
+/* section dividers become a halfway line: a centre circle hangs from the rule, with its centre spot */
+.cl-pc,#how{background-image:radial-gradient(circle at 50% 0,rgba(98,104,184,.55) 0,rgba(98,104,184,.55) 4px,transparent 5px,transparent calc(clamp(40px,5.6vw,88px) - 2px),rgba(29,29,31,.14) calc(clamp(40px,5.6vw,88px) - 1px),rgba(29,29,31,.14) clamp(40px,5.6vw,88px),transparent calc(clamp(40px,5.6vw,88px) + 1px));background-repeat:no-repeat}
+/* closing scene: corner arcs in all four corners */
+.cl-end-stage{background-image:
+radial-gradient(circle at 0 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
+radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
+radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
+radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px)}
+/* footer: jersey mesh */
+.cl-end-foot{background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.6px);background-size:9px 9px}
+/* more sports: the markings of a different court or field sit quietly in other parts of the site. Each is one tiny
+ * inline drawing used as a background, so nothing is downloaded and nothing moves. */
+/* OS sidebar: a basketball half court in the bottom corner */
+.cl-osd{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 280' fill='none' stroke='%23ffffff' stroke-opacity='.15' stroke-width='2'%3E%3Cpath d='M1 279V1h298v278'/%3E%3Cpath d='M100 279V165h100v114'/%3E%3Ccircle cx='150' cy='165' r='36'/%3E%3Cpath d='M40 279v-49a125 125 0 0 1 220 0v49'/%3E%3Ccircle cx='150' cy='260' r='7'/%3E%3Cpath d='M132 270h36'/%3E%3Cpath d='M114 1a36 36 0 0 0 72 0'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 22px bottom 22px;background-size:min(300px,58%) auto}
+/* Media sidebar: a soccer penalty area */
+.cl-osd.cl-mdd{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200' fill='none' stroke='%23ffffff' stroke-opacity='.2' stroke-width='2'%3E%3Cpath d='M1 199V1h318v198'/%3E%3Cpath d='M40 199V90h240v109'/%3E%3Cpath d='M110 199v-40h100v40'/%3E%3Ccircle cx='160' cy='125' r='2.5'/%3E%3Cpath d='M124.3 90a50 50 0 0 1 71.4 0'/%3E%3Cpath d='M1 187a12 12 0 0 1 12 12M319 187a12 12 0 0 0-12 12'/%3E%3Cpath d='M110 1a50 50 0 0 0 100 0'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 22px bottom 22px;background-size:min(320px,60%) auto}
+/* products wall: a tennis court behind the text */
+.cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158'/%3E%3Cpath d='M1 20h358M1 140h358M180 1v158M90 20v120M270 20v120M90 80h180'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(270px,19%) auto}
+/* league channel: a baseball diamond */
+#channel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Cpath d='M150 225 0 75a212 212 0 0 1 300 0z'/%3E%3Cpath d='M150 225l55-55-55-55-55 55z'/%3E%3Ccircle cx='150' cy='170' r='9'/%3E%3Cpath d='M80 155a99 99 0 0 1 140 0'/%3E%3Ccircle cx='150' cy='225' r='13'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left clamp(16px,6vw,96px) top clamp(390px,37vw,520px);background-size:min(300px,60%) auto}
+/* how it works: the centre circle on the rule, and a hockey rink at the foot */
+#how{background-image:radial-gradient(circle at 50% 0,rgba(98,104,184,.55) 0,rgba(98,104,184,.55) 4px,transparent 5px,transparent calc(clamp(40px,5.6vw,88px) - 2px),rgba(29,29,31,.14) calc(clamp(40px,5.6vw,88px) - 1px),rgba(29,29,31,.14) clamp(40px,5.6vw,88px),transparent calc(clamp(40px,5.6vw,88px) + 1px)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158' rx='44'/%3E%3Cpath d='M180 1v158M128 1v158M232 1v158M30 14v132M330 14v132'/%3E%3Ccircle cx='180' cy='80' r='22'/%3E%3Ccircle cx='72' cy='42' r='16'/%3E%3Ccircle cx='72' cy='118' r='16'/%3E%3Ccircle cx='288' cy='42' r='16'/%3E%3Ccircle cx='288' cy='118' r='16'/%3E%3Cpath d='M30 68a12 12 0 0 1 0 24M330 68a12 12 0 0 0 0 24'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:0 0,right clamp(16px,4vw,56px) bottom clamp(24px,4vw,56px);background-size:auto,min(340px,42%) auto}
+@media (max-width:860px){
+.cl-pr{background-position:left 16px bottom 18px;background-size:140px auto}
+#channel{background-position:right 14px top 14px;background-size:120px auto}
+#how{background-position:0 0,right 14px bottom 14px;background-size:auto,150px auto}
+}
+/* snappier motion: reveals land faster, buttons react at once */
+@media (prefers-reduced-motion:no-preference){
+.cl-js .cl-rv{transform:translateY(24px);transition:opacity .45s ease-out,transform .55s cubic-bezier(.2,.9,.25,1)}
+.cl-pr-fx{transition:opacity .5s ease-out,transform .6s cubic-bezier(.2,.9,.25,1);transition-delay:var(--d,0ms)}
+.cl-pr-cta.cl-pr-fx{transition:opacity .5s ease-out,transform .3s cubic-bezier(.2,.9,.25,1),background .15s ease;transition-delay:var(--d,0ms),0ms,0ms}
+.cl-st-media{transition:opacity .5s ease-out,transform .7s cubic-bezier(.2,.9,.25,1)}
+.cl-st-frame{transition:transform .8s cubic-bezier(.2,.9,.25,1)}
+.cl-st-pill,.cl-st-step h3,.cl-st-step li{transition:opacity .4s ease-out,transform .5s cubic-bezier(.2,.9,.25,1)}
+.cl-st.in .cl-st-frame{transition-delay:.05s}
+.cl-st.in .cl-st-pill{transition-delay:.14s}
+.cl-st.in .cl-st-step h3{transition-delay:.2s}
+.cl-st.in .cl-st-step li:nth-child(1){transition-delay:.26s}
+.cl-st.in .cl-st-step li:nth-child(2){transition-delay:.31s}
+.cl-st.in .cl-st-step li:nth-child(3){transition-delay:.36s}
+.cl-pc-hold.pin .cl-pc-sub{transition:opacity .4s ease-out,filter .4s ease-out,transform .5s cubic-bezier(.2,.9,.25,1)}
+.cl-pr-cta,.cl-ch-cta,.cl-pc-cta,.cl-end-btn,.cl-osd-cta a,.cl-nav-cta{transition:transform .16s cubic-bezier(.2,.9,.3,1.4),background-color .15s ease}
+.cl-pr-cta svg,.cl-ch-cta svg,.cl-pc-cta svg,.cl-end-btn svg,.cl-osd-cta a svg,.cl-nav-cta svg,.cl-pr-more svg{transition:transform .16s cubic-bezier(.2,.9,.3,1.4)}
+.cl-pr-cta:active,.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active,.cl-pc-bto:active,.cl-ch-tile:active{transform:scale(.96)}
+.cl-pc-bto{transition:background-color .14s ease,color .14s ease,transform .14s ease}
+.cl-ch-tile{transition-duration:.16s}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.cl-pr-cta:hover,.cl-ch-cta:hover,.cl-pc-cta:hover,.cl-end-btn:hover,.cl-osd-cta a:hover,.cl-nav-cta:hover{transform:translateY(-2px)}
+.cl-pr-cta:hover svg,.cl-ch-cta:hover svg,.cl-pc-cta:hover svg,.cl-end-btn:hover svg,.cl-osd-cta a:hover svg,.cl-nav-cta:hover svg{transform:translateX(6px)}
+.cl-pr-cta:active,.cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active{transform:scale(.96)}
+}
 </style>
 </head>
 <body>
@@ -425,7 +502,7 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 </div>
 <div class="cl-actions" style="display: flex; align-items: center; gap: 24px">
 <a href="https://qa.admin.cornerleague.com/sign-in" class="nl">Sign in</a>
-<a href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #17141d; color: #f5f5f7; font-size: 16px; font-weight: 600; box-sizing: border-box; min-height: 44px" target="_blank" rel="noopener">Request a demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
+<a class="cl-nav-cta" href="https://qa.admin.cornerleague.com/contact-sales?plan=enterprise" style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; background: #17141d; color: #f5f5f7; font-size: 16px; font-weight: 600; box-sizing: border-box; min-height: 44px" target="_blank" rel="noopener">Request a demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a>
 </div>
 </nav>
 </header>
@@ -1504,12 +1581,12 @@ document.querySelectorAll('[data-cl-tx]').forEach((s) => {
 const g0 = units.length;
 s.querySelectorAll('h2, h3, p, .cl-rb, .cl-sl').forEach((el) => {
 if (el.parentElement && el.parentElement.closest('.cl-rb, .cl-sl')) return;
-if (el.classList.contains('cl-sl')) { const u = { el, words: null, n: 1, at: 0, key: -1, dur: 900, auto: el.classList.contains('cl-sl-auto') }; u.side = u.auto ? sideOf(el) : (el.classList.contains('cl-sl-r') ? 1 : -1); units.push(u); return; }
+if (el.classList.contains('cl-sl')) { const u = { el, words: null, n: 1, at: 0, key: -1, dur: 600, auto: el.classList.contains('cl-sl-auto') }; u.side = u.auto ? sideOf(el) : (el.classList.contains('cl-sl-r') ? 1 : -1); units.push(u); return; }
 const blk = el.classList.contains('cl-rb');
 const words = blk ? null : Array.prototype.slice.call(el.querySelectorAll('.cl-wr > span'));
 if (!blk && !words.length) return;
 const n = blk ? 1 : words.length;
-units.push({ el, words, n, at: 0, key: -1, dur: blk ? 700 : Math.min(1400, 560 + n * 38) });
+units.push({ el, words, n, at: 0, key: -1, dur: blk ? 480 : Math.min(950, 400 + n * 26) });
 });
 if (units.length > g0) { for (let k = g0; k < units.length; k++) units[k].g = groups.length; groups.push(s); }
 });
