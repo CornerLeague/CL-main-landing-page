@@ -26,13 +26,18 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 .nl.on{color:#f5f5f7}
 .nl.on::after{content:"";position:absolute;left:2px;right:2px;bottom:9px;height:2px;border-radius:999px;background:#f5f5f7}
 .cl-toggle{display:none}
-.cl-globe{position:absolute;top:-110px;bottom:0;left:calc(50% - 50vw);width:100vw;margin:0;overflow:hidden;z-index:0;background:#f5f5f7;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .8s ease}
-.cl-globe[data-on]{opacity:1}
-.cl-world{position:absolute;left:50%;top:50%;display:block;width:0;height:0;transform-style:preserve-3d}
-.cl-card{position:absolute;display:block;width:var(--cw,160px);height:var(--ch,120px);left:calc(var(--cw,160px) / -2);top:calc(var(--ch,120px) / -2);overflow:hidden;border-radius:10px;background:#e6e4f6;backface-visibility:visible;-webkit-backface-visibility:visible;will-change:transform;visibility:hidden}
-.cl-card.cl-back img,.cl-card.cl-back video{transform:scaleX(-1)}
+.cl-fly{position:absolute;top:-110px;bottom:0;left:calc(50% - 50vw);width:100vw;margin:0;overflow:hidden;z-index:0;background:#f5f5f7;touch-action:pan-y;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .8s ease}
+.cl-fly[data-on]{opacity:1}
+/* the pictures fade out before the foot of the hero, so none is cut off on the way into the next section; the
+ * court's corner arcs are drawn on top of that fade */
+.cl-fly::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(84px,14%,150px);z-index:200;pointer-events:none;background:
+radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
+radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
+linear-gradient(to bottom,rgba(245,245,247,0),#f5f5f7 92%)}
+.cl-world{position:absolute;inset:0;display:block}
+.cl-card{position:absolute;display:block;left:50%;top:50%;width:var(--cw,240px);height:var(--ch,180px);margin:calc(var(--ch,180px) / -2) 0 0 calc(var(--cw,240px) / -2);overflow:hidden;border-radius:12px;background:#e6e4f6;opacity:0;transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity,filter;z-index:10}
 .cl-card img,.cl-card video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-/* a closer look at one globe picture: beside the globe on hover (under the header), or over the whole page after a tap */
+/* a closer look at one hero picture: where it is on hover (under the header), or over the whole page after a tap */
 .cl-zoom{position:fixed;left:0;top:0;z-index:40;width:var(--zw,360px);aspect-ratio:4 / 3;border-radius:14px;overflow:hidden;background:#e6e4f6;box-shadow:0 24px 60px rgba(16,14,40,.28),0 4px 14px rgba(16,14,40,.16);pointer-events:none;transform-origin:0 0;opacity:0;visibility:hidden}
 .cl-zoom.on{opacity:1;visibility:visible}
 .cl-zoom.cl-zoom-tap{z-index:91;pointer-events:auto}
@@ -44,7 +49,7 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 #cl-stick.fit #top{height:var(--clHero,720px);min-height:0 !important}
 .cl-over{position:relative;z-index:1;pointer-events:none;mix-blend-mode:difference}
 @media (max-width:900px){.cl-hero-x{display:none !important}}
-@media (min-width:901px){.cl-h1{font-size:clamp(46px,6.4vw,96px) !important}}
+@media (min-width:901px){.cl-h1{font-size:clamp(92px,6.4vw,96px) !important}}
 @media (max-width:700px){
 #top{min-height:min(172vw,780px) !important;padding-bottom:min(30vw,136px) !important}
 .cl-h1{font-size:10.8vw !important;line-height:0.94 !important;gap:0 !important}
@@ -414,22 +419,10 @@ radial-gradient(circle at 0 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba
 radial-gradient(circle at 100% 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
 radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px);
 background-size:auto,auto,auto,auto,auto,auto,9px 9px}
-/* hero: corner arcs in the two bottom corners and sideline ticks along the foot */
-.cl-globe{background-image:
-radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
-radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.13) 78px,rgba(29,29,31,.13) 80px,transparent 81px),
-repeating-linear-gradient(90deg,rgba(29,29,31,.13) 0,rgba(29,29,31,.13) 2px,transparent 2px,transparent 56px);
-background-repeat:no-repeat,no-repeat,repeat-x;background-position:0 0,0 0,28px 100%;background-size:auto,auto,56px 12px}
-/* section dividers become a halfway line: a centre circle hangs from the rule, with its centre spot */
-.cl-pc,#how{background-image:radial-gradient(circle at 50% 0,rgba(98,104,184,.55) 0,rgba(98,104,184,.55) 4px,transparent 5px,transparent calc(clamp(40px,5.6vw,88px) - 2px),rgba(29,29,31,.14) calc(clamp(40px,5.6vw,88px) - 1px),rgba(29,29,31,.14) clamp(40px,5.6vw,88px),transparent calc(clamp(40px,5.6vw,88px) + 1px));background-repeat:no-repeat}
-/* closing scene: corner arcs in all four corners */
+/* closing scene: corner arcs in the top corners (the foot fades into the footer) */
 .cl-end-stage{background-image:
 radial-gradient(circle at 0 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
-radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
-radial-gradient(circle at 0 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
-radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px)}
-/* footer: jersey mesh */
-.cl-end-foot{background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.6px);background-size:9px 9px}
+radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px)}
 /* more sports: the markings of a different court or field sit quietly in other parts of the site. Each is one tiny
  * inline drawing used as a background, so nothing is downloaded and nothing moves. */
 /* OS sidebar: a basketball half court in the bottom corner */
@@ -440,12 +433,12 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 .cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158'/%3E%3Cpath d='M1 20h358M1 140h358M180 1v158M90 20v120M270 20v120M90 80h180'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(270px,19%) auto}
 /* league channel: a baseball diamond */
 #channel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Cpath d='M150 225 0 75a212 212 0 0 1 300 0z'/%3E%3Cpath d='M150 225l55-55-55-55-55 55z'/%3E%3Ccircle cx='150' cy='170' r='9'/%3E%3Cpath d='M80 155a99 99 0 0 1 140 0'/%3E%3Ccircle cx='150' cy='225' r='13'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left clamp(16px,6vw,96px) top clamp(390px,37vw,520px);background-size:min(300px,60%) auto}
-/* how it works: the centre circle on the rule, and a hockey rink at the foot */
-#how{background-image:radial-gradient(circle at 50% 0,rgba(98,104,184,.55) 0,rgba(98,104,184,.55) 4px,transparent 5px,transparent calc(clamp(40px,5.6vw,88px) - 2px),rgba(29,29,31,.14) calc(clamp(40px,5.6vw,88px) - 1px),rgba(29,29,31,.14) clamp(40px,5.6vw,88px),transparent calc(clamp(40px,5.6vw,88px) + 1px)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158' rx='44'/%3E%3Cpath d='M180 1v158M128 1v158M232 1v158M30 14v132M330 14v132'/%3E%3Ccircle cx='180' cy='80' r='22'/%3E%3Ccircle cx='72' cy='42' r='16'/%3E%3Ccircle cx='72' cy='118' r='16'/%3E%3Ccircle cx='288' cy='42' r='16'/%3E%3Ccircle cx='288' cy='118' r='16'/%3E%3Cpath d='M30 68a12 12 0 0 1 0 24M330 68a12 12 0 0 0 0 24'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:0 0,right clamp(16px,4vw,56px) bottom clamp(24px,4vw,56px);background-size:auto,min(340px,42%) auto}
+/* how it works: a hockey rink at the foot */
+#how{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158' rx='44'/%3E%3Cpath d='M180 1v158M128 1v158M232 1v158M30 14v132M330 14v132'/%3E%3Ccircle cx='180' cy='80' r='22'/%3E%3Ccircle cx='72' cy='42' r='16'/%3E%3Ccircle cx='72' cy='118' r='16'/%3E%3Ccircle cx='288' cy='42' r='16'/%3E%3Ccircle cx='288' cy='118' r='16'/%3E%3Cpath d='M30 68a12 12 0 0 1 0 24M330 68a12 12 0 0 0 0 24'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,4vw,56px) bottom clamp(24px,4vw,56px);background-size:min(340px,42%) auto}
 @media (max-width:860px){
 .cl-pr{background-position:left 16px bottom 18px;background-size:140px auto}
-#channel{background-position:right 14px top 14px;background-size:120px auto}
-#how{background-position:0 0,right 14px bottom 14px;background-size:auto,150px auto}
+#channel{background-position:right 14px top 64px;background-size:120px auto}
+#how{background-position:right 14px bottom 14px;background-size:150px auto}
 }
 /* snappier motion: reveals land faster, buttons react at once */
 @media (prefers-reduced-motion:no-preference){
@@ -470,6 +463,39 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 .cl-ch-cta:hover,.cl-pc-cta:hover,.cl-end-btn:hover,.cl-osd-cta a:hover,.cl-nav-cta:hover{transform:translateY(-2px)}
 .cl-ch-cta:hover svg,.cl-pc-cta:hover svg,.cl-end-btn:hover svg,.cl-osd-cta a:hover svg,.cl-nav-cta:hover svg{transform:translateX(6px)}
 .cl-ch-cta:active,.cl-pc-cta:active,.cl-end-btn:active,.cl-osd-cta a:active,.cl-nav-cta:active{transform:scale(.96)}
+}
+/* ===== Seamless joins: no lines or hard colour edges between sections. Each dark block dissolves into the page with
+ * a soft gradient that sits in the gap around it, so nothing in the layout moves. ===== */
+.cl-pc{border-top-color:transparent}
+/* the dark ring and steps block runs the full width and fades in and out */
+.cl-fl{background:#0c0c0d}
+.cl-fl::before,.cl-fl::after{content:"";position:absolute;left:0;right:0;pointer-events:none}
+.cl-fl::before{z-index:6;bottom:calc(100% - 1px);height:calc(clamp(48px,6vw,96px) + clamp(20px,8vw,120px));background:linear-gradient(to bottom,rgba(12,12,13,0) 0%,rgba(12,12,13,0.02) 10%,rgba(12,12,13,0.08) 22%,rgba(12,12,13,0.19) 35%,rgba(12,12,13,0.34) 47%,rgba(12,12,13,0.5) 57%,rgba(12,12,13,0.66) 66%,rgba(12,12,13,0.8) 76%,rgba(12,12,13,0.91) 86%,rgba(12,12,13,0.98) 94%,rgba(12,12,13,1) 100%)}
+.cl-fl::after{top:calc(100% - 1px);height:clamp(56px,9vw,130px);background:linear-gradient(to top,rgba(12,12,13,0) 0%,rgba(12,12,13,0.02) 10%,rgba(12,12,13,0.08) 22%,rgba(12,12,13,0.19) 35%,rgba(12,12,13,0.34) 47%,rgba(12,12,13,0.5) 57%,rgba(12,12,13,0.66) 66%,rgba(12,12,13,0.8) 76%,rgba(12,12,13,0.91) 86%,rgba(12,12,13,0.98) 94%,rgba(12,12,13,1) 100%)}
+/* the photo wall melts into the page instead of being cut off at its edges; the 2px trim stops a hairline of
+ * photo showing along the bottom edge when the wall sits on a part-pixel */
+.cl-pr-art{clip-path:inset(0 0 2px)}
+.cl-pr-art::after{content:"";position:absolute;inset:-1px;z-index:5;pointer-events:none;background:linear-gradient(to bottom,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 17%,rgba(245,245,247,0) 80%,#f5f5f7 96%,#f5f5f7 100%),linear-gradient(to left,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 17%)}
+@media (max-width:860px){.cl-pr-art::after{background:linear-gradient(to bottom,#f5f5f7 0,#f5f5f7 1%,rgba(245,245,247,0) 15%,rgba(245,245,247,0) 78%,#f5f5f7 96%,#f5f5f7 100%)}}
+/* the closing scene fades down into a full-width footer: one layer for the fade and the dark fill, one for the mesh,
+ * which eases in so the dots do not start on a line */
+.cl-end-foot{background:none;border-radius:0}
+.cl-end-foot::before,.cl-end-foot::after{content:"";position:absolute;z-index:-1;left:-12px;right:-12px;bottom:-12px;pointer-events:none}
+.cl-end-foot::before{--fh:clamp(110px,12vw,180px);top:calc(-1 * var(--fh));background:linear-gradient(to bottom,rgba(29,29,31,0) 0%,rgba(29,29,31,0.02) 10%,rgba(29,29,31,0.08) 22%,rgba(29,29,31,0.19) 35%,rgba(29,29,31,0.34) 47%,rgba(29,29,31,0.5) 57%,rgba(29,29,31,0.66) 66%,rgba(29,29,31,0.8) 76%,rgba(29,29,31,0.91) 86%,rgba(29,29,31,0.98) 94%,rgba(29,29,31,1) 100%) 0 0/100% var(--fh) no-repeat,linear-gradient(#1d1d1f,#1d1d1f) 0 calc(var(--fh) - 1px)/100% 100% no-repeat}
+.cl-end-foot::after{top:0;background:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1.6px) 0 0/9px 9px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 64px);mask-image:linear-gradient(to bottom,transparent 0,#000 64px)}
+/* nothing may spill below the footer, or a strip of blank page shows under it */
+#app > div{overflow-y:clip}
+/* ===== Desktop widths: keep every section on the same 1440px column, whatever the screen =====
+ * wide screens: the steps used to spread across the whole dark panel while every other section stopped at 1440px */
+@media (min-width:1441px){
+.cl-st-stage{max-width:1360px;margin-left:auto;margin-right:auto}
+.cl-st-media{height:min(100%,800px);align-self:center}
+/* the tennis court stays beside the product text instead of drifting to the edge of the screen */
+.cl-pr{background-position:right calc(50vw - 676px) top 56%}
+}
+/* narrower desktops: the four channel tiles sit two by two when four across no longer fit, never three and one */
+@media (min-width:901px){
+.cl-ch-tiles{grid-template-columns:repeat(auto-fit,minmax(clamp(120px,(510px - 100%) * 999,50% - 5px),1fr))}
 }
 </style>
 </head>
@@ -501,7 +527,7 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 
 <div id="cl-stick">
 <section id="top" class="cl-rv" style="position: relative; display: flex; flex-direction: column; min-height: clamp(460px, 50vw, 720px); max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(35px, 4.44vw, 64px); padding-bottom: clamp(16px, 2.4vw, 34px)">
-<figure id="cl-globe" class="cl-globe" aria-hidden="true">
+<figure id="cl-fly" class="cl-fly" aria-hidden="true">
 <span class="cl-world">
 <sc-for list="{{ heroTiles }}" as="t" hint-placeholder-count="0">
 <span class="cl-card">
@@ -645,7 +671,7 @@ radial-gradient(circle at 100% 100%,transparent 77px,rgba(29,29,31,.12) 78px,rgb
 </div>
 </section>
 
-<section id="how" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(62px, 7.78vw, 112px); padding-bottom: clamp(75px, 9.44vw, 136px); border-top: 1px solid rgba(29,29,31,0.14)">
+<section id="how" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(62px, 7.78vw, 112px); padding-bottom: clamp(75px, 9.44vw, 136px); border-top: 1px solid transparent">
 <div style="display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(40px, 5.00vw, 72px)">
 <h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>it.</span></span> <span class="cl-wr"><span>Broadcast</span></span> <span class="cl-wr"><span>it.</span></span><br><span class="cl-wr"><span>(</span></span><span style="color: #6268b8"><span class="cl-wr"><span>Grow</span></span> <span class="cl-wr"><span>it</span></span></span><span class="cl-wr"><span>)</span></span></h2>
 </div>
@@ -952,12 +978,12 @@ w.off = () => io.disconnect();
 return w;
 }
 _heroInit() {
-/* Hero tile field: the tiles sit on a slowly turning globe of rings between the headline and the small text. It can
- * be dragged round; scrolling simply moves the page past it.
- * Tile sizing adapted from the "Closing scene" of the Marquee portfolio by Andrii Boichuk.
- * (c) 2026 Andrii Boichuk · https://aboichuk.com · Code: MIT License, keep this notice
- * (https://aboichuk.com/privacy/#license) · ref ab-fbf82ebd */
-let field = document.getElementById('cl-globe');
+/* Hero picture flight: the same endless gallery as the closing scene. Every photo and clip flies out of the distance
+ * toward the viewer, spread around the middle of the hero, square to the screen: small and soft far away, sharp in
+ * the middle of its flight, then growing, blurring and splitting into coloured edges as it passes. Scrolling speeds
+ * it up for a moment, and on a desktop it leans with the mouse. The headline and small text sit above the pictures
+ * and invert over them, so they always read. */
+let field = document.getElementById('cl-fly');
 let pin = document.getElementById('cl-stick');
 if (!field) return;
 let host = field.parentNode;
@@ -966,86 +992,38 @@ const tok = {};
 if (window.__clHeroStop) { try { window.__clHeroStop(); } catch (err) {} }
 window.__clHeroTok = tok;
 const alive = () => window.__clHeroTok === tok && (!this._alive || this._alive());
-const RAD = Math.PI / 180;
 const clamp = (a, v, b) => Math.min(b, Math.max(a, v));
-const ROWS = 9, FOV = 58, FILL = 0.9, SPEED = 1.3, TILT = -10 * RAD;
-const RINGS = [[-68, 4], [-41, 9], [-13.5, 12], [13.5, 12], [41, 9], [68, 4]];
-const G = [];
-RINGS.forEach((rg, ri) => { for (let q = 0; q < rg[1]; q++) G.push({ lat: rg[0] * RAD, lon: ((360 / rg[1]) * q + (ri % 2 ? 180 / rg[1] : 0)) * RAD, ri: ri }); });
-const N = G.length;
-/* Pictures for the tiles. There are fewer pictures than tiles, so each appears two or three times; the copies are
- * spread as far apart on the globe as they can go (photos take the extra copies, clips appear twice at most). */
-const K = media.length;
-const prio = media.map((m, k) => k).sort((a, b) => (media[a].isVid ? 1 : 0) - (media[b].isVid ? 1 : 0) || a - b);
-const cnt = media.map(() => Math.floor(N / K));
-for (let r = 0; r < N % K; r++) cnt[prio[r]]++;
-const U = G.map((g) => [Math.cos(g.lat) * Math.sin(g.lon), Math.sin(g.lat), Math.cos(g.lat) * Math.cos(g.lon)]);
-const mp = [];
-{ const lab = []; cnt.forEach((c, k) => { for (let q = 0; q < c; q++) lab.push(k); }); for (let r = 0; r < N; r++) mp[(r * 17) % N] = lab[r]; }
-const pen = (p, k) => { let c = 0; for (let q = 0; q < N; q++) if (q !== p && mp[q] === k) { const dd = 2 - 2 * (U[p][0] * U[q][0] + U[p][1] * U[q][1] + U[p][2] * U[q][2]); c += 1 / (dd * dd + 0.01); } return c; };
-{ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let it = 0; it < 6000; it++) {
-const a = Math.floor(rnd() * N), b = Math.floor(rnd() * N), ka = mp[a], kb = mp[b];
-if (ka === kb) continue;
-const before = pen(a, ka) + pen(b, kb);
-mp[a] = kb; mp[b] = ka;
-if (pen(a, kb) + pen(b, ka) >= before) { mp[a] = ka; mp[b] = kb; }
-} }
-const cm = [];
-for (let i = 0; i < N; i++) cm.push(mp[(i * 7) % N]);
-const tiles = cm.map((k) => media[k]);
-this.setState({ heroTiles: tiles });
-const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const P = 1000, ZF = -1900, ZN = 720, RANGE = ZN - ZF, CYCLE = 22;
+const N = media.length;
+/* each picture's own line of flight: its angle round the middle and how far out it sits */
+const ANG = media.map((m, i) => i * 2.39996 + (rnd(i, 1) - 0.5) * 0.6);
+const OUT = media.map((m, i) => 0.86 + rnd(i, 2) * 0.42);
+this.setState({ heroTiles: media });
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 let lay = null, els = [], miss = 0, moveKey = '';
 const layout = (fr) => {
 const W = fr.width, H = fr.height;
-/* the size each tile is drawn at; it is then scaled to the globe, so its corners and pictures keep their proportions */
-const F = Math.max(W, H * 1.2, 560) / 2 / Math.tan(clamp(25, FOV, 65) * RAD);
-const span = 2 * Math.atan(Math.sqrt(W * H) / 2 / F);
-const l = clamp(0.7, Math.sqrt(W * H) / 1138, 1);
-const d = (span / clamp(2, ROWS * l, 16)) * 1.06;
-const c = clamp(0.4, FILL, 0.9);
-const pp = Math.max(8, H / 2);
-const big = F * d * c > 0.75 * pp;
-const m = big ? Math.max(d, Math.atan((pp / 2) / F)) : d;
-const h = big ? Math.min(0.6 * pp, F * m * c) : F * m * c;
-const w = (h * 4) / 3;
 /* The headline closes into one row ("Follow the (game)." level with "Run the league.") and the small text sits at
- * the foot of the hero, so the globe sits between them. Positions are measured at rest, with those moves taken off. */
+ * the foot of the hero. Positions are measured at rest, with those moves taken off. */
 const h1 = host.querySelector('h1'), para = host.querySelector('.cl-hero-p');
 const lS = h1 ? h1.firstElementChild : null, rS = host.querySelector('.cl-hero-r');
 if (rS) rS.style.transform = '';
-if (lS && lS !== rS) lS.style.transform = '';
-if (h1) h1.style.transform = '';
 if (para) para.style.transform = '';
 moveKey = '';
 const sec = host.getBoundingClientRect();
-const cy = fr.top + H / 2;
-const vw = window.innerWidth || W, vh = window.innerHeight || H;
-const mob = vw < 640;
-let R = Math.min(vw * (mob ? 0.43 : 0.27), vh * (mob ? 0.3 : 0.36));
-const P = Math.max(900, Math.min(vw, vh) * 2.2);
-let off = 0, gx = 0, hB = h1 ? h1.getBoundingClientRect().bottom : sec.top;
+let off = 0;
 if (lS && rS && lS !== rS) {
 const a1 = lS.getBoundingClientRect(), b1 = rS.getBoundingClientRect();
-if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) { off = b1.top - a1.top; hB = Math.max(a1.bottom, b1.bottom - off); }
-/* desktop: the globe sits in the middle of the space between the two headline blocks */
-if (vw > 900 && b1.left >= a1.right + 4) gx = (a1.right + b1.left) / 2 - (fr.left + W / 2);
+if (b1.left >= a1.right + 4 && b1.top > a1.top + 1) off = b1.top - a1.top;
 }
-let pTop = sec.bottom, dyP = 0;
-if (para) { const q = para.getBoundingClientRect(); const pe = Math.max(q.top, sec.bottom - 20 - q.height); dyP = pe - q.top; pTop = pe; }
-/* the globe stands about 1.03 radii above and below its centre; it keeps clear of the small text, and where the
- * screen is too short for headline, globe and text in a stack it rises behind the headline row and, only if it
- * must, gets a little smaller */
-const KG = 1.04, GG = 16;
-let cyG;
-if (pTop - GG - (hB + GG) >= 2 * KG * R) cyG = (hB + pTop) / 2;
-else {
-const gb = pTop - GG, lim = sec.top + 6;
-if (gb - 2 * KG * R < lim) R = Math.max(60, (gb - lim) / (2 * KG));
-cyG = gb - KG * R;
-}
-return { w, h, R, P, gx, gy: cyG - cy, gs: (R * 0.46) / w, off, dyP, rS, para };
+let dyP = 0;
+if (para) { const q = para.getBoundingClientRect(); dyP = Math.max(q.top, sec.bottom - 20 - q.height) - q.top; }
+/* picture size and spread, as in the closing scene; the flight is centred on the hero itself, not on the strip
+ * of the field that runs up behind the header */
+const m = W < 700;
+const pw = m ? clamp(118, W * 0.34, 170) : clamp(170, W * 0.165, 290);
+return { pw, ph: pw * 0.76, rx: m ? W * 0.52 : W * 0.42, ry: sec.height * (m ? 0.36 : 0.38), gy: sec.top + sec.height / 2 - (fr.top + H / 2), n: Math.min(m ? 12 : 16, N), W, H, off, dyP, rS, para };
 };
 let fitOn = false, lastVh = 0, lastVw = 0, lastW = 0, lastH = 0;
 const relayout = (force) => {
@@ -1065,13 +1043,39 @@ if (r.width < 10 || r.height < 10) return;
 if (!force && lay && Math.abs(r.width - lastW) < 1 && Math.abs(r.height - lastH) < 1) return;
 lastW = r.width; lastH = r.height;
 lay = layout(r);
-field.style.setProperty('--cw', lay.w + 'px');
-field.style.setProperty('--ch', lay.h + 'px');
+field.style.setProperty('--cw', lay.pw.toFixed(1) + 'px');
+field.style.setProperty('--ch', lay.ph.toFixed(1) + 'px');
 field.setAttribute('data-on', '1');
+els.forEach((el, i) => { el.style.display = i < lay.n ? '' : 'none'; });
+if (reduce && els.length === N) draw();
 };
-let fc = 0, t = 0, drag = 0, vel = 0, push = 0, rate = reduce ? 1 : 2.5, last = performance.now(), down = null, on = true, away = false;
-let rot = 0, tPrev = 0, dragPrev = 0;
+let fc = 0, T = 0.18, cx = 0, cy = 0, tx = 0, ty = 0, boost = 0, last = performance.now(), down = null, on = true, away = false;
 const hush = () => { els.forEach((el) => { if (el._v && el._p) { el._p = false; try { el._v.pause(); } catch (err) {} } }); };
+const draw = () => {
+const n = lay.n;
+for (let i = 0; i < n; i++) {
+const el = els[i];
+const f = ((T + i / n) % 1) * (reduce ? 0.7 : 1);
+const z = ZF + f * RANGE;
+const x = Math.cos(ANG[i]) * lay.rx * OUT[i], y = Math.sin(ANG[i]) * lay.ry * OUT[i];
+el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (lay.gy + cy).toFixed(1) + 'px) perspective(' + P + 'px) translate3d(' + (x - cx).toFixed(1) + 'px,' + (y - cy).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
+const op = f < 0.16 ? f / 0.16 : (f > 0.86 ? (1 - f) / 0.14 : 1);
+const o2 = Math.round(op * 50) / 50;
+if (o2 !== el._op) { el._op = o2; el.style.opacity = o2 >= 1 ? '1' : o2.toFixed(2); }
+/* soft far away, sharp in the middle of its flight, blurred and split into colour as it flies past */
+const bl = z > 120 ? Math.min(12, Math.round((z - 120) / 45)) : (z < -1100 ? Math.min(3, Math.round((-1100 - z) / 260)) : 0);
+const ch = z > 200 ? Math.min(12, Math.round((z - 200) / 36)) : 0;
+const k = bl + '|' + ch;
+if (k !== el._k) {
+el._k = k;
+el.style.filter = (ch ? 'drop-shadow(' + ch + 'px 0 0 rgba(255,72,72,.5)) drop-shadow(' + (-ch) + 'px 0 0 rgba(40,168,255,.5))' : '') + (bl ? ' blur(' + bl + 'px)' : '') || 'none';
+}
+const zi = 10 + Math.round(f * 80);
+if (zi !== el._zi) { el._zi = zi; el.style.zIndex = String(zi); }
+/* a picture can be looked at closer while it is sharp and fully there */
+el._ok = !bl && o2 >= 0.8;
+}
+};
 const frame = (now) => {
 this._heroRaf = 0;
 if (!on) return;
@@ -1079,32 +1083,33 @@ if (!alive()) { if (this._heroOff) this._heroOff(); return; }
 let rest = false;
 try {
 if (fc % 20 === 0 || !field.isConnected) {
-/* Only one set of tiles may be on screen. If the page was updated in place and our elements were
- * replaced, take over the current ones; any other copy of the tile set is hidden. */
-const all = document.querySelectorAll('.cl-globe');
+/* Only one set of pictures may be on screen. If the page was updated in place and our elements were
+ * replaced, take over the current ones; any other copy of the set is hidden. */
+const all = document.querySelectorAll('.cl-fly');
 if (!field.isConnected && all.length) {
-field.removeEventListener('pointerdown', onDown);
+field.removeEventListener('pointerdown', onDown); field.removeEventListener('pointermove', onLean); field.removeEventListener('pointerleave', onLeave);
 field = all[all.length - 1]; host = field.parentNode; els = []; lastW = 0;
-field.addEventListener('pointerdown', onDown);
+field.addEventListener('pointerdown', onDown); field.addEventListener('pointermove', onLean); field.addEventListener('pointerleave', onLeave);
 if (ro) { ro.disconnect(); ro.observe(field); }
 relayout(true);
 }
 if (pin && !pin.isConnected) { pin = document.getElementById('cl-stick'); if (pin) pin.classList.toggle('fit', fitOn); }
 for (let k = 0; k < all.length; k++) if (all[k] !== field && all[k].style.display !== 'none') all[k].style.display = 'none';
 }
-const dt = Math.min(0.034, (now - last) / 1000);
+const dt = Math.min(0.05, (now - last) / 1000);
 last = now;
 fc++;
 if (lay) {
 if (els.length !== N || (els.length && (!els[0].isConnected || !els[N - 1].isConnected))) {
 els = Array.prototype.slice.call(field.querySelectorAll('.cl-card'));
-els.forEach((el) => {
+els.forEach((el, i) => {
 el._v = el.querySelector('video'); el._p = false;
+el.style.display = i < lay.n ? '' : 'none';
 if (el._v && !el._w) { el._w = true; el._v.muted = true; el._v.loop = true; el._v.playsInline = true; el._v.addEventListener('error', () => { el._bad = true; }); }
 });
-if (els.length !== N) { miss++; if (miss % 180 === 90) this.setState({ heroTiles: tiles }); }
+if (els.length !== N) { miss++; if (miss % 180 === 90) this.setState({ heroTiles: media }); }
 }
-/* headline row and small text moved to make room for the globe (re-applied after each layout) */
+/* headline row and small text moved into place (re-applied after each layout) */
 const mk = lay.off.toFixed(2) + '|' + lay.dyP.toFixed(2);
 if (mk !== moveKey) {
 moveKey = mk;
@@ -1113,45 +1118,22 @@ if (lay.para) lay.para.style.transform = lay.dyP ? 'translateY(' + lay.dyP.toFix
 }
 const vhN = window.innerHeight || 0, hr = host.getBoundingClientRect();
 const gone = hr.bottom < -40 || hr.top > vhN + 40;
-/* off screen and not being dragged: the loop may stop until the hero is near the screen again */
-rest = gone && !down;
-if (gone !== away) {
-away = gone;
-if (gone) { hideZoom(); hush(); els.forEach((el) => { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; }); }
-}
+/* off screen: the loop may stop until the hero is near the screen again */
+rest = gone;
+if (gone !== away) { away = gone; if (gone) { hideZoom(); hush(); } }
 if (els.length === N && !gone) {
-/* it turns a little faster just after the page opens, then settles to its steady pace */
-rate += (1 - rate) * (1 - Math.exp(-dt / 1.17));
-if (!reduce && !hold) t += dt * SPEED * rate;
-if (!down) { vel = reduce || hold ? 0 : (vel + push) * 0.972; push *= 0.965; drag += vel * dt * 60; }
-rot += 4 * RAD * (t - tPrev) + (drag - dragPrev);
-tPrev = t; dragPrev = drag;
-const R = lay.R, gx = lay.gx, gy = lay.gy, P = lay.P;
-const ps = P.toFixed(1) + 'px';
-if (field.style.perspective !== ps) field.style.perspective = ps;
-const ct = Math.cos(TILT), stl = Math.sin(TILT), sc = lay.gs.toFixed(4);
+boost *= Math.pow(0.05, dt);
+/* the flight holds still while a picture is being looked at closer */
+if (!reduce && !hold) T = (T + dt * (1 + boost) / CYCLE) % 1;
+cx += (tx - cx) * Math.min(1, dt * 3); cy += (ty - cy) * Math.min(1, dt * 3);
+draw();
 for (let i = 0; i < N; i++) {
-const el = els[i], g = G[(i * 7) % N];
-const yaw = g.lon - rot, pit = g.lat;
-const cg = Math.cos(pit);
-const x = R * cg * Math.sin(yaw) + gx, vy0 = -R * Math.sin(pit), vz0 = R * cg * Math.cos(yaw);
-const y = vy0 * ct - vz0 * stl + gy, z = vy0 * stl + vz0 * ct;
-/* how squarely the tile faces the viewer: 1 is head-on, 0 is edge-on, below 0 is its back */
-const n0y = -Math.sin(pit), n0z = cg * Math.cos(yaw);
-const nx = cg * Math.sin(yaw), ny = n0y * ct - n0z * stl, nz1 = n0y * stl + n0z * ct;
-const dz = P - z, dl = Math.sqrt(x * x + y * y + dz * dz) || 1;
-const nz = (nx * -x + ny * -y + nz1 * dz) / dl;
-/* tiles stay on the globe all the way round; a tile seen from behind has its picture flipped so it never reads mirrored */
-const back = nz < 0;
-if (back !== !!el._b) { el._b = back; el.classList.toggle('cl-back', back); }
-if (el.style.visibility !== 'visible') el.style.visibility = 'visible';
-el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateX(' + TILT.toFixed(4) + 'rad) rotateY(' + yaw.toFixed(4) + 'rad) rotateX(' + pit.toFixed(4) + 'rad) scale(' + sc + ')';
-if (el._v && !el._bad) {
-/* a clip plays while its tile faces the viewer */
-const want = !reduce && nz > 0.25;
+const el = els[i];
+if (!el._v || el._bad) continue;
+/* the clips in flight play; the rest stay paused */
+const want = !reduce && i < lay.n;
 if (want && (!el._p || (fc % 90 === 0 && el._v.paused))) { el._p = true; const pr = el._v.play(); if (pr && pr.catch) pr.catch((er) => { if (er && er.name === 'NotSupportedError') el._bad = true; }); }
 else if (!want && el._p) { el._p = false; el._v.pause(); }
-}
 }
 }
 }
@@ -1162,27 +1144,33 @@ this._heroRaf = requestAnimationFrame(frame);
 let asleep = false;
 const start = () => { if (on && !asleep && !this._heroRaf) { last = performance.now(); this._heroRaf = requestAnimationFrame(frame); } };
 const zone = this._watch(pin || host, () => { field.classList.toggle('cl-away', !zone.near); if (zone.near && asleep) { asleep = false; start(); } }, '50% 0px 50% 0px');
-const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, id: ev.pointerId, moved: false, type: ev.pointerType, card: cardAt(ev) }; vel = push = 0; };
+let sy = window.scrollY || 0;
+const onScroll = () => {
+const y = window.scrollY || 0, d = Math.abs(y - sy); sy = y;
+if (!away && d) boost = Math.min(3, boost + Math.min(d, 140) * 0.012);
+};
+const fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+const onLean = (ev) => {
+if (!fine || !lay) return;
+const r = field.getBoundingClientRect();
+const mx = clamp(-1, (ev.clientX - r.left) / r.width * 2 - 1, 1), my = clamp(-1, (ev.clientY - r.top) / r.height * 2 - 1, 1);
+tx = -mx * lay.W * 0.05; ty = -my * lay.H * 0.05;
+};
+const onLeave = () => { tx = 0; ty = 0; };
+const onDown = (ev) => { if (ev.button !== 0) return; down = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, moved: false, type: ev.pointerType, card: cardAt(ev) }; };
 const onMove = (ev) => {
-if (!down || ev.pointerId !== down.id || !lay) return;
-const dx = ev.clientX - down.x;
-if (!down.moved && Math.abs(dx) < 4) return;
-if (!down.moved) { down.moved = true; hideZoom(); try { field.setPointerCapture(ev.pointerId); } catch (err) {} field.style.cursor = 'grabbing'; }
-down.x = ev.clientX;
-const k = lay.R * 1.4;
-drag += dx / k;
-push += ((dx / k) * 0.24 - push) * 0.36;
+if (!down || ev.pointerId !== down.id || down.moved) return;
+if (Math.abs(ev.clientX - down.x) > 8 || Math.abs(ev.clientY - down.y) > 8) down.moved = true;
 };
 const onUp = (ev) => {
 if (!down || ev.pointerId !== down.id) return;
 const tap = ev.type === 'pointerup' && !down.moved && down.type !== 'mouse' && down.card;
-down = null; field.style.cursor = '';
+down = null;
 if (tap) showZoom(tap, true);
-try { if (field.hasPointerCapture(ev.pointerId)) field.releasePointerCapture(ev.pointerId); } catch (err) {}
 };
-/* A closer look at one picture. With a mouse, resting on a tile shows it larger beside the globe, which holds still
- * meanwhile; on a touch screen a tap opens it large over the page, and a tap anywhere (or Esc) closes it. The large
- * view grows out of the tile itself. */
+/* A closer look at one picture. With a mouse, resting on a picture shows it larger where it is, and the flight holds
+ * still meanwhile; on a touch screen a tap opens it large over the page, and a tap anywhere (or Esc) closes it. The
+ * large view grows out of the picture itself. */
 let hold = false, zCard = null, zTap = false, zHideT = 0, zShowT = 0, zOpened = 0;
 const zoom = document.createElement('div');
 zoom.className = 'cl-zoom'; zoom.setAttribute('aria-hidden', 'true');
@@ -1194,7 +1182,7 @@ const zBg = document.createElement('div'); zBg.className = 'cl-zoom-bg'; zBg.set
 document.body.appendChild(zBg); document.body.appendChild(zoom);
 const cardAt = (ev) => {
 const c = ev.target && ev.target.closest ? ev.target.closest('.cl-card') : null;
-return c && field.contains(c) && !c._b && c.style.visibility === 'visible' ? c : null;
+return c && field.contains(c) && c._ok ? c : null;
 };
 const showZoom = (card, tap) => {
 clearTimeout(zHideT); zHideT = 0; clearTimeout(zShowT); zShowT = 0;
@@ -1202,12 +1190,12 @@ const r = card.getBoundingClientRect();
 if (r.width < 4) return;
 const vw = window.innerWidth, vh = window.innerHeight;
 const W = tap ? Math.min(vw * 0.92, 720, vh * 0.8 * 4 / 3) : Math.min(460, Math.max(260, vw * 0.3)), H = W * 0.75;
-let L, T;
-if (tap) { L = (vw - W) / 2; T = (vh - H) / 2; }
+let L, T0;
+if (tap) { L = (vw - W) / 2; T0 = (vh - H) / 2; }
 else {
 const hd = document.querySelector('header'), top = (hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + 8;
 L = clamp(8, r.left + r.width / 2 - W / 2, vw - W - 8);
-T = clamp(top, r.top + r.height / 2 - H / 2, Math.max(top, vh - H - 8));
+T0 = clamp(top, r.top + r.height / 2 - H / 2, Math.max(top, vh - H - 8));
 }
 const im = card.querySelector('img'), v = card._bad ? null : card.querySelector('video');
 const pic = im ? (im.currentSrc || im.src) : '';
@@ -1218,20 +1206,20 @@ if (zVid.getAttribute('src') !== clip) { zVid.poster = pic; zVid.src = clip; }
 zVid.style.display = '';
 const pr = zVid.play(); if (pr && pr.catch) pr.catch(() => {});
 } else { zVid.pause(); zVid.style.display = 'none'; }
-zCard = card; zTap = tap; hold = true; vel = push = 0;
+zCard = card; zTap = tap; hold = true;
 if (tap) { zOpened = performance.now(); zBg.classList.add('on'); }
 zoom.classList.toggle('cl-zoom-tap', tap);
 zoom.style.setProperty('--zw', W + 'px');
-zoom.style.left = L + 'px'; zoom.style.top = T + 'px';
+zoom.style.left = L + 'px'; zoom.style.top = T0 + 'px';
 if (reduce) {
 zoom.style.transform = '';
 zoom.style.transition = 'opacity .15s ease';
 zoom.classList.add('on');
 return;
 }
-/* start exactly over the tile, then grow to the large size */
+/* start exactly over the picture, then grow to the large size */
 zoom.style.transition = 'none';
-zoom.style.transform = 'translate(' + (r.left - L).toFixed(1) + 'px,' + (r.top - T).toFixed(1) + 'px) scale(' + (r.width / W).toFixed(4) + ')';
+zoom.style.transform = 'translate(' + (r.left - L).toFixed(1) + 'px,' + (r.top - T0).toFixed(1) + 'px) scale(' + (r.width / W).toFixed(4) + ')';
 zoom.classList.add('on');
 void zoom.offsetWidth;
 zoom.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)';
@@ -1247,14 +1235,13 @@ setTimeout(() => { if (!zCard) zVid.pause(); }, 200);
 };
 const onHover = (ev) => {
 if (ev.pointerType !== 'mouse' || zTap) return;
-if (down) { if (down.moved) hideZoom(); return; }
 const c = cardAt(ev);
 if (c) {
 clearTimeout(zHideT); zHideT = 0;
 if (c === zCard) return;
-/* a short pause before the first one opens, so sweeping the mouse across the globe doesn't stop it */
+/* a short pause before the first one opens, so sweeping the mouse across the hero doesn't stop the flight */
 if (zCard) showZoom(c, false);
-else { clearTimeout(zShowT); zShowT = setTimeout(() => { zShowT = 0; if (c.style.visibility === 'visible' && !c._b) showZoom(c, false); }, 90); }
+else { clearTimeout(zShowT); zShowT = setTimeout(() => { zShowT = 0; if (c._ok) showZoom(c, false); }, 90); }
 } else {
 clearTimeout(zShowT); zShowT = 0;
 if (zCard && !zHideT) zHideT = setTimeout(() => { zHideT = 0; hideZoom(); }, 90);
@@ -1268,8 +1255,11 @@ zoom.addEventListener('click', onTapClose);
 window.addEventListener('pointermove', onHover);
 window.addEventListener('keydown', onZoomKey);
 window.addEventListener('scroll', onZoomScroll, { passive: true });
+window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 const onResize = () => { if (zCard) hideZoom(); relayout(false); };
 field.addEventListener('pointerdown', onDown);
+field.addEventListener('pointermove', onLean);
+field.addEventListener('pointerleave', onLeave);
 window.addEventListener('pointermove', onMove);
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onUp);
@@ -1295,9 +1285,12 @@ hideZoom();
 window.removeEventListener('pointermove', onHover);
 window.removeEventListener('keydown', onZoomKey);
 window.removeEventListener('scroll', onZoomScroll);
+window.removeEventListener('scroll', onScroll, { capture: true });
 zoom.remove(); zBg.remove();
 if (ro) ro.disconnect();
 field.removeEventListener('pointerdown', onDown);
+field.removeEventListener('pointermove', onLean);
+field.removeEventListener('pointerleave', onLeave);
 window.removeEventListener('pointermove', onMove);
 window.removeEventListener('pointerup', onUp);
 window.removeEventListener('pointercancel', onUp);
