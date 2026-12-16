@@ -1704,11 +1704,10 @@ tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
 };
 }
 _stInit() {
-/* Step by step: the stage holds still while you scroll through the four steps. While you rest on a step, its clip
- * plays and loops by itself. Scrolling on to the next step plays the transition between the two clips at one steady
- * pace, however fast you scroll, and the list moves up with it; scrolling back runs it
- * in reverse at the same pace (see the guided steps below). Jumps (a loop starting over, leaving a clip part way) get a
- * short crossfade. */
+/* Step by step: the stage holds still while you scroll through the four steps, at the page's normal scroll speed.
+ * While you rest on a step, its clip plays and loops by itself. Between two steps the video shows the transition frame
+ * that matches the scroll, forwards or backwards, and the list moves up with it. Jumps (a loop starting over, leaving a
+ * clip part way) get a short crossfade. */
 const sec = document.getElementById('cl-st');
 if (!sec) return;
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
@@ -1827,51 +1826,6 @@ const k = Math.floor(g + 1e-6), f = g - k;
 if (f < 1e-6) return dir < 0 ? (k > 0 ? TR[k - 1][1] : S[0][0]) : (k < NS - 1 ? TR[k][0] : S[NS - 1][0]);
 return TR[k][0] + (TR[k][1] - TR[k][0]) * f;
 };
-/* Guided steps: inside the held stage a scroll, swipe, wheel or arrow key does not move the page by itself. It starts
- * the transition to the next step (or the one before), which plays at a steady pace (DUR) while the page is
- * carried along with it. Scrolling on the same way while it plays changes nothing, so it never races; scrolling the
- * other way turns it round at the same pace. At the first step going up and the last step going down the page scrolls
- * as normal. A scrollbar drag or a link's jump takes over; wherever the page is left part way through a transition (a
- * drag, the momentum of a swipe begun above the stage, a reload) it carries on from there at the same pace. */
-const DUR = 3, IDLE = 180; /* DUR: seconds each transition takes, forwards or back (they are 9 to 10 s long as recorded) */
-const root = document.documentElement;
-let assist = null, lastUser = 0, lastGesture = 0, lastTouchEnd = 0, lastY = window.scrollY || window.pageYOffset || 0, lastDir = 1, touching = false, ownY = -1, sbPrev = null;
-const pageY = () => window.scrollY || window.pageYOffset || 0;
-/* the page has smooth scrolling on; the assist moves it a little every frame, so that is held off while it runs */
-const holdSmooth = (on) => {
-try {
-if (on && sbPrev === null) { sbPrev = root.style.scrollBehavior || ''; root.style.scrollBehavior = 'auto'; }
-else if (!on && sbPrev !== null) { root.style.scrollBehavior = sbPrev; sbPrev = null; }
-} catch (er) {}
-};
-/* scroll so the timeline sits at point uu of the section (r is the box as measured this frame) */
-const setU = (uu, r) => { const y = Math.round(pageY() + r.top + uu * seg); if (Math.abs(y - pageY()) < 0.5) return; ownY = y; window.scrollTo(0, y); };
-const endAssist = () => { if (!assist) return; assist = null; mode = ''; holdSmooth(false); };
-const stageU = () => -box.getBoundingClientRect().top / seg;
-const inStage = (uu) => uu >= -0.01 && uu <= UMAX + 0.01;
-const drawerOpen = () => !!document.querySelector('.cl-osd.open');
-/* start the transition in direction dir from whatever the steps are showing now (uu is where the page is) */
-const startAssist = (dir, uu) => {
-if (dir > 0 ? G >= NS - 1 - 1e-6 : G <= 1e-6) return false;
-const on = Math.abs(G - Math.round(G)) < 1e-6;
-const k = clamp(0, on ? (dir > 0 ? Math.round(G) : Math.round(G) - 1) : Math.floor(G), NS - 2);
-const g0 = clamp(0, G - k, 1);
-assist = { k, dir, g0, gt: g0, lag0: -1, u0: uu, uEnd: dir > 0 ? Math.min(k + 1.03, UMAX) : k + 0.27, noPlay: false };
-G = k + g0; mode = 'assist'; pk = -1; holdSmooth(true);
-if (v && ready && !v._bad) { const tv = timeAt(G, dir); if (Math.abs(v.currentTime - tv) > 0.12) { pause(); jump(tv, true); } }
-wake();
-return true;
-};
-const turnAssist = (uu) => { const a = assist; a.dir = -a.dir; a.g0 = a.gt = clamp(0, G - a.k, 1); a.lag0 = -1; a.u0 = uu; a.uEnd = a.dir > 0 ? Math.min(a.k + 1.03, UMAX) : a.k + 0.27; a.noPlay = false; wake(); };
-/* whether a gesture this way belongs to the steps (at the two ends it is left to the page) */
-const takes = (dir) => { if (still || drawerOpen() || !inStage(stageU())) return false; if (assist) return true; return dir > 0 ? G < NS - 1 - 1e-6 : G > 1e-6; };
-/* a gesture the steps have taken: start the transition that way, or turn the one playing round */
-const steer = (dir) => {
-const uu = stageU();
-lastGesture = performance.now(); lastDir = dir;
-if (assist) { if (dir !== assist.dir) turnAssist(uu); return; }
-startAssist(dir, uu);
-};
 const tick = (now) => {
 raf = 0;
 if (!this._alive()) return;
@@ -1891,52 +1845,12 @@ const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
 let Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
 /* a few pixels short of a step counts as on it, so its clip still plays */
 if (Math.abs(Gt - Math.round(Gt)) < 0.012) Gt = Math.round(Gt);
-if (assist && !onScreen) endAssist();
-if (!assist && !still && onScreen && Gt !== Math.floor(Gt) && !drawerOpen() && (touching || now - lastTouchEnd < 2500 || now - lastGesture < 400 || now - lastUser > IDLE)) {
-/* the page is part way through a transition: carry on from there, the way it was going */
-startAssist(lastDir, u);
-}
-if (assist) {
-const a = assist, k = a.k, span = TR[k][1] - TR[k][0], RATE = span / DUR;
-const vok = !!(v && ready && !v._bad);
-let g = G - k;
-if (a.dir > 0) {
-/* forwards the video leads: it plays, and the page follows the frame it is on (only once the video is in this
- * transition; until then the page moves at the same pace by itself) */
-a.gt = Math.min(1, a.gt + (RATE * dt) / span);
-const inTr = vok && !v.seeking && v.currentTime >= TR[k][0] - 0.1 && v.currentTime <= TR[k][1] + 0.1;
-if (inTr && !a.noPlay) play(RATE, () => { a.noPlay = true; });
-if (inTr && !a.noPlay && !v.paused) {
-const gv = (v.currentTime - TR[k][0]) / span;
-/* a phone that cannot play this fast falls further and further behind; a quarter second late, the video is
- * stepped frame by frame instead, so the transition still takes DUR */
-if (a.lag0 < 0) a.lag0 = Math.max(0, a.gt - gv);
-if ((a.gt - gv - a.lag0) * DUR > 0.25) a.noPlay = true;
-g = Math.max(g, gv);
-}
-if (!inTr || a.noPlay || v.paused) g = Math.max(g, a.gt);
-} else g -= (RATE * dt) / span;
-g = clamp(0, g, 1);
-const done = a.dir > 0 ? g >= 0.9995 : g <= 0.0005;
-const p = done ? 1 : (a.dir > 0 ? (g - a.g0) / Math.max(1e-3, 1 - a.g0) : (a.g0 - g) / Math.max(1e-3, a.g0));
-setU(a.u0 + (a.uEnd - a.u0) * clamp(0, p, 1), r);
-G = done ? k + (a.dir > 0 ? 1 : 0) : k + g;
-drawText(textAt(G));
-/* where the video cannot play by itself (backwards, or a phone in low-power mode) it is stepped frame by frame */
-if (vok && !done && (a.dir < 0 || a.noPlay || v.paused || v.seeking || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1)) {
-if (a.dir < 0 || a.noPlay || v.currentTime < TR[k][0] - 0.1 || v.currentTime > TR[k][1] + 0.1) pause();
-const tv = timeAt(G, a.dir);
-if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
-}
-if (done) endAssist();
-} else {
 /* follow the scroll closely: the easing only smooths out the jumps of a mouse wheel */
 G += (Gt - G) * (1 - Math.exp(-dt * 14));
 if (Math.abs(Gt - G) < 5e-4) G = Gt;
 drawText(textAt(G));
-}
 drawStills();
-if (v && ready && !v._bad && !assist) {
+if (v && ready && !v._bad) {
 if (!onScreen) pause();
 else if (G === Gt && Math.abs(G - Math.round(G)) < 1e-6) {
 /* resting on a step: its clip plays and loops */
@@ -1958,106 +1872,27 @@ else if (!v.seeking && Math.abs(v.currentTime - tv) > 1 / 60) jump(tv, false);
 }
 }
 if (fadeOn && now - fadeT > 600) unsnap();
-const busy = onScreen || G !== Gt || !!assist;
+const busy = onScreen || G !== Gt;
 if (busy) raf = requestAnimationFrame(tick); else last = 0;
 };
 let zone = { near: true, off: () => {} };
 const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(tick); };
 const onResize = () => { layout(); wake(); };
-/* page scrolls that are not the guide's own. While a transition plays, the momentum of a swipe is held back (the next
- * frame puts the page back on its path); a scrollbar drag or a link's jump takes over. */
-const onScroll = (e) => {
-const t = e && e.target;
-if (t && t !== document && t !== window && t !== root && t !== document.body) { wake(); return; }
-const y = pageY();
-if (Math.abs(y - ownY) <= 2) { lastY = y; wake(); return; }
-const big = Math.abs(y - lastY) > vh * 0.8;
-if (y !== lastY) lastDir = y > lastY ? 1 : -1;
-lastY = y; lastUser = performance.now();
-if (assist && (big || !(touching || lastUser - lastTouchEnd < 2500))) endAssist();
-wake();
-};
-/* wheel and trackpad: a small nudge does not set off a whole transition */
-let wAcc = 0, wT = 0;
-const onWheel = (e) => {
-lastUser = performance.now();
-const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
-if (!dy || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-const dir = dy > 0 ? 1 : -1;
-if (!takes(dir)) { wAcc = 0; return; }
-if (e.cancelable) e.preventDefault();
-if (lastUser - wT > 250 || (wAcc > 0 ? 1 : -1) !== dir) wAcc = 0;
-wT = lastUser; wAcc += dy;
-if (Math.abs(wAcc) >= 24) steer(dir);
-};
-/* touch: the first move decides whether the swipe belongs to the steps; if it does, the page is not scrolled by it */
-let tY = 0, tRef = 0, tTaken = 0;
-const onTouchStart = (e) => { touching = true; lastUser = performance.now(); const t = e.touches && e.touches[0]; tY = tRef = t ? t.clientY : 0; tTaken = 0; };
-const onTouchMove = (e) => {
-const t = e.touches && e.touches[0];
-if (!t || e.touches.length > 1) return;
-lastUser = performance.now();
-if (tTaken < 0) return;
-if (tTaken === 0) {
-const dy = tY - t.clientY;
-if (Math.abs(dy) < 1) return;
-tTaken = takes(dy > 0 ? 1 : -1) ? 1 : -1;
-if (tTaken < 0) return;
-}
-if (e.cancelable) e.preventDefault();
-const d = tRef - t.clientY, dir = d > 0 ? 1 : -1;
-/* turning a transition round takes a clearer move back than starting one */
-if (Math.abs(d) >= (assist && dir !== assist.dir ? 28 : 12)) { steer(dir); tRef = t.clientY; }
-};
-const onTouchEnd = () => { touching = false; lastTouchEnd = lastUser = performance.now(); tTaken = 0; wake(); };
-/* keys: arrows, page keys and space move between steps; Home and End go where they always do */
-const onKey = (e) => {
-if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-const tg = e.target, key = e.key, space = key === ' ' || key === 'Spacebar';
-if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
-if (space && tg && /^(BUTTON|A)$/.test(tg.tagName)) return;
-if (key === 'Home' || key === 'End') { lastUser = performance.now(); endAssist(); return; }
-const dir = key === 'ArrowDown' || key === 'PageDown' || (space && !e.shiftKey) ? 1 : key === 'ArrowUp' || key === 'PageUp' || (space && e.shiftKey) ? -1 : 0;
-if (!dir) return;
-lastUser = performance.now();
-if (takes(dir)) { e.preventDefault(); steer(dir); }
-};
+const onScroll = () => wake();
 layout(); drawText(0);
 const media = sec.querySelector('.cl-st-media');
-zone = this._watch(sec, () => { if (media) media.classList.toggle('cl-away', !zone.near); setGrab(zone.near); wake(true); });
+zone = this._watch(sec, () => { if (media) media.classList.toggle('cl-away', !zone.near); wake(true); });
 /* the video still starts downloading while the section is several screens away */
 const ahead = this._watch(box, () => { if (ahead.near && !near) { near = true; if (v) fetchAll(); } }, '100% 0px 400% 0px');
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._alive()) { layout(); wake(); } });
 window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 window.addEventListener('resize', onResize);
-/* The wheel and touch-move listeners can hold the page still (they take a swipe over while you are on the stage), so
- * the browser has to wait for them before it scrolls. They are only attached while the section is near the screen:
- * everywhere else the page scrolls without waiting for a script. A swipe already under way when they are attached
- * began somewhere else, so it is left to the page. */
-let grab = false;
-const setGrab = (want) => {
-if (want === grab) return;
-grab = want;
-if (want) { if (touching) tTaken = -1; window.addEventListener('wheel', onWheel, { passive: false }); window.addEventListener('touchmove', onTouchMove, { passive: false }); }
-else { window.removeEventListener('wheel', onWheel); window.removeEventListener('touchmove', onTouchMove); }
-};
-setGrab(true);
-window.addEventListener('touchstart', onTouchStart, { passive: true });
-window.addEventListener('touchend', onTouchEnd, { passive: true });
-window.addEventListener('touchcancel', onTouchEnd, { passive: true });
-window.addEventListener('keydown', onKey);
 raf = requestAnimationFrame(tick);
 this._stOff = () => {
 cancelAnimationFrame(raf); raf = 0;
 zone.off(); ahead.off();
-endAssist();
 window.removeEventListener('scroll', onScroll, { capture: true });
 window.removeEventListener('resize', onResize);
-setGrab(false);
-window.removeEventListener('touchstart', onTouchStart);
-window.removeEventListener('touchend', onTouchEnd);
-window.removeEventListener('touchcancel', onTouchEnd);
-window.removeEventListener('keydown', onKey);
 pause();
 if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (er) {} }
 };
