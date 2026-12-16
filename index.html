@@ -109,10 +109,10 @@ a{color:inherit;text-decoration:none}a:hover{opacity:0.72}
 #cl-stick{position:relative;z-index:2}
 /* OS details sidebar */
 button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family:inherit;cursor:pointer;text-align:left}
-.cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.36);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+.cl-osd-scrim{position:fixed;inset:0;z-index:89;background:rgba(23,20,29,.5);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
 .cl-osd-scrim.open{opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s}
 .cl-osd{position:fixed;top:0;left:0;bottom:0;z-index:91;width:min(660px,88vw);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:clamp(26px,3.2vw,44px) clamp(22px,3.2vw,48px) 72px;background:#1d1d1f;color:#f5f5f7;border-radius:0 28px 28px 0;box-shadow:24px 0 80px rgba(0,0,0,.22);transform:translate3d(-104%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.65,.01,.05,.99),visibility 0s linear .6s}
-.cl-osd.open{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99) .24s,visibility 0s}
+.cl-osd.open{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.22,1,.36,1) .1s,visibility 0s}
 .cl-osd-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(28px,3vw,40px)}
 .cl-osd-k{margin:0;font-size:15px;font-weight:600;color:#a1a1a6}
 .cl-osd-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -10px -8px 0;padding:0;border:0;border-radius:12px;background:none;color:#f5f5f7;cursor:pointer;transition:background .2s ease}
@@ -129,32 +129,29 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-osd-cta a:hover svg{transform:translateX(3px)}
 .cl-osd-cta a:focus-visible{outline:2px solid #f5f5f7;outline-offset:3px}
 .cl-osd .cl-osd-cta{opacity:0;transform:translate3d(0,12px,0);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1)}
-.cl-osd.open .cl-osd-cta{opacity:1;transform:none;transition-delay:760ms}
+.cl-osd.open .cl-osd-cta{opacity:1;transform:none;transition-delay:380ms}
 .cl-osd-list{list-style:none;margin:0;padding:0}
 .cl-osd-i{display:grid;grid-template-columns:clamp(46px,5.4vw,72px) minmax(0,1fr);gap:12px 8px;align-items:baseline;padding:26px 0;border-top:1px solid rgba(255,255,255,.16)}
 .cl-osd-i:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
 .cl-osd-n{font-size:15px;font-weight:600;color:#a1a1a6}
 .cl-osd-i h3{margin:0;font-size:clamp(24px,2.3vw,32px);line-height:1.08;font-weight:500;letter-spacing:-.025em;color:#f5f5f7}
 .cl-osd-i p{grid-column:1 / -1;margin:0;font-size:17px;line-height:1.42;font-weight:500;color:#a1a1a6;max-width:520px}
-/* panel text enters the way the page's text does: heading words rise out of a mask one after another, smaller text lifts and fades in */
-.cl-osd .cl-osd-i{opacity:0;transition:opacity .5s ease}
-.cl-osd .cl-osd-i p,.cl-osd .cl-osd-n,.cl-mdd-lead,.cl-mdd-k2{opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
-.cl-osd .cl-wr > span{transform:translateY(115%);transition:transform .6s cubic-bezier(.215,.61,.355,1)}
-.cl-osd-h{--b:480ms}
-.cl-osd-i{--b:calc(var(--i) * 50ms + 640ms)}
-.cl-osd.open .cl-osd-i{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
-.cl-osd.open .cl-wr > span{transform:none;transition-delay:calc(var(--b) + var(--w) * 45ms)}
-.cl-osd.open .cl-osd-i p,.cl-osd.open .cl-osd-n{opacity:1;transform:none;transition-delay:calc(var(--b) + 120ms)}
-.cl-osd.open .cl-mdd-lead{opacity:1;transform:none;transition-delay:540ms}
-.cl-osd.open .cl-mdd-k2{opacity:1;transform:none;transition-delay:590ms}
-/* opening a side panel: two coloured sheets slide in ahead of it, then the text rises into place */
+.cl-osd .cl-osd-i,.cl-osd .cl-osd-h,.cl-mdd-lead,.cl-mdd-k2{opacity:0;transform:translate3d(0,64px,0) rotate(6deg);transform-origin:0 100%;transition:opacity .35s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.cl-osd.open .cl-osd-i{opacity:1;transform:none;transition-delay:calc(var(--i) * 35ms + 240ms)}
+.cl-osd.open .cl-osd-h{opacity:1;transform:none;transition-delay:160ms}
+.cl-osd.open .cl-mdd-lead{opacity:1;transform:none;transition-delay:190ms}
+.cl-osd.open .cl-mdd-k2{opacity:1;transform:none;transition-delay:215ms}
+/* opening a side panel: two coloured sheets slide in ahead of it, then the text rises into place. Every moving piece is
+ * kept on its own layer so the browser slides finished pictures instead of redrawing the text on each frame. */
+.cl-osd,.cl-osd-ly{will-change:transform}
+.cl-osd .cl-osd-i,.cl-osd .cl-osd-h,.cl-mdd-lead,.cl-mdd-k2,.cl-mdd-note,.cl-mdd-sports,.cl-osd .cl-osd-cta{will-change:transform,opacity}
 .cl-osd-ly{position:fixed;top:0;bottom:0;left:0;z-index:90;width:min(660px,88vw);border-radius:0 28px 28px 0;background:#6268b8;pointer-events:none;transform:translate3d(-101%,0,0);visibility:hidden;transition:transform .6s cubic-bezier(.65,.01,.05,.99),visibility 0s linear .6s}
 .cl-osd-ly + .cl-osd-ly{background:#f5f5f7}
 .cl-mdd-ly{left:auto;right:0;border-radius:28px 0 0 28px;background:#1d1d1f;transform:translate3d(101%,0,0)}
 .cl-mdd-ly + .cl-mdd-ly{background:#f5f5f7}
-.cl-osd.open + .cl-osd-ly{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99),visibility 0s}
-.cl-osd.open + .cl-osd-ly + .cl-osd-ly{transform:none;visibility:visible;transition:transform .575s cubic-bezier(.65,.01,.05,.99) .12s,visibility 0s}
-@media (prefers-reduced-motion:reduce){.cl-osd,.cl-osd-ly,.cl-osd-scrim,.cl-osd .cl-osd-i,.cl-osd .cl-osd-i p,.cl-osd .cl-osd-n,.cl-osd .cl-wr > span,.cl-mdd-lead,.cl-mdd-k2,.cl-mdd-note,.cl-mdd-sports,.cl-osd .cl-osd-cta{transition:none !important}}
+.cl-osd.open + .cl-osd-ly{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,1,.36,1),visibility 0s}
+.cl-osd.open + .cl-osd-ly + .cl-osd-ly{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.22,1,.36,1) .05s,visibility 0s}
+@media (prefers-reduced-motion:reduce){.cl-osd,.cl-osd-ly,.cl-osd-scrim,.cl-osd .cl-osd-i,.cl-osd .cl-osd-h,.cl-mdd-lead,.cl-mdd-k2,.cl-mdd-note,.cl-mdd-sports,.cl-osd .cl-osd-cta{transition:none !important}}
 /* Media details sidebar: from the right, in the brand's periwinkle (the colour of "(game)" in the hero) */
 .cl-osd.cl-mdd{left:auto;right:0;background:#4f55a6;border-radius:28px 0 0 28px;box-shadow:-24px 0 80px rgba(23,20,29,.22);transform:translate3d(104%,0,0)}
 .cl-osd.cl-mdd.open{transform:none}
@@ -169,10 +166,10 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-mdd .cl-osd-h{margin-bottom:20px}
 .cl-mdd-lead{margin:0 0 clamp(30px,3.4vw,44px);max-width:520px;font-size:19px;line-height:1.38;font-weight:500}
 .cl-mdd-k2{margin:0 0 14px;font-size:15px;font-weight:600;color:rgba(255,255,255,.72)}
-.cl-mdd-note{margin:28px 0 0;max-width:520px;font-size:19px;line-height:1.38;font-weight:500;color:#fff;opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
-.cl-mdd.open .cl-mdd-note{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
-.cl-mdd-sports{list-style:none;margin:0;padding:32px 0 0;display:flex;flex-wrap:wrap;gap:8px;opacity:0;transform:translate3d(0,22px,0);transition:opacity .5s ease,transform .6s cubic-bezier(.215,.61,.355,1)}
-.cl-mdd.open .cl-mdd-sports{opacity:1;transform:none;transition-delay:calc(var(--i) * 50ms + 640ms)}
+.cl-mdd-note{margin:28px 0 0;max-width:520px;font-size:19px;line-height:1.38;font-weight:500;color:#fff;opacity:0;transform:translate3d(0,64px,0) rotate(6deg);transform-origin:0 100%;transition:opacity .35s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.cl-mdd.open .cl-mdd-note{opacity:1;transform:none;transition-delay:calc(var(--i) * 35ms + 240ms)}
+.cl-mdd-sports{list-style:none;margin:0;padding:32px 0 0;display:flex;flex-wrap:wrap;gap:8px;opacity:0;transform:translate3d(0,64px,0) rotate(6deg);transform-origin:0 100%;transition:opacity .35s ease,transform .55s cubic-bezier(.22,1,.36,1)}
+.cl-mdd.open .cl-mdd-sports{opacity:1;transform:none;transition-delay:calc(var(--i) * 35ms + 240ms)}
 .cl-mdd-sports li{display:flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.32);font-size:15px;font-weight:600;color:#fff;box-sizing:border-box}
 .cl-wr{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em;margin:0 -.02em -.12em}
 .cl-wr > span{display:inline-block}
@@ -425,18 +422,18 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 /* court lines. Steps: a centre circle, centre spot and halfway line behind the screen, corner arcs in the corners,
  * over a fine jersey mesh */
 .cl-st-media{background-image:
-radial-gradient(circle closest-side at 50% 50%,rgba(255,255,255,.16) 0,rgba(255,255,255,.16) 3px,transparent 4px,transparent calc(62% - 2px),rgba(255,255,255,.09) calc(62% - 1px),rgba(255,255,255,.09) 62%,transparent calc(62% + 1px)),
+radial-gradient(circle closest-side at 50% 50%,rgba(255,255,255,.16) 0,rgba(255,255,255,.16) 3px,transparent 4px,transparent calc(76% - 2px),rgba(255,255,255,.09) calc(76% - 1px),rgba(255,255,255,.09) 76%,transparent calc(76% + 1px)),
 linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.07) calc(50% - 1px),rgba(255,255,255,.07) calc(50% + 1px),transparent calc(50% + 1px)),
-radial-gradient(circle at 0 0,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
-radial-gradient(circle at 100% 0,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
-radial-gradient(circle at 0 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
-radial-gradient(circle at 100% 100%,transparent 43px,rgba(255,255,255,.1) 44px,rgba(255,255,255,.1) 46px,transparent 47px),
+radial-gradient(circle at 0 0,transparent 63px,rgba(255,255,255,.1) 64px,rgba(255,255,255,.1) 66px,transparent 67px),
+radial-gradient(circle at 100% 0,transparent 63px,rgba(255,255,255,.1) 64px,rgba(255,255,255,.1) 66px,transparent 67px),
+radial-gradient(circle at 0 100%,transparent 63px,rgba(255,255,255,.1) 64px,rgba(255,255,255,.1) 66px,transparent 67px),
+radial-gradient(circle at 100% 100%,transparent 63px,rgba(255,255,255,.1) 64px,rgba(255,255,255,.1) 66px,transparent 67px),
 radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px);
 background-size:auto,auto,auto,auto,auto,auto,9px 9px}
 /* closing scene: corner arcs in the top corners (the foot fades into the footer) */
 .cl-end-stage{background-image:
-radial-gradient(circle at 0 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px),
-radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(29,29,31,.12) 80px,transparent 81px)}
+radial-gradient(circle at 0 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba(29,29,31,.12) 112px,transparent 113px),
+radial-gradient(circle at 100% 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba(29,29,31,.12) 112px,transparent 113px)}
 /* more sports: the markings of a different court or field sit quietly in other parts of the site. Each is one tiny
  * inline drawing used as a background, so nothing is downloaded and nothing moves. */
 /* OS sidebar: a basketball half court in the bottom corner */
@@ -444,15 +441,15 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 /* Media sidebar: a soccer penalty area */
 .cl-osd.cl-mdd{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200' fill='none' stroke='%23ffffff' stroke-opacity='.2' stroke-width='2'%3E%3Cpath d='M1 199V1h318v198'/%3E%3Cpath d='M40 199V90h240v109'/%3E%3Cpath d='M110 199v-40h100v40'/%3E%3Ccircle cx='160' cy='125' r='2.5'/%3E%3Cpath d='M124.3 90a50 50 0 0 1 71.4 0'/%3E%3Cpath d='M1 187a12 12 0 0 1 12 12M319 187a12 12 0 0 0-12 12'/%3E%3Cpath d='M110 1a50 50 0 0 0 100 0'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 22px bottom 22px;background-size:min(320px,60%) auto}
 /* products wall: a tennis court behind the text */
-.cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 200' fill='none' stroke='%231d1d1f' stroke-opacity='.14' stroke-width='2'%3E%3Cpath d='M10 4V190H490V4'/%3E%3Cpath d='M56 190V150A194 142 0 0 1 444 150V190'/%3E%3Crect x='190' y='78' width='120' height='112'/%3E%3Cpath d='M190 78A60 60 0 0 1 310 78'/%3E%3Cpath d='M190 78A60 60 0 0 0 310 78' stroke-dasharray='7 7'/%3E%3Cpath d='M222 178H278'/%3E%3Ccircle cx='250' cy='167' r='9'/%3E%3Cpath d='M190 112h-8M190 134h-8M190 156h-8M310 112h8M310 134h8M310 156h8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(300px,21%) auto}
+.cl-pr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 200' fill='none' stroke='%231d1d1f' stroke-opacity='.14' stroke-width='2'%3E%3Cpath d='M10 4V190H490V4'/%3E%3Cpath d='M56 190V150A194 142 0 0 1 444 150V190'/%3E%3Crect x='190' y='78' width='120' height='112'/%3E%3Cpath d='M190 78A60 60 0 0 1 310 78'/%3E%3Cpath d='M190 78A60 60 0 0 0 310 78' stroke-dasharray='7 7'/%3E%3Cpath d='M222 178H278'/%3E%3Ccircle cx='250' cy='167' r='9'/%3E%3Cpath d='M190 112h-8M190 134h-8M190 156h-8M310 112h8M310 134h8M310 156h8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,3vw,44px) top 56%;background-size:min(360px,25%) auto}
 /* league channel: a baseball diamond */
-#channel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Cpath d='M150 225 0 75a212 212 0 0 1 300 0z'/%3E%3Cpath d='M150 225l55-55-55-55-55 55z'/%3E%3Ccircle cx='150' cy='170' r='9'/%3E%3Cpath d='M80 155a99 99 0 0 1 140 0'/%3E%3Ccircle cx='150' cy='225' r='13'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left clamp(16px,6vw,96px) top clamp(390px,37vw,520px);background-size:min(300px,60%) auto}
+#channel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Cpath d='M150 225 0 75a212 212 0 0 1 300 0z'/%3E%3Cpath d='M150 225l55-55-55-55-55 55z'/%3E%3Ccircle cx='150' cy='170' r='9'/%3E%3Cpath d='M80 155a99 99 0 0 1 140 0'/%3E%3Ccircle cx='150' cy='225' r='13'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left clamp(16px,6vw,96px) top clamp(390px,37vw,520px);background-size:min(420px,72%) auto}
 /* how it works: a hockey rink at the foot */
-#how{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158' rx='44'/%3E%3Cpath d='M180 1v158M128 1v158M232 1v158M30 14v132M330 14v132'/%3E%3Ccircle cx='180' cy='80' r='22'/%3E%3Ccircle cx='72' cy='42' r='16'/%3E%3Ccircle cx='72' cy='118' r='16'/%3E%3Ccircle cx='288' cy='42' r='16'/%3E%3Ccircle cx='288' cy='118' r='16'/%3E%3Cpath d='M30 68a12 12 0 0 1 0 24M330 68a12 12 0 0 0 0 24'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,4vw,56px) bottom clamp(24px,4vw,56px);background-size:min(340px,42%) auto}
+#how{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 160' fill='none' stroke='%231d1d1f' stroke-opacity='.1' stroke-width='2'%3E%3Crect x='1' y='1' width='358' height='158' rx='44'/%3E%3Cpath d='M180 1v158M128 1v158M232 1v158M30 14v132M330 14v132'/%3E%3Ccircle cx='180' cy='80' r='22'/%3E%3Ccircle cx='72' cy='42' r='16'/%3E%3Ccircle cx='72' cy='118' r='16'/%3E%3Ccircle cx='288' cy='42' r='16'/%3E%3Ccircle cx='288' cy='118' r='16'/%3E%3Cpath d='M30 68a12 12 0 0 1 0 24M330 68a12 12 0 0 0 0 24'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right clamp(16px,4vw,56px) bottom clamp(24px,4vw,56px);background-size:min(420px,48%) auto}
 @media (max-width:860px){
-.cl-pr{background-position:left 16px bottom 18px;background-size:140px auto}
-#channel{background-position:right 14px top 64px;background-size:120px auto}
-#how{background-position:right 14px bottom 14px;background-size:150px auto}
+.cl-pr{background-position:left 16px bottom 18px;background-size:200px auto}
+#channel{background-position:right 14px top 64px;background-size:170px auto}
+#how{background-position:right 14px bottom 14px;background-size:210px auto}
 }
 /* snappier motion: reveals land faster, buttons react at once */
 @media (prefers-reduced-motion:no-preference){
@@ -546,6 +543,27 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 .cl-nav.open .cl-links a.nl:nth-child(5){animation-delay:.56s}
 .cl-nav.open .cl-actions a.nl{animation-delay:.7s}
 }
+/* key words in brackets: a shutter runs across each letter every few seconds while the word is on screen. Three
+ * slices of the letter (top, middle, bottom) sweep past in alternate directions while the letter itself goes soft and
+ * sharpens again. The brackets stay still. The script splits the word into letters; with reduced motion it does nothing. */
+.cl-sh{--sh-a:#6268b8;--sh-b:#1d1d1f}
+.cl-h1 .cl-sh{--sh-a:#938d3f;--sh-b:#d8d8d8}
+.cl-osd .cl-sh{--sh-a:#6268b8;--sh-b:#f5f5f7}
+.cl-mdd .cl-sh{--sh-a:#1d1d1f;--sh-b:#f5f5f7}
+.cl-sh-c{position:relative;clip-path:inset(-.4em 0)}
+.cl-sh-c::before,.cl-sh-c::after,.cl-sh-m::before{content:attr(data-c);content:attr(data-c) / "";position:absolute;left:0;top:0;line-height:normal;white-space:pre;opacity:0;pointer-events:none}
+.cl-sh-m{position:absolute;left:0;top:0;line-height:normal}
+.cl-sh-c::before{color:var(--sh-a);clip-path:polygon(0 0,100% 0,100% 35%,0 35%)}
+.cl-sh-m::before{color:var(--sh-b);clip-path:polygon(0 35%,100% 35%,100% 65%,0 65%)}
+.cl-sh-c::after{color:var(--sh-a);clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%)}
+@keyframes cl-sh-r{0%{transform:translate3d(-100%,0,0);opacity:0}50%{opacity:1}100%{transform:translate3d(100%,0,0);opacity:0}}
+@keyframes cl-sh-l{0%{transform:translate3d(100%,0,0);opacity:0}50%{opacity:1}100%{transform:translate3d(-100%,0,0);opacity:0}}
+@keyframes cl-sh-g{0%{opacity:1;filter:blur(0)}14%{opacity:.08;filter:blur(8px)}45%{opacity:.45;filter:blur(5px)}100%{opacity:1;filter:blur(0)}}
+.cl-sh.go .cl-sh-c::before{animation:cl-sh-r .7s ease-in-out calc(var(--i) * 40ms) both}
+.cl-sh.go .cl-sh-m::before{animation:cl-sh-l .7s ease-in-out calc(var(--i) * 40ms + 100ms) both}
+.cl-sh.go .cl-sh-c::after{animation:cl-sh-r .7s ease-in-out calc(var(--i) * 40ms + 200ms) both}
+.cl-sh.go .cl-sh-g{animation:cl-sh-g 1.1s ease-out calc(var(--i) * 40ms) both}
+@media (prefers-reduced-motion:reduce){.cl-sh.go .cl-sh-c::before,.cl-sh.go .cl-sh-m::before,.cl-sh.go .cl-sh-c::after,.cl-sh.go .cl-sh-g{animation:none}}
 </style>
 </head>
 <body>
@@ -591,7 +609,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 </figure>
 <h1 class="cl-over cl-h1" style="margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 48px; font-size: clamp(46px, 7.6vw, 112px); line-height: 0.9; font-weight: 500; letter-spacing: -0.04em; color: #f5f5f7">
 <span data-cl-safe="1" style="display: block">Run the<br>league.</span>
-<span class="cl-hero-r" data-cl-safe="1" style="display: block; text-align: right; margin-left: auto">Follow<br>the (<span style="color: #938d3f">game</span>).</span>
+<span class="cl-hero-r" data-cl-safe="1" style="display: block; text-align: right; margin-left: auto">Follow<br>the (<span class="cl-sh" style="color: #938d3f">game</span>).</span>
 </h1>
 <div class="cl-over" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; margin-top: auto; padding-top: 48px">
 <p class="cl-hero-p" data-cl-safe="1" style="flex: 0 1 540px; max-width: 540px; margin: 0 0 0 27%; font-size: clamp(22px, 2.15vw, 31px); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; color: #f5f5f7"><span class="cl-ps"><span class="cl-pw">Everything</span> <span class="cl-pw">sports</span> <span class="cl-pw">organizers</span> <span class="cl-pw">need</span> <span class="cl-pw">to</span> <span class="cl-pw">run</span> <span class="cl-pw">their</span> <span class="cl-pw">league.</span></span> <span class="cl-ps"><span class="cl-pw">Everything</span> <span class="cl-pw">their</span> <span class="cl-pw">audiences</span> <span class="cl-pw">need</span> <span class="cl-pw">to</span> <span class="cl-pw">follow</span> <span class="cl-pw">it.</span></span></p>
@@ -615,7 +633,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 </div>
 </div>
 <div class="cl-pr-copy">
-<h2 class="cl-pr-h" data-cl-safe="1"><span class="cl-pr-w"><span>Run</span></span> <span class="cl-pr-w"><span>your</span></span> <span class="cl-pr-w"><span>league</span></span> <span class="cl-pr-w"><span>like</span></span> <span class="cl-pr-w"><span>the</span></span> <span class="cl-pr-w"><span>(<span class="cl-acc">Pros</span>).</span></span> <span class="cl-pr-w m"><span>Showcase&nbsp;it.</span></span> <span class="cl-pr-w m"><span>Build&nbsp;community.</span></span></h2>
+<h2 class="cl-pr-h" data-cl-safe="1"><span class="cl-pr-w"><span>Run</span></span> <span class="cl-pr-w"><span>your</span></span> <span class="cl-pr-w"><span>league</span></span> <span class="cl-pr-w"><span>like</span></span> <span class="cl-pr-w"><span>the</span></span> <span class="cl-pr-w"><span>(<span class="cl-acc cl-sh">Pros</span>).</span></span> <span class="cl-pr-w m"><span>Showcase&nbsp;it.</span></span> <span class="cl-pr-w m"><span>Build&nbsp;community.</span></span></h2>
 <div class="cl-pr-ps">
 <div class="cl-pr-p1"><div class="cl-pr-k cl-pr-b"><span>Corner League OS</span><span class="cl-pr-dot" aria-hidden="true"></span><span>For organizers</span></div><p class="cl-pr-t"><span class="cl-pr-w"><span>Manage</span></span> <span class="cl-pr-w"><span>your</span></span> <span class="cl-pr-w"><span>league,</span></span> <span class="cl-pr-w"><span>club,</span></span> <span class="cl-pr-w"><span>tournament</span></span> <span class="cl-pr-w"><span>or</span></span> <span class="cl-pr-w"><span>event</span></span> <span class="cl-pr-w"><span>from</span></span> <span class="cl-pr-w"><span>one</span></span> <span class="cl-pr-w"><span>place.</span></span></p><button type="button" class="cl-pr-more cl-pr-l cl-pr-b" aria-label="See details about Corner League OS" aria-haspopup="dialog" aria-controls="cl-osd" onClick="{{ openOs }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6 3L2 7l4 4"></path></svg><span>See details</span></button></div>
 <div class="cl-pr-p2"><div class="cl-pr-k cl-pr-b"><span>Corner League Media</span><span class="cl-pr-dot" aria-hidden="true"></span><span>For fans</span></div><p class="cl-pr-t"><span class="cl-pr-w"><span>Discover</span></span> <span class="cl-pr-w"><span>players,</span></span> <span class="cl-pr-w"><span>follow</span></span> <span class="cl-pr-w"><span>leagues,</span></span> <span class="cl-pr-w"><span>find</span></span> <span class="cl-pr-w"><span>events,</span></span> <span class="cl-pr-w"><span>and</span></span> <span class="cl-pr-w"><span>see</span></span> <span class="cl-pr-w"><span>stories</span></span> <span class="cl-pr-w"><span>across</span></span> <span class="cl-pr-w"><span>multiple</span></span> <span class="cl-pr-w"><span>sports</span></span> <span class="cl-pr-w"><span>near</span></span> <span class="cl-pr-w"><span>you</span></span> <span class="cl-pr-w"><span>and</span></span> <span class="cl-pr-w"><span>around</span></span> <span class="cl-pr-w"><span>the</span></span> <span class="cl-pr-w"><span>world.</span></span></p><button type="button" class="cl-pr-more cl-pr-r cl-pr-b" aria-label="See details about Corner League Media" aria-haspopup="dialog" aria-controls="cl-mdd" onClick="{{ openMd }}"><span>See details</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></button></div>
@@ -655,7 +673,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 </section>
 <section id="channel" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(75px, 9.44vw, 136px); padding-bottom: clamp(75px, 9.44vw, 136px)">
 <div style="display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(40px, 5.00vw, 72px)">
-<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Get</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>own</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>(</span></span><span style="color: #6268b8"><span class="cl-wr"><span>Channel</span></span></span><span class="cl-wr"><span>)</span></span></h2>
+<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Get</span></span> <span class="cl-wr"><span>your</span></span> <span class="cl-wr"><span>own</span></span> <span class="cl-wr"><span>League</span></span> <span class="cl-wr"><span>(</span></span><span class="cl-sh" style="color: #6268b8"><span class="cl-wr"><span>Channel</span></span></span><span class="cl-wr"><span>)</span></span></h2>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 48px 64px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 40px">
@@ -723,7 +741,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 
 <section id="how" data-cl-tx="1" style="max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); box-sizing: border-box; padding-top: clamp(62px, 7.78vw, 112px); padding-bottom: clamp(75px, 9.44vw, 136px); border-top: 1px solid transparent">
 <div style="display: flex; flex-direction: column; gap: 28px; padding-bottom: clamp(40px, 5.00vw, 72px)">
-<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>it.</span></span> <span class="cl-wr"><span>Broadcast</span></span> <span class="cl-wr"><span>it.</span></span><br><span class="cl-wr"><span>(</span></span><span style="color: #6268b8"><span class="cl-wr"><span>Grow</span></span> <span class="cl-wr"><span>it</span></span></span><span class="cl-wr"><span>)</span></span></h2>
+<h2 style="margin: 0; font-size: clamp(38px, 6.6vw, 96px); line-height: 0.92; font-weight: 500; letter-spacing: -0.035em; color: #1d1d1f; text-wrap: balance"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>it.</span></span> <span class="cl-wr"><span>Broadcast</span></span> <span class="cl-wr"><span>it.</span></span><br><span class="cl-wr"><span>(</span></span><span class="cl-sh" style="color: #6268b8"><span class="cl-wr"><span>Grow</span></span> <span class="cl-wr"><span>it</span></span></span><span class="cl-wr"><span>)</span></span></h2>
 </div>
 <div class="cl-how-grid">
 <div class="cl-sl cl-sl-l" style="display: flex; flex-direction: column; gap: 20px; padding-top: 24px; border-top: 1px solid rgba(29,29,31,0.2)">
@@ -823,7 +841,7 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 </div>
 <div class="cl-end-copy">
 <div class="cl-end-txt">
-<h2 id="cl-end-h"><span class="cl-end-l"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>league.</span></span></span> <span class="cl-end-l"><span class="cl-wr"><span>Follow</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>(<span class="cl-end-acc">game</span>).</span></span></span></h2>
+<h2 id="cl-end-h"><span class="cl-end-l"><span class="cl-wr"><span>Run</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>league.</span></span></span> <span class="cl-end-l"><span class="cl-wr"><span>Follow</span></span> <span class="cl-wr"><span>the</span></span> <span class="cl-wr"><span>(<span class="cl-end-acc cl-sh">game</span>).</span></span></span></h2>
 <p class="cl-end-sub cl-rb">Start free for 30 days on Rookie or Pro.</p>
 </div>
 <div class="cl-end-btns">
@@ -848,35 +866,35 @@ radial-gradient(circle at 100% 0,transparent 77px,rgba(29,29,31,.12) 78px,rgba(2
 <div class="{{ osScrim }}" onClick="{{ closeOs }}" aria-hidden="true"></div>
 <aside id="cl-osd" class="{{ osCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-osd-h" aria-hidden="{{ osHidden }}">
 <div class="cl-osd-top"><p class="cl-osd-k">Corner League OS · For organizers</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
-<h2 id="cl-osd-h" class="cl-osd-h"><span class="cl-wr"><span style="--w: 0">What</span></span> <span class="cl-wr"><span style="--w: 1">you</span></span> <span class="cl-wr"><span style="--w: 2">can</span></span> <span class="cl-wr"><span style="--w: 3">do</span></span> <span class="cl-wr"><span style="--w: 4">with</span></span> <span class="cl-wr"><span style="--w: 5">Corner</span></span> <span class="cl-wr"><span style="--w: 6">League</span></span> <span class="cl-wr"><span style="--w: 7">(OS)</span></span></h2>
+<h2 id="cl-osd-h" class="cl-osd-h">What you can do with Corner League (<span class="cl-sh">OS</span>)</h2>
 <ol class="cl-osd-list">
-<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3><span class="cl-wr"><span style="--w: 0">Manage</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Organization</span></span></h3><p>Run your organization, events and vendors from one system.</p></li>
-<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3><span class="cl-wr"><span style="--w: 0">Build</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Competition</span></span></h3><p>Set up leagues, seasons, divisions, tournaments and brackets. Schedule games and assign officials.</p></li>
-<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3><span class="cl-wr"><span style="--w: 0">Run</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Draft</span></span></h3><p>Host live snake drafts, build balanced teams and set rosters.</p></li>
-<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3><span class="cl-wr"><span style="--w: 0">Register</span></span> <span class="cl-wr"><span style="--w: 1">Players</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">Teams</span></span> <span class="cl-wr"><span style="--w: 4">Online</span></span></h3><p>Collect sign-ups, payments, waivers and documents.</p></li>
-<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3><span class="cl-wr"><span style="--w: 0">Post</span></span> <span class="cl-wr"><span style="--w: 1">Scores</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">Stats</span></span></h3><p>Record live scores and player stats. Publish standings, awards and player profiles.</p></li>
-<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3><span class="cl-wr"><span style="--w: 0">Track</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">Business</span></span></h3><p>Track revenue, manage sponsors, keep contacts for players, parents and teams, and see your growth.</p></li>
-<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3><span class="cl-wr"><span style="--w: 0">Message</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span></h3><p>Send league updates and custom SMS and email. Manage your league website.</p></li>
-<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3><span class="cl-wr"><span style="--w: 0">Sell</span></span> <span class="cl-wr"><span style="--w: 1">Game-Day</span></span> <span class="cl-wr"><span style="--w: 2">Tickets</span></span></h3><p>Create tickets in your league colors and scan QR passes at the gate.</p></li>
-<li class="cl-osd-i" style="--i: 8"><span class="cl-osd-n">09</span><h3><span class="cl-wr"><span style="--w: 0">Publish</span></span> <span class="cl-wr"><span style="--w: 1">Your</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span> <span class="cl-wr"><span style="--w: 3">to</span></span> <span class="cl-wr"><span style="--w: 4">Fans</span></span></h3><p>Brand your league, profile your athletes and post to your League Channel.</p></li>
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Manage Your Organization</h3><p>Run your organization, events and vendors from one system.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Build Your Competition</h3><p>Set up leagues, seasons, divisions, tournaments and brackets. Schedule games and assign officials.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Run Your Draft</h3><p>Host live snake drafts, build balanced teams and set rosters.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Register Players and Teams Online</h3><p>Collect sign-ups, payments, waivers and documents.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Post Scores and Stats</h3><p>Record live scores and player stats. Publish standings, awards and player profiles.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Track Your Business</h3><p>Track revenue, manage sponsors, keep contacts for players, parents and teams, and see your growth.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Message Your League</h3><p>Send league updates and custom SMS and email. Manage your league website.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Sell Game-Day Tickets</h3><p>Create tickets in your league colors and scan QR passes at the gate.</p></li>
+<li class="cl-osd-i" style="--i: 8"><span class="cl-osd-n">09</span><h3>Publish Your League to Fans</h3><p>Brand your league, profile your athletes and post to your League Channel.</p></li>
 </ol>
 <div class="cl-osd-cta"><a href="https://qa.admin.cornerleague.com/" target="_blank" rel="noopener">Get Started <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"></path></svg></a></div>
 </aside>
 <div class="cl-osd-ly" aria-hidden="true"></div><div class="cl-osd-ly" aria-hidden="true"></div>
 <aside id="cl-mdd" class="{{ mdCls }}" role="dialog" aria-modal="true" aria-labelledby="cl-mdd-h" aria-hidden="{{ mdHidden }}">
 <div class="cl-osd-top"><p class="cl-osd-k">Corner League Media · For fans</p><button type="button" class="cl-osd-x" aria-label="Close" onClick="{{ closeOs }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l12 12M17 5L5 17"></path></svg></button></div>
-<h2 id="cl-mdd-h" class="cl-osd-h"><span class="cl-wr"><span style="--w: 0">All</span></span> <span class="cl-wr"><span style="--w: 1">sports.</span></span><br><span class="cl-wr"><span style="--w: 2">One</span></span> <span class="cl-wr"><span style="--w: 3">(community)</span></span></h2>
+<h2 id="cl-mdd-h" class="cl-osd-h">All sports.<br>One (<span class="cl-sh">community</span>)</h2>
 <p class="cl-mdd-lead">Discover players, follow leagues, find events, and see stories across multiple sports near you and around the world.</p>
 <p class="cl-mdd-k2">What your league can post</p>
 <ol class="cl-osd-list">
-<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3><span class="cl-wr"><span style="--w: 0">Your</span></span> <span class="cl-wr"><span style="--w: 1">own</span></span> <span class="cl-wr"><span style="--w: 2">League</span></span> <span class="cl-wr"><span style="--w: 3">Channel</span></span></h3><p>A branded home on Corner League Media with your league's name, logo and colors.</p></li>
-<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3><span class="cl-wr"><span style="--w: 0">Athlete</span></span> <span class="cl-wr"><span style="--w: 1">profiles</span></span></h3><p>Stats, awards, accolades and records that fans, families and recruiters can find.</p></li>
-<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3><span class="cl-wr"><span style="--w: 0">Scores,</span></span> <span class="cl-wr"><span style="--w: 1">standings</span></span> <span class="cl-wr"><span style="--w: 2">and</span></span> <span class="cl-wr"><span style="--w: 3">results</span></span></h3><p>Live scores, standings, brackets and champions, with tournament results revealed on your channel.</p></li>
-<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3><span class="cl-wr"><span style="--w: 0">Highlights</span></span></h3><p>Short clips of the best plays from every game, ready for social media and recruiting reels.</p></li>
-<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3><span class="cl-wr"><span style="--w: 0">Events</span></span> <span class="cl-wr"><span style="--w: 1">and</span></span> <span class="cl-wr"><span style="--w: 2">tickets</span></span></h3><p>Publish games and events so fans can find them, and sell branded passes with QR codes.</p></li>
-<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3><span class="cl-wr"><span style="--w: 0">Live</span></span> <span class="cl-wr"><span style="--w: 1">game</span></span> <span class="cl-wr"><span style="--w: 2">streams</span></span></h3><p>Stream your games to fans and families who can't be in the stands.</p></li>
-<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3><span class="cl-wr"><span style="--w: 0">Podcasts</span></span></h3><p>Your league's own shows: recaps, previews and interviews.</p></li>
-<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3><span class="cl-wr"><span style="--w: 0">Stories</span></span> <span class="cl-wr"><span style="--w: 1">and</span></span> <span class="cl-wr"><span style="--w: 2">updates</span></span></h3><p>Articles and league news that show up in Media's latest stories.</p></li>
+<li class="cl-osd-i" style="--i: 0"><span class="cl-osd-n">01</span><h3>Your own League Channel</h3><p>A branded home on Corner League Media with your league's name, logo and colors.</p></li>
+<li class="cl-osd-i" style="--i: 1"><span class="cl-osd-n">02</span><h3>Athlete profiles</h3><p>Stats, awards, accolades and records that fans, families and recruiters can find.</p></li>
+<li class="cl-osd-i" style="--i: 2"><span class="cl-osd-n">03</span><h3>Scores, standings and results</h3><p>Live scores, standings, brackets and champions, with tournament results revealed on your channel.</p></li>
+<li class="cl-osd-i" style="--i: 3"><span class="cl-osd-n">04</span><h3>Highlights</h3><p>Short clips of the best plays from every game, ready for social media and recruiting reels.</p></li>
+<li class="cl-osd-i" style="--i: 4"><span class="cl-osd-n">05</span><h3>Events and tickets</h3><p>Publish games and events so fans can find them, and sell branded passes with QR codes.</p></li>
+<li class="cl-osd-i" style="--i: 5"><span class="cl-osd-n">06</span><h3>Live game streams</h3><p>Stream your games to fans and families who can't be in the stands.</p></li>
+<li class="cl-osd-i" style="--i: 6"><span class="cl-osd-n">07</span><h3>Podcasts</h3><p>Your league's own shows: recaps, previews and interviews.</p></li>
+<li class="cl-osd-i" style="--i: 7"><span class="cl-osd-n">08</span><h3>Stories and updates</h3><p>Articles and league news that show up in Media's latest stories.</p></li>
 </ol>
 <p class="cl-mdd-note" style="--i: 8">Everything you post reaches fans across Corner League, the web, search and social media.</p>
 <ul class="cl-mdd-sports" aria-label="Sports on Corner League Media" style="--i: 9"><li>Basketball</li><li>Football</li><li>Flag football</li><li>Soccer</li><li>Baseball</li><li>Softball</li><li>Volleyball</li><li>Hockey</li><li>Tennis</li><li>Pickleball</li><li>Golf</li><li>Track and running</li><li>Marathon</li><li>Jet ski</li><li>Motocross</li><li>Boat racing</li></ul>
@@ -1383,6 +1401,7 @@ this._stT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._stIn
 this._chT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._chInit(); } catch (err) {} } });
 this._pcT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._pcInit(); } catch (err) {} } });
 this._enT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._endInit(0); } catch (err) {} } });
+this._shT0 = requestAnimationFrame(() => { if (this._alive()) { try { this._shInit(); } catch (err) {} } });
 this._reveal = () => {
 if (!this._alive()) return;
 const els = document.querySelectorAll('.cl-rv');
@@ -1439,12 +1458,61 @@ cancelAnimationFrame(this._pcT0);
 if (this._pcOff) { try { this._pcOff(); } catch (err) {} }
 cancelAnimationFrame(this._enT0);
 if (this._endOff) { try { this._endOff(); } catch (err) {} }
+cancelAnimationFrame(this._shT0);
+if (this._shOff) { try { this._shOff(); } catch (err) {} }
 if (this._prOff) { try { this._prOff(); } catch (err) {} }
 clearTimeout(this._rvSafe);
 cancelAnimationFrame(this._rvRaf);
 if (this._io) { this._io.disconnect(); this._io = null; }
 window.removeEventListener('scroll', this._onScroll, true);
 window.removeEventListener('cl:gen', this._onGen);
+}
+_shInit() {
+/* Bracketed key words: split each into letters, then run the shutter on every word that is on screen, once soon after
+ * it arrives and again every few seconds until it leaves. Words in a side panel wait for the panel's own text entrance. */
+const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (reduce || typeof IntersectionObserver === 'undefined') return;
+const words = Array.prototype.slice.call(document.querySelectorAll('.cl-sh'));
+if (!words.length) return;
+const EVERY = 4500;
+words.forEach((w) => {
+let i = 0;
+const walk = (n) => {
+Array.prototype.slice.call(n.childNodes).forEach((c) => {
+if (c.nodeType === 1) { walk(c); return; }
+if (c.nodeType !== 3) return;
+const f = document.createDocumentFragment();
+for (const ch of c.nodeValue) {
+if (/\s/.test(ch)) { f.appendChild(document.createTextNode(ch)); continue; }
+const l = document.createElement('span'); l.className = 'cl-sh-c'; l.setAttribute('data-c', ch); l.style.setProperty('--i', String(i++));
+const g = document.createElement('span'); g.className = 'cl-sh-g'; g.textContent = ch;
+const m = document.createElement('span'); m.className = 'cl-sh-m'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('data-c', ch);
+l.appendChild(g); l.appendChild(m); f.appendChild(l);
+}
+c.parentNode.replaceChild(f, c);
+});
+};
+walk(w);
+});
+const timers = new Map();
+const play = (w) => {
+w.classList.remove('go');
+requestAnimationFrame(() => requestAnimationFrame(() => { if (this._alive()) w.classList.add('go'); }));
+};
+const stop = (w) => { const t = timers.get(w); if (t) { clearTimeout(t.a); clearInterval(t.b); timers.delete(w); } };
+const io = new IntersectionObserver((entries) => {
+entries.forEach((en) => {
+const w = en.target;
+if (en.isIntersecting) {
+if (timers.has(w)) return;
+const t = {};
+t.a = setTimeout(() => { play(w); t.b = setInterval(() => play(w), EVERY); }, w.closest('.cl-osd') ? 800 : 400);
+timers.set(w, t);
+} else { stop(w); w.classList.remove('go'); }
+});
+}, { threshold: 0.6 });
+words.forEach((w) => io.observe(w));
+this._shOff = () => { io.disconnect(); Array.from(timers.keys()).forEach(stop); };
 }
 _prInit() {
 /* The products section's entrance, after the fly-through idea in the reference: as the section comes up
