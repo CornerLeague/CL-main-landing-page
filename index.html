@@ -195,13 +195,13 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-fl-close{padding:clamp(8px,2vw,24px) 0 clamp(56px,8vw,120px)}
 .cl-fl-close p{margin:0 auto;max-width:20ch;font-size:clamp(32px,4.6vw,72px);line-height:1;font-weight:500;letter-spacing:-.04em;color:#ededeb;text-align:center;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.cl-fl *{transition:none !important;animation:none !important}}
-/* step by step: a held stage where the platform video plays each step and scrolls through the transitions */
-.cl-st{position:relative;padding-bottom:clamp(8px,1.6vw,28px)}
+/* step by step: the platform video stays in view while the four steps scroll past at the page's own pace. Nothing
+ * holds the scroll: on a wide screen the video sticks beside the steps, on a phone it sticks above them. Each step is
+ * given room, so one at a time crosses the middle and lights up while the others stay dimmed. */
+.cl-st{position:relative;padding-bottom:clamp(8px,1.6vw,28px);--stPt:clamp(56px,7vh,84px);--stPb:clamp(24px,4vh,40px);--stLt:clamp(16px,4vh,48px);--stMH:calc(var(--stV,860px) - var(--stPt) - var(--stPb));--stMT:var(--stPt)}
 .cl-st-box{position:relative}
-.cl-st-stage{position:relative;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);height:var(--stV,860px);padding:clamp(56px,7vh,84px) 0 clamp(24px,4vh,40px);box-sizing:border-box}
-.cl-st.pin .cl-st-box{height:var(--stT,auto)}
-.cl-st.pin .cl-st-stage{position:sticky;top:0}
-.cl-st-media{position:relative;min-height:0;background:#18181a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cl-st-stage{position:relative;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);padding:var(--stPt) 0 var(--stPb);box-sizing:border-box}
+.cl-st-media{position:sticky;top:var(--stMT);align-self:start;height:var(--stMH);min-height:0;background:#18181a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .cl-st-frame{position:relative;width:90%;aspect-ratio:16/9;border-radius:clamp(10px,1.1vw,16px);overflow:hidden;background:#232326;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .cl-st-frame img,.cl-st-frame video,.cl-st-fade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .cl-st-v{opacity:0;transition:opacity .45s ease}
@@ -211,17 +211,28 @@ button.cl-pr-more{background:none;border:0;padding:0;margin-top:12px;font-family
 .cl-st-stills img{opacity:0;transition:opacity 0s linear .45s}
 .cl-st-stills img.on{opacity:1;transition:opacity .45s ease}
 .cl-st-fade{opacity:0;pointer-events:none}
-.cl-st-side{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
-.cl-st-view{position:relative;min-height:0;overflow:hidden;padding-left:8px;margin-left:-8px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 var(--mk,74%),transparent 100%)}
-.cl-st-list{position:relative;will-change:transform}
-.cl-st-step{color:#ededeb;padding-bottom:clamp(40px,6vh,72px)}
+.cl-st-side{position:relative;min-width:0}
+.cl-st-view{position:relative;padding-left:8px;margin-left:-8px}
+.cl-st-list{position:relative;padding-top:var(--stLt)}
+/* every step but the last takes most of a screen of scrolling; the last fills the video's height, so the video
+ * moves on with it beside it, the way the first one started */
+.cl-st-step{color:#ededeb;min-height:calc(var(--stV,860px) * .62);box-sizing:border-box;opacity:.28;transition:opacity .45s ease}
+.cl-st-step:last-child{min-height:calc(var(--stMT) + var(--stMH) - var(--stPt) - var(--stLt))}
+.cl-st-step.on{opacity:1}
 .cl-st-pill{display:inline-flex;align-items:center;justify-content:center;height:clamp(36px,3vw,46px);padding:0 clamp(16px,1.3vw,22px);border:2px solid currentColor;border-radius:999px;font-size:clamp(18px,1.6vw,26px);font-weight:500;letter-spacing:-.01em;box-sizing:border-box}
 .cl-st-step h3{margin:clamp(18px,2.2vw,34px) 0 0;font-size:clamp(32px,3.4vw,62px);line-height:1.02;font-weight:500;letter-spacing:-.035em}
 .cl-st-step ul{list-style:none;margin:clamp(14px,1.4vw,22px) 0 0;padding:0;display:grid;gap:8px;max-width:28em}
 .cl-st-step li{font-size:clamp(17px,1.35vw,22px);line-height:1.3;font-weight:500;letter-spacing:-.01em;color:#a1a1a6}
 @media (max-width:899px){
-.cl-st-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:clamp(20px,4vh,32px)}
-.cl-st-media{height:clamp(240px,40vh,440px);border-radius:22px}
+/* a phone: the video sticks to the top of the screen, a band of the panel's colour around it, and the steps pass
+ * up under it. The video lets go once the last step sits whole beneath it (the last step hangs below the box the
+ * video sticks in, into the padding kept for it), so the two then scroll on together */
+.cl-st{--stMh:clamp(240px,40vh,440px);--stLt:0px;--stLast:calc(var(--stV,860px) - var(--stMh) - 56px)}
+.cl-st-stage{display:block;padding-bottom:calc(var(--stPb) + var(--stLast) + 28px)}
+.cl-st-media{top:12px;z-index:2;height:var(--stMh);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 -14px 0 14px #0c0c0d,0 18px 18px 0 #0c0c0d}
+.cl-st-side{margin-top:clamp(28px,5vh,44px);margin-bottom:calc(-1 * (var(--stLast) + 28px))}
+.cl-st-step{min-height:calc((var(--stV,860px) - var(--stMh)) * .78)}
+.cl-st-step:last-child{min-height:var(--stLast)}
 }
 /* the league channel card: live stream, live score and options that can be picked */
 .cl-ch-live{display:inline-flex;align-items:center;gap:9px;height:30px;padding:0 14px;border-radius:999px;background:#1d1d1f;color:#f5f5f7;font-size:13px;font-weight:600}
@@ -511,7 +522,7 @@ radial-gradient(circle at 100% 0,transparent 109px,rgba(29,29,31,.12) 110px,rgba
  * wide screens: the steps used to spread across the whole dark panel while every other section stopped at 1440px */
 @media (min-width:1441px){
 .cl-st-stage{max-width:1360px;margin-left:auto;margin-right:auto}
-.cl-st-media{height:min(100%,800px);align-self:center}
+.cl-st{--stMH:min(calc(var(--stV,860px) - var(--stPt) - var(--stPb)),800px);--stMT:max(var(--stPt),calc((var(--stV,860px) - 800px) / 2))}
 /* the tennis court stays beside the product text instead of drifting to the edge of the screen */
 .cl-pr{background-position:right calc(50vw - 676px) top 56%}
 }
@@ -2573,65 +2584,46 @@ tiles.forEach((t) => { if (t.v) { try { t.v.pause(); } catch (er) {} } });
 };
 }
 _stInit() {
-/* Step by step: the stage holds still while you scroll through the four steps, at the page's normal scroll speed.
- * The video always plays at normal speed and is never stepped frame by frame, which is what made it stutter. Each
- * step's clip loops while you are on it. Scrolling on to the next step plays the 3-second transition into it, then that
- * step's clip. Scrolling back, or past several steps at once, crossfades straight to the clip. The list follows the scroll.
- * Each step has its own small video file (files 2 to 4 open with the transition into their step), played in two stacked
- * players that take turns. On a phone one long file made every step change wait on the network, and restarted the
- * picture when the download finished. */
+/* Step by step: the platform video stays in view (beside the steps on a wide screen, above them on a phone) while
+ * the four steps scroll past at the page's own pace; nothing holds the scroll. The step crossing the middle of the
+ * space left for the text (a little below it, so the step before has had its turn) is the one on show: it lights up and the video plays it. The video always plays at normal
+ * speed and is never stepped frame by frame. Each step's clip loops while it is on show. Moving on to the next step
+ * plays the 3-second transition into it, then that step's clip; going back, or past several steps at once,
+ * crossfades straight to the clip. Each step has its own small video file (files 2 to 4 open with the transition into
+ * their step), played in two stacked players that take turns. On a phone one long file made every step change wait
+ * on the network, and restarted the picture when the download finished. */
 const sec = document.getElementById('cl-st');
 if (!sec) return;
 const clamp = (a, x, b) => Math.min(b, Math.max(a, x));
-const box = sec.querySelector('.cl-st-box'), view = sec.querySelector('.cl-st-view');
-const list = sec.querySelector('.cl-st-list'), fade = sec.querySelector('.cl-st-fade');
+const box = sec.querySelector('.cl-st-box'), media = sec.querySelector('.cl-st-media'), fade = sec.querySelector('.cl-st-fade');
 const steps = Array.prototype.slice.call(sec.querySelectorAll('.cl-st-step'));
-if (!box || !view || !list || !steps.length) return;
+if (!box || !steps.length) return;
 /* one file per step. HEAD is where the step's own clip starts in its file (after the 3-second transition), END where it stops. */
 const SRC = ['assets/steps-1.mp4', 'assets/steps-2.mp4', 'assets/steps-3.mp4', 'assets/steps-4.mp4'];
 const HEAD = [0, 3, 3, 3], END = [11.2, 22.9, 23.3, 23.15];
 const NS = steps.length;
-/* how far the stage stays held: it lets go just as the last step lands, so the next scroll moves the page on as normal */
-const UMAX = NS - 1 + 0.03;
-const stat = (window.innerHeight || 0) > 2600;
 const mq = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-let vh = 1, seg = 1, tops = [], anchor = 0, key = '';
+let vh = 1;
 const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 let lw = 0, lh = 0;
+/* the steps are spaced by the screen's height, measured once (a phone's browser bar coming and going does not count) */
 const layout = () => {
 vh = window.innerHeight || 1;
 lw = window.innerWidth || 0; lh = vh;
-if (!stat) {
-sec.classList.add('pin');
-const sv = Math.round(clamp(560, vh, 1200));
-sec.style.setProperty('--stV', sv + 'px');
-seg = Math.round(vh * 1.15);
-sec.style.setProperty('--stT', (sv + Math.round(seg * UMAX)) + 'px');
-}
-tops = steps.map((el) => el.offsetTop);
-anchor = mq && mq.matches ? Math.round(view.clientHeight * 0.12) : 4;
-key = '';
+sec.style.setProperty('--stV', Math.round(clamp(560, vh, 1200)) + 'px');
 };
-/* p runs 0 to 3: whole numbers sit on a step, fractions are part way through moving to the next */
-const drawText = (p) => {
-const k = p.toFixed(4);
-if (k === key) return;
-key = k;
-const i = Math.min(NS - 1, Math.floor(p)), f = p - i;
-const top = i >= NS - 1 ? tops[NS - 1] : tops[i] + (tops[i + 1] - tops[i]) * f;
-list.style.transform = 'translate3d(0,' + (anchor - top).toFixed(1) + 'px,0)';
-/* nothing follows the last step, so the fade at the foot of the list lifts as it arrives */
-view.style.setProperty('--mk', (74 + 26 * clamp(0, (p - 2.3) / 0.7, 1)).toFixed(1) + '%');
-steps.forEach((el, n) => {
-const d = p - n;
-const o = d > 0 ? clamp(0, 1 - d * 1.4, 1) : (-d <= 1 ? 1 + 0.5 * d : Math.max(0.12, 0.5 - 0.22 * (-d - 1)));
-el.style.opacity = o.toFixed(3);
-});
+/* which step is on show: the last one whose top has crossed the line. It sits a little below the middle of the space
+ * for the text (the screen on a wide screen, the part under the video on a phone), where the step before has just
+ * been read and this one has come into view */
+const pickStep = () => {
+let line = vh * 0.64;
+if (!(mq && mq.matches) && media) { const mb = clamp(0, media.getBoundingClientRect().bottom, vh); line = mb + (vh - mb) * 0.58; }
+let k = 0;
+for (let n = 1; n < NS; n++) if (steps[n].getBoundingClientRect().top < line) k = n;
+return k;
 };
-/* the list moves through the middle of each transition, while the montage plays */
-const textAt = (g) => { const k = Math.min(NS - 1, Math.floor(g)), f = g - k; return k >= NS - 1 ? NS - 1 : k + ease(clamp(0, (f - 0.2) / 0.6, 1)); };
-if (stat) { layout(); drawText(0); return; }
+let act = -1;
+const light = (k) => { if (k === act) return; act = k; steps.forEach((el, n) => el.classList.toggle('on', n === k)); };
 /* hold the steps back while the sphere is still on screen; they arrive once it has mostly scrolled away */
 const flStage = document.querySelector('.cl-fl-stage');
 const still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -2645,7 +2637,7 @@ try { fade.width = 960; fade.height = 540; fctx.drawImage(el, 0, 0, 960, 540); }
 fade.style.transition = 'none'; fade.style.opacity = '1'; fadeOn = true; fadeT = performance.now();
 };
 const unsnap = () => { if (!fadeOn) return; fadeOn = false; requestAnimationFrame(() => { fade.style.transition = 'opacity .5s ease'; fade.style.opacity = '0'; }); };
-let near = false, pk = -1, vt = 0, G = 0, last = 0, raf = 0;
+let near = false, pk = -1, raf = 0;
 /* until a clip has a frame to show, or if it cannot load, each step shows a still of its own clip instead */
 let stillsOn = false, stillK = -1, stillZ = 1;
 const stillBox = sec.querySelector('.cl-st-stills');
@@ -2672,7 +2664,7 @@ stillsOn = need;
 if (need) stills.forEach((s) => { const d = s.getAttribute('data-src'); if (d && !s.getAttribute('src')) s.setAttribute('src', d); });
 stillBox.classList.toggle('on', need);
 }
-if (stillsOn) { const n = pend ? pend._k : clamp(0, Math.round(textAt(G)), NS - 1); if (n !== stillK) showStill(n); }
+if (stillsOn) { const n = pend ? pend._k : clamp(0, act, NS - 1); if (n !== stillK) showStill(n); }
 };
 /* a step's file is fetched whole, ahead of time, and played from memory; if that has not finished when the step is
  * reached, the file plays straight from the network instead and is left alone from then on */
@@ -2708,8 +2700,6 @@ wake();
 const tick = (now) => {
 raf = 0;
 if (!this._alive()) return;
-const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
-last = now;
 const r = box.getBoundingClientRect();
 const onScreen = r.bottom > 0 && r.top < vh;
 if (flStage && !still) {
@@ -2718,23 +2708,13 @@ if (!shown && fb < vh * 0.55) { shown = true; sec.classList.remove('wait'); sec.
 else if (shown && fb > vh * 0.82) { shown = false; sec.classList.add('wait'); sec.classList.remove('in'); }
 }
 if (!near && r.top < vh * 4 && r.bottom > -vh) { near = true; fetchClip(0); }
-/* where the scroll says the timeline should be: the first 30% of each stretch rests on the step */
-const u = clamp(0, -r.top / seg, UMAX);
-const i = Math.min(NS - 1, Math.floor(u)), f = u - i;
-let Gt = i < NS - 1 ? i + clamp(0, (f - 0.3) / 0.7, 1) : NS - 1;
-/* a few pixels short of a step counts as on it, so its clip still plays */
-if (Math.abs(Gt - Math.round(Gt)) < 0.012) Gt = Math.round(Gt);
-/* follow the scroll closely: the easing only smooths out the jumps of a mouse wheel */
-G += (Gt - G) * (1 - Math.exp(-dt * 14));
-if (Math.abs(Gt - G) < 5e-4) G = Gt;
-drawText(textAt(G));
+if (onScreen) light(pickStep());
 drawStills(now);
 if (two) {
 if (!onScreen) vids.forEach(pauseEl);
 else {
-/* which step the video belongs to: it moves on once the scroll is clearly heading to another step */
-if (Gt > vt + 0.35) vt = Math.ceil(Gt - 0.35); else if (Gt < vt - 0.75) vt = Math.floor(Gt + 0.75);
-vt = clamp(0, vt, NS - 1);
+/* the video belongs to the step on show */
+const vt = clamp(0, act, NS - 1);
 if (vt !== pk) {
 /* one step forward plays the transition into it; anything else goes straight to the step's clip */
 const fwd = pk >= 0 && vt === pk + 1;
@@ -2770,8 +2750,7 @@ if (blobs[pk + 1] && !(sb._k === pk + 1 && sb._fresh && sb._t0 === 0)) load(sb, 
 }
 }
 if (fadeOn && now - fadeT > 600) unsnap();
-const busy = onScreen || G !== Gt;
-if (busy) raf = requestAnimationFrame(tick); else last = 0;
+if (onScreen) raf = requestAnimationFrame(tick);
 };
 let zone = { near: true, off: () => {} };
 const wake = (force) => { if ((force === true || zone.near) && !raf && this._alive()) raf = requestAnimationFrame(tick); };
@@ -2779,8 +2758,7 @@ const wake = (force) => { if ((force === true || zone.near) && !raf && this._ali
  * rebuilding the stage for that makes the page jump under the finger, so only a real change of size counts */
 const onResize = () => { if (coarse && (window.innerWidth || 0) === lw && Math.abs((window.innerHeight || 0) - lh) < 160) { wake(); return; } layout(); wake(); };
 const onScroll = () => wake();
-layout(); drawText(0);
-const media = sec.querySelector('.cl-st-media');
+layout(); light(0);
 zone = this._watch(sec, () => { if (media) media.classList.toggle('cl-away', !zone.near); wake(true); });
 /* the video still starts downloading while the section is several screens away */
 const ahead = this._watch(box, () => { if (ahead.near && !near) { near = true; fetchClip(0); } }, '100% 0px 400% 0px');
